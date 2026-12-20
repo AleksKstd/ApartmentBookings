@@ -2,7 +2,9 @@ import { defineConfig, devices } from "@playwright/test";
 import fs from "node:fs";
 
 const PORT = Number(process.env.E2E_PORT ?? 3210);
-const chromium = "/opt/pw-browsers/chromium-1194/chrome-linux/chrome";
+// Optional: point at a specific Chrome/Chromium binary (e.g. a pre-installed one). Without it,
+// Playwright uses the browser installed by `npx playwright install`.
+const chromium = process.env.PLAYWRIGHT_CHROMIUM_PATH ?? "";
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -14,7 +16,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: "retain-on-failure",
-    launchOptions: fs.existsSync(chromium) ? { executablePath: chromium } : {},
+    launchOptions: chromium && fs.existsSync(chromium) ? { executablePath: chromium } : {},
   },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /mobile\.spec\.ts/ },
