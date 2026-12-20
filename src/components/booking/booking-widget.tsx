@@ -24,6 +24,8 @@ interface Props {
   holdMinutes: number;
   /** Cloudflare Turnstile site key; null when spam protection is not configured. */
   turnstileSiteKey?: string | null;
+  /** Whether the owner has published booking terms (then the guest accepts them too). */
+  hasTerms?: boolean;
   initial?: { checkIn?: string; checkOut?: string; guests?: number };
 }
 
@@ -201,9 +203,15 @@ export function BookingWidget(props: Props) {
             <label className="flex items-start gap-3 text-sm">
               <input type="checkbox" name="acceptTerms" className="mt-0.5 h-4 w-4 rounded border-sand-300 accent-sea-700" required disabled={!ready} aria-describedby={state.fieldErrors?.acceptTerms ? "acceptTerms-error" : undefined} />
               <span>
-                {t.booking.acceptTerms.split("{privacy}")[0]}
-                <Link href={`/${locale}/privacy`} className="text-sea-700 underline" target="_blank">{t.booking.privacyLink}</Link>
-                {t.booking.acceptTerms.split("{privacy}")[1]}
+                {(props.hasTerms ? t.booking.acceptTermsWithTerms : t.booking.acceptTerms).split(/(\{privacy\}|\{terms\})/).map((part, i) =>
+                  part === "{privacy}" ? (
+                    <Link key={i} href={`/${locale}/privacy`} className="text-sea-700 underline" target="_blank">{t.booking.privacyLink}</Link>
+                  ) : part === "{terms}" ? (
+                    <Link key={i} href={`/${locale}/terms`} className="text-sea-700 underline" target="_blank">{t.booking.termsLink}</Link>
+                  ) : (
+                    part
+                  ),
+                )}
               </span>
             </label>
             {state.fieldErrors?.acceptTerms && <p id="acceptTerms-error" className="mt-1 text-sm text-red-700">{state.fieldErrors.acceptTerms}</p>}

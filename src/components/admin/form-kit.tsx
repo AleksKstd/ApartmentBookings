@@ -116,6 +116,7 @@ export function LocalizedField({
   multiline = false,
   rows = 3,
   maxLength,
+  placeholder,
 }: {
   label: string;
   name: string;
@@ -123,6 +124,7 @@ export function LocalizedField({
   multiline?: boolean;
   rows?: number;
   maxLength?: number;
+  placeholder?: { bg: string; en: string };
 }) {
   return (
     <fieldset>
@@ -132,9 +134,9 @@ export function LocalizedField({
           <div key={lang} className="relative">
             <span className="pointer-events-none absolute right-3 top-2.5 text-[10px] font-bold uppercase text-ink-soft">{lang}</span>
             {multiline ? (
-              <textarea name={`${name}.${lang}`} defaultValue={value[lang]} rows={rows} maxLength={maxLength} className="input pr-10" aria-label={`${label} (${lang})`} />
+              <textarea name={`${name}.${lang}`} defaultValue={value[lang]} rows={rows} maxLength={maxLength} placeholder={placeholder?.[lang]} className="input pr-10" aria-label={`${label} (${lang})`} />
             ) : (
-              <input name={`${name}.${lang}`} defaultValue={value[lang]} maxLength={maxLength} className="input pr-10" aria-label={`${label} (${lang})`} />
+              <input name={`${name}.${lang}`} defaultValue={value[lang]} maxLength={maxLength} placeholder={placeholder?.[lang]} className="input pr-10" aria-label={`${label} (${lang})`} />
             )}
           </div>
         ))}

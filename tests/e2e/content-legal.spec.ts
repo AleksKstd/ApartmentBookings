@@ -1,0 +1,68 @@
+import { expect, test } from "@playwright/test";
+import { adminLogin } from "./helpers";
+
+test("listing links are validated, then shown on the site with safe attributes", async ({ page }) => {
+  await adminLogin(page);
+  await page.goto("/admin/content");
+  const airbnb = page.getByLabel("Airbnb (https://…)");
+  await airbnb.fill("https://airbnb.com.evil.example/rooms/1");
+  await page.getByRole("button", { name: "Запази информацията" }).click();
+  await expect(page.getByText("Линкът към Airbnb трябва да е към сайта на Airbnb.")).toBeVisible();
+
+  await airbnb.fill("https://www.airbnb.com/rooms/12345");
+  await page.getByLabel("Booking.com (https://…)").fill("https://www.booking.com/hotel/bg/example.html");
+  await page.getByRole("button", { name: "Запази информацията" }).click();
+  await expect(page.getByText("Информацията за обекта е запазена.")).toBeVisible();
+
+  await page.goto("/en/apartment");
+  const link = page.getByTestId("listing-airbnb");
+  await expect(link).toHaveAttribute("href", "https://www.airbnb.com/rooms/12345");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", /noopener/);
+  await expect(page.getByTestId("listing-booking")).toBeVisible();
+  await expect(page.locator("footer").getByRole("link", { name: "Airbnb" })).toBeVisible();
+});
+
+test("the map loads from OpenStreetMap only after the visitor asks", async ({ page }) => {
+  await page.goto("/en/apartment");
+  await expect(page.locator('iframe[src*="openstreetmap.org"]')).toHaveCount(0);
+  await page.getByTestId("show-map").click();
+  await expect(page.locator('iframe[src*="openstreetmap.org"]')).toHaveCount(1);
+});
+
+test("privacy page lists the controller, providers and cookies", async ({ page }) => {
+  await page.goto("/en/privacy");
+  await expect(page.getByRole("heading", { name: "Your rights" })).toBeVisible();
+  await expect(page.locator("#cookies")).toContainText("NEXT_LOCALE");
+  await expect(page.locator("footer").getByRole("link", { name: "Cookies" })).toBeVisible();
+  // Booking terms are not published yet: no page, no footer link.
+  expect((await page.request.get("/en/terms")).status()).toBe(404);
+  await expect(page.locator("footer").getByRole("link", { name: "Booking terms" })).toHaveCount(0);
+});
+
+test("admin publishes legal details and booking terms", async ({ page }) => {
+  await adminLogin(page);
+  await page.goto("/admin/legal");
+  await page.getByLabel("Име / наименование на фирмата").fill("Example Host EOOD");
+  await page.getByLabel("ЕИК / БУЛСТАТ / рег. №").fill("000000000");
+  await page.getByLabel("Текст на условията (bg)").fill("## Анулиране\nТестови условия.");
+  await page.getByLabel("Текст на условията (en)").fill("## Cancellation\nTest terms.\n- Point one");
+  await page.getByRole("button", { name: "Запази правната информация" }).click();
+  await expect(page.getByText("Правната информация е запазена.")).toBeVisible();
+
+  await page.goto("/en/privacy");
+  await expect(page.getByTestId("privacy-controller")).toContainText("Example Host EOOD");
+  await page.goto("/en/terms");
+  await expect(page.getByRole("heading", { name: "Cancellation" })).toBeVisible();
+  await expect(page.getByText("Point one")).toBeVisible();
+  await page.goto("/en/booking");
+  await expect(page.getByRole("link", { name: "booking terms", exact: true })).toHaveAttribute("href", "/en/terms");
+});
+
+test("admin dashboard shows integration and content status", async ({ page }) => {
+  await adminLogin(page);
+  const panel = page.getByTestId("integrations");
+  await expect(panel).toContainText("Демо режим");
+  await expect(panel).toContainText("Stripe не е настроен");
+  await expect(panel).toContainText("Имейл за контакт");
+});

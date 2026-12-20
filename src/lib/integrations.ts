@@ -1,8 +1,9 @@
 import "server-only";
-import { isSupabaseConfigured } from "@/lib/data";
+import { isSupabaseConfigured, type SiteSettings } from "@/lib/data";
 import { isEmailConfigured } from "@/lib/email";
 import { siteUrl } from "@/lib/site-url";
 import { isTurnstileConfigured } from "@/lib/turnstile";
+import type { MediaItem } from "@/lib/types";
 
 export type StripeMode = "off" | "test" | "live" | "unknown";
 
@@ -56,4 +57,30 @@ export function integrationStatuses(): IntegrationStatus[] {
       ? { label: "Адрес на сайта", state: "ok", detail: site }
       : { label: "Адрес на сайта", state: "warn", detail: `${site} — задайте NEXT_PUBLIC_SITE_URL` },
   ];
+}
+
+/** Placeholder content that must be replaced before a public launch. */
+export function contentStatuses(settings: SiteSettings, media: MediaItem[]): IntegrationStatus[] {
+  const { property, legal } = settings;
+  const out: IntegrationStatus[] = [];
+  if (/@example\.(com|org|net)$/i.test(property.contactEmail)) {
+    out.push({ label: "Имейл за контакт", state: "warn", detail: `${property.contactEmail} е примерен — сменете го в „Съдържание“ (там отиват и известията)` });
+  }
+  if (/Примерна/i.test(property.address)) {
+    out.push({ label: "Адрес", state: "warn", detail: "Адресът е примерен — сменете го в „Съдържание“" });
+  }
+  if (media.some((m) => m.url.startsWith("/demo/"))) {
+    out.push({ label: "Снимки", state: "warn", detail: "Има примерни снимки — заменете ги в „Снимки“" });
+  }
+  out.push(
+    legal.controllerName
+      ? { label: "Администратор на данни", state: "ok", detail: legal.controllerName }
+      : { label: "Администратор на данни", state: "warn", detail: "Попълнете „Правна информация“" },
+  );
+  out.push(
+    legal.terms.bg.trim()
+      ? { label: "Условия за резервация", state: "ok", detail: "Публикувани" }
+      : { label: "Условия за резервация", state: "warn", detail: "Не са публикувани — попълнете „Правна информация“" },
+  );
+  return out;
 }

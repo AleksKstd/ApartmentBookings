@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BookingWidget } from "@/components/booking/booking-widget";
-import { getDictionary, isLocale } from "@/i18n";
+import { getDictionary, isLocale, pick } from "@/i18n";
 import { occupiedNights } from "@/lib/availability";
 import { HOLD_MINIMUM_MINUTES, loadAvailabilityContext } from "@/lib/booking-service";
 import { addDays, isIsoDate } from "@/lib/dates";
@@ -45,6 +45,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
           paymentsEnabled={isStripeConfigured()}
           holdMinutes={Math.max(HOLD_MINIMUM_MINUTES, settings.pricing.holdMinutes)}
           turnstileSiteKey={turnstileSiteKey()}
+          hasTerms={Boolean(pick(settings.legal.terms, locale).trim())}
           initial={{
             checkIn: initialIn && isIsoDate(initialIn) && initialIn >= today ? initialIn : undefined,
             checkOut: initialOut && isIsoDate(initialOut) && initialIn && initialOut > initialIn ? initialOut : undefined,

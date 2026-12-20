@@ -2,7 +2,7 @@ import "server-only";
 import { randomUUID } from "node:crypto";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { BlockedRange, Booking, CalendarFeed, MediaItem, OutboxEmail, SeasonalRate } from "@/lib/types";
-import { DEFAULT_SETTINGS } from "./defaults";
+import { withDefaults } from "./defaults";
 import {
   BookingConflictError,
   type BookingFilter,
@@ -152,11 +152,7 @@ export class SupabaseRepository implements Repository {
     const rows = check(await this.db.from("site_settings").select("key, value")) as Row[];
     const byKey = Object.fromEntries(rows.map((r) => [r.key, r.value]));
     // Merge over defaults so newly added fields always have a value.
-    return {
-      property: { ...DEFAULT_SETTINGS.property, ...byKey.property },
-      homepage: { ...DEFAULT_SETTINGS.homepage, ...byKey.homepage },
-      pricing: { ...DEFAULT_SETTINGS.pricing, ...byKey.pricing },
-    };
+    return withDefaults(byKey);
   }
 
   async saveSettings<K extends keyof SiteSettings>(key: K, value: SiteSettings[K]) {

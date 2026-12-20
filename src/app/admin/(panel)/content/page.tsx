@@ -2,6 +2,7 @@ import { saveHomepage, saveProperty } from "@/app/admin/actions";
 import { AdminForm, Field, LocalizedField } from "@/components/admin/form-kit";
 import { PageHeader, Panel } from "@/components/admin/ui";
 import bg from "@/i18n/bg";
+import en from "@/i18n/en";
 import { getRepository } from "@/lib/data";
 import { AMENITY_KEYS } from "@/lib/data/defaults";
 
@@ -41,6 +42,14 @@ export default async function ContentPage() {
             <LocalizedField label="Локация — текст" name="locationText" value={h.locationText} multiline maxLength={1000} />
             <LocalizedField label="Призив — заглавие" name="ctaTitle" value={h.ctaTitle} maxLength={120} />
             <LocalizedField label="Призив — текст" name="ctaText" value={h.ctaText} maxLength={300} />
+            <fieldset className="space-y-4 rounded-2xl border border-sand-200 p-4">
+              <legend className="px-2 font-semibold">Общи текстове на сайта</legend>
+              <p className="text-sm text-ink-muted">Оставете поле празно, за да се показва стандартният текст (показан като пример в полето).</p>
+              <LocalizedField label="Описание за търсачките (SEO)" name="siteDescription" value={h.siteDescription} multiline rows={2} maxLength={300} placeholder={{ bg: bg.meta.siteDescription, en: en.meta.siteDescription }} />
+              <LocalizedField label="Текст в долната част на страницата" name="footerTagline" value={h.footerTagline} maxLength={200} placeholder={{ bg: bg.footer.directBooking, en: en.footer.directBooking }} />
+              <LocalizedField label="Контакти — подзаглавие" name="contactSubtitle" value={h.contactSubtitle} maxLength={300} placeholder={{ bg: bg.contact.subtitle, en: en.contact.subtitle }} />
+              <LocalizedField label="Контакти — срок за отговор" name="contactResponseTime" value={h.contactResponseTime} maxLength={300} placeholder={{ bg: bg.contact.responseTime, en: en.contact.responseTime }} />
+            </fieldset>
           </AdminForm>
         </Panel>
 
@@ -80,6 +89,18 @@ export default async function ContentPage() {
               <Field label="Имейл за контакт" name="contactEmail" type="email" defaultValue={p.contactEmail} required />
               <Field label="Телефон за контакт" name="contactPhone" defaultValue={p.contactPhone} maxLength={40} />
             </div>
+            <fieldset className="space-y-4 rounded-2xl border border-sand-200 p-4">
+              <legend className="px-2 font-semibold">Обявата в други платформи</legend>
+              <p className="text-sm text-ink-muted">
+                Публичните адреси на обявата ви (напр. https://www.airbnb.com/rooms/… или https://www.booking.com/hotel/…). Показват се като
+                линкове на страницата на апартамента и в долната част на сайта. Оставете празно, за да скриете линка.
+                <strong className="block pt-1">Линковете не синхронизират календара.</strong> За синхронизация на заетите дати използвайте страницата „Синхронизация“ (iCal).
+              </p>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field label="Airbnb (https://…)" name="listings.airbnb" type="url" defaultValue={p.listings.airbnb} maxLength={500} placeholder="https://www.airbnb.com/rooms/…" />
+                <Field label="Booking.com (https://…)" name="listings.booking" type="url" defaultValue={p.listings.booking} maxLength={500} placeholder="https://www.booking.com/hotel/…" />
+              </div>
+            </fieldset>
           </AdminForm>
         </Panel>
       </div>

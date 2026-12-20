@@ -5,7 +5,7 @@ import { randomUUID } from "node:crypto";
 import { bookingBlocksCalendar } from "@/lib/availability";
 import { rangesOverlap } from "@/lib/dates";
 import type { BlockedRange, Booking, CalendarFeed, MediaItem, OutboxEmail, SeasonalRate } from "@/lib/types";
-import { DEFAULT_SETTINGS, demoMedia } from "./defaults";
+import { DEFAULT_SETTINGS, demoMedia, withDefaults } from "./defaults";
 import {
   BookingConflictError,
   type BookingFilter,
@@ -100,7 +100,7 @@ export class DemoRepository implements Repository {
   }
 
   getSettings() {
-    return this.read((db) => db.settings);
+    return this.read((db) => withDefaults(db.settings));
   }
 
   async saveSettings<K extends keyof SiteSettings>(key: K, value: SiteSettings[K]) {

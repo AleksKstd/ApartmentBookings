@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cancelBooking, confirmBooking, markBookingPaid, resendGuestEmail, saveAdminNote } from "@/app/admin/actions";
-import { ActionButton, AdminForm } from "@/components/admin/form-kit";
+import { cancelBooking, confirmBooking, markBookingPaid, resendGuestEmail, saveAdminNote, updateGuestDetails } from "@/app/admin/actions";
+import { ActionButton, AdminForm, Field } from "@/components/admin/form-kit";
 import { PageHeader, Panel, PaymentBadge, StatusBadge, money, showDateTime, showDay } from "@/components/admin/ui";
 import { getRepository } from "@/lib/data";
 import { siteUrl } from "@/lib/site-url";
@@ -48,6 +48,24 @@ export default async function BookingDetailPage({ params }: PageProps<"/admin/bo
               <Item label="Имейл" value={<a className="text-sea-700 underline" href={`mailto:${booking.guestEmail}`}>{booking.guestEmail}</a>} />
               <Item label="Телефон" value={<a className="text-sea-700 underline" href={`tel:${booking.guestPhone.replace(/\s/g, "")}`}>{booking.guestPhone}</a>} />
             </dl>
+            <details className="mt-4 text-sm">
+              <summary className="cursor-pointer text-sea-700">Редактирай данните на госта</summary>
+              <AdminForm action={updateGuestDetails.bind(null, booking.id)} className="mt-3">
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label="Име" name="guestName" defaultValue={booking.guestName} required minLength={2} maxLength={120} />
+                  <Field label="Имейл" name="guestEmail" type="email" defaultValue={booking.guestEmail} required maxLength={254} />
+                  <Field label="Телефон" name="guestPhone" defaultValue={booking.guestPhone} maxLength={40} />
+                  <div>
+                    <label className="label" htmlFor="guest-locale">Език на имейлите</label>
+                    <select id="guest-locale" name="locale" defaultValue={booking.locale} className="input">
+                      <option value="bg">Български</option>
+                      <option value="en">English</option>
+                    </select>
+                  </div>
+                </div>
+                <p className="text-xs text-ink-muted">Датите, броят гости и цената не се променят оттук — за промяна откажете и създайте нова ръчна резервация.</p>
+              </AdminForm>
+            </details>
             {booking.guestNote && (
               <div className="mt-4 rounded-xl bg-sand-100 p-4 text-sm">
                 <p className="mb-1 font-medium">Съобщение от госта</p>

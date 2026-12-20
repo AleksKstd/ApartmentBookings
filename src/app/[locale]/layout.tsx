@@ -8,11 +8,11 @@ import { getSiteData } from "@/lib/site";
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const { property } = await getSiteData();
+  const { property, homepage } = await getSiteData();
   const t = getDictionary(locale);
   return {
     title: { default: `${property.name} — ${pick(property.tagline, locale)}`, template: `%s · ${property.name}` },
-    description: t.meta.siteDescription,
+    description: pick(homepage.siteDescription, locale) || t.meta.siteDescription,
     alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
     openGraph: { siteName: property.name, locale: locale === "bg" ? "bg_BG" : "en_GB", type: "website" },
   };
@@ -22,7 +22,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
-  const { property, demo } = await getSiteData();
+  const { property, homepage, legal, demo } = await getSiteData();
 
   return (
     <>
@@ -38,7 +38,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
       <main id="main" className="flex-1">
         {children}
       </main>
-      <Footer locale={locale} t={t} property={property} />
+      <Footer locale={locale} t={t} property={property} homepage={homepage} hasTerms={Boolean(pick(legal.terms, locale).trim())} />
     </>
   );
 }

@@ -63,4 +63,16 @@ test.describe.serial("guest booking → admin confirmation", () => {
     await expect(page.locator("summary", { hasText: `Your booking is confirmed — ${reference}` })).toBeVisible();
     await expect(page.locator("summary", { hasText: `We received your booking request — ${reference}` })).toBeVisible();
   });
+
+  test("admin corrects the guest's contact details", async ({ page }) => {
+    await adminLogin(page);
+    await page.goto("/admin/bookings");
+    await page.getByRole("link", { name: reference }).click();
+    await page.getByText("Редактирай данните на госта").click();
+    await page.getByLabel("Телефон", { exact: true }).fill("+44 20 7946 0000");
+    await page.getByRole("button", { name: "Запази" }).first().click();
+    await expect(page.getByText("Данните на госта са запазени.")).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("link", { name: "+44 20 7946 0000" })).toBeVisible();
+  });
 });

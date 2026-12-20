@@ -4,8 +4,11 @@ import { notFound } from "next/navigation";
 import { Clock, MapPin } from "lucide-react";
 import { AmenityList } from "@/components/site/amenity-list";
 import { Facts } from "@/components/site/facts";
+import { ListingLinks } from "@/components/site/listing-links";
+import { MapEmbed } from "@/components/site/map-embed";
 import { SectionHeading } from "@/components/site/section-heading";
 import { getDictionary, isLocale, pick } from "@/i18n";
+import { activeListings } from "@/lib/listings";
 import { formatMoney } from "@/lib/pricing";
 import { getSiteData } from "@/lib/site";
 
@@ -91,6 +94,14 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
             <AmenityList amenities={property.amenities} t={t} />
           </div>
 
+          {activeListings(property.listings).length > 0 && (
+            <div>
+              <SectionHeading title={t.apartment.listingsTitle} />
+              <p className="mb-4 text-ink-muted">{t.apartment.listingsText}</p>
+              <ListingLinks listings={property.listings} />
+            </div>
+          )}
+
           <div>
             <SectionHeading title={t.apartment.locationTitle} />
             <p className="flex items-start gap-2">
@@ -98,11 +109,10 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
               {property.address}
             </p>
             {property.latitude != null && property.longitude != null && (
-              <iframe
+              <MapEmbed
                 title={t.apartment.locationTitle}
-                className="mt-6 h-80 w-full rounded-2xl border-0 shadow-card"
-                loading="lazy"
-                referrerPolicy="no-referrer"
+                showLabel={t.apartment.showMap}
+                notice={t.apartment.mapNotice}
                 src={`https://www.openstreetmap.org/export/embed.html?bbox=${property.longitude - 0.01}%2C${property.latitude - 0.006}%2C${property.longitude + 0.01}%2C${property.latitude + 0.006}&layer=mapnik&marker=${property.latitude}%2C${property.longitude}`}
               />
             )}

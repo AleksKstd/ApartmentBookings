@@ -52,6 +52,13 @@ export interface PropertyInfo {
   houseRules: Localized;
   contactEmail: string;
   contactPhone: string;
+  /** Public listing pages on other platforms; "" hides the link. Links only — no synchronisation. */
+  listings: ExternalListings;
+}
+
+export interface ExternalListings {
+  airbnb: string;
+  booking: string;
 }
 
 export interface HomepageContent {
@@ -64,6 +71,29 @@ export interface HomepageContent {
   locationText: Localized;
   ctaTitle: Localized;
   ctaText: Localized;
+  /** Site-wide texts; an empty value falls back to the built-in default text. */
+  siteDescription: Localized;
+  footerTagline: Localized;
+  contactSubtitle: Localized;
+  contactResponseTime: Localized;
+}
+
+/** Legal information and documents, edited in Admin → Правна информация. */
+export interface LegalContent {
+  /** Data controller (the person or company responsible for guest data). */
+  controllerName: string;
+  controllerAddress: string;
+  /** Company or sole-trader registration number (e.g. ЕИК / БУЛСТАТ), if any. */
+  controllerRegistration: string;
+  controllerVat: string;
+  /** Where guests send privacy requests; empty = the contact email. */
+  privacyEmail: string;
+  /** Privacy policy text. Blank lines separate paragraphs, "## " starts a heading, "- " a list item. */
+  privacyPolicy: Localized;
+  /** Booking terms (payment, cancellation, refunds). Empty = no terms page. Same formatting. */
+  terms: Localized;
+  /** Shown as "last updated" on both documents (YYYY-MM-DD). */
+  updatedOn: string;
 }
 
 export interface MediaItem {

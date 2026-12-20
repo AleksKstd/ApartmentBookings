@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { CalendarDays, FileText, Images, Inbox, LayoutDashboard, LogOut, Mail, Menu, RefreshCw, Tag, X } from "lucide-react";
+import { CalendarDays, FileText, Images, Inbox, LayoutDashboard, LogOut, Mail, Menu, RefreshCw, Scale, Tag, X } from "lucide-react";
 import { logout } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +14,7 @@ const LINKS = [
   { href: "/admin/pricing", label: "Цени", icon: Tag },
   { href: "/admin/media", label: "Снимки", icon: Images },
   { href: "/admin/content", label: "Съдържание", icon: FileText },
+  { href: "/admin/legal", label: "Правна информация", icon: Scale },
   { href: "/admin/sync", label: "Синхронизация", icon: RefreshCw },
   { href: "/admin/emails", label: "Имейли", icon: Mail },
 ];

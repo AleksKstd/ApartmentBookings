@@ -4,6 +4,7 @@ import type {
   BookingStatus,
   CalendarFeed,
   HomepageContent,
+  LegalContent,
   MediaItem,
   OutboxEmail,
   PricingSettings,
@@ -15,6 +16,7 @@ export interface SiteSettings {
   property: PropertyInfo;
   homepage: HomepageContent;
   pricing: PricingSettings;
+  legal: LegalContent;
 }
 
 export type NewBooking = Omit<Booking, "id" | "createdAt" | "updatedAt">;

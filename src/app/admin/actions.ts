@@ -16,7 +16,9 @@ import { MAX_UPLOAD_BYTES, extensionFor, sniffImageType } from "@/lib/image-snif
 import { PricingError, calculateQuote } from "@/lib/pricing";
 import { clientIp, rateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
-import type { HomepageContent, Localized, PricingSettings, PropertyInfo } from "@/lib/types";
+import { normalizeListingUrl } from "@/lib/listings";
+import type { HomepageContent, LegalContent, Localized, PricingSettings, PropertyInfo } from "@/lib/types";
+import { bookingRequestSchema } from "@/lib/validation";
 
 export interface ActionResult {
   ok: boolean;
@@ -53,6 +55,9 @@ async function guarded(fn: () => Promise<ActionResult>): Promise<ActionResult> {
   } catch (error) {
     unstable_rethrow(error); // let redirect()/notFound() propagate
     if (error instanceof BookingConflictError) return fail("Датите се застъпват с друга активна резервация.");
+    if ((error as { code?: string }).code === "23514" && String((error as Error).message).includes("site_settings")) {
+      return fail("Базата данни не е обновена: приложете последната миграция от supabase/migrations (вижте docs/LAUNCH_GUIDE.md).");
+    }
     console.error("[admin]", error);
     return fail(error instanceof Error ? error.message : "Възникна грешка");
   }
@@ -267,10 +272,17 @@ export async function saveFeed(_prev: ActionResult | null, formData: FormData): 
     } catch (error) {
       return fail(error instanceof Error ? error.message : "Невалиден адрес");
     }
-    const feed = await getRepository().saveFeed({ name, url, isActive: true });
+    const repo = getRepository();
+    const id = str(formData, "id", 64);
+    const existing = id ? (await repo.listFeeds()).find((f) => f.id === id) : undefined;
+    if (id && !existing) return fail("Календарът не е намерен.");
+    const feed = await repo.saveFeed(existing ? { id: existing.id, name, url, isActive: existing.isActive } : { name, url, isActive: true });
     const result = await syncFeed(feed);
     refreshEverything();
-    return result.ok ? ok(`Календарът е добавен и синхронизиран (${result.count} периода).`) : fail(`Календарът е добавен, но синхронизацията неуспешна: ${result.error}`);
+    const verb = existing ? "запазен" : "добавен";
+    return result.ok
+      ? ok(`Календарът е ${verb} и синхронизиран (${result.count} периода).`)
+      : fail(`Календарът е ${verb}, но синхронизацията е неуспешна: ${result.error}`);
   });
 }
 
@@ -493,6 +505,10 @@ export async function saveHomepage(_prev: ActionResult | null, formData: FormDat
       locationText: localized(formData, "locationText", 1000),
       ctaTitle: localized(formData, "ctaTitle", 120),
       ctaText: localized(formData, "ctaText", 300),
+      siteDescription: localized(formData, "siteDescription", 300),
+      footerTagline: localized(formData, "footerTagline", 200),
+      contactSubtitle: localized(formData, "contactSubtitle", 300),
+      contactResponseTime: localized(formData, "contactResponseTime", 300),
     };
     if (!homepage.heroTitle.bg) return fail("Заглавието на български е задължително.");
     await getRepository().saveSettings("homepage", homepage);
@@ -538,6 +554,10 @@ export async function saveProperty(_prev: ActionResult | null, formData: FormDat
       houseRules: localized(formData, "houseRules", 3000),
       contactEmail: email,
       contactPhone: str(formData, "contactPhone", 40),
+      listings: {
+        airbnb: normalizeListingUrl("airbnb", str(formData, "listings.airbnb", 600)),
+        booking: normalizeListingUrl("booking", str(formData, "listings.booking", 600)),
+      },
     };
     if (!property.name) return fail("Името на обекта е задължително.");
     await getRepository().saveSettings("property", property);
@@ -546,3 +566,60 @@ export async function saveProperty(_prev: ActionResult | null, formData: FormDat
   });
 }
 
+
+// ---------------------------------------------------------------------------
+// Guest contact details (dates and price are not changed here)
+// ---------------------------------------------------------------------------
+
+const guestDetailsSchema = z.object({
+  guestName: bookingRequestSchema.shape.guestName,
+  guestEmail: bookingRequestSchema.shape.guestEmail,
+  guestPhone: z.string().trim().max(40).regex(/^(\+?[0-9\s().-]{6,}|—)$/, "phone"),
+  locale: z.enum(["bg", "en"]),
+});
+
+const GUEST_FIELD_ERRORS: Record<string, string> = {
+  guestName: "Въведете име (2–120 знака, без < и >).",
+  guestEmail: "Невалиден имейл.",
+  guestPhone: "Невалиден телефон.",
+  locale: "Невалиден език.",
+};
+
+export async function updateGuestDetails(id: string, _prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  return guarded(async () => {
+    const parsed = guestDetailsSchema.safeParse(Object.fromEntries(formData));
+    if (!parsed.success) return fail(GUEST_FIELD_ERRORS[String(parsed.error.issues[0]?.path[0])] ?? "Невалидни данни.");
+    const repo = getRepository();
+    if (!(await repo.getBooking(id))) return fail("Резервацията не е намерена.");
+    await repo.updateBooking(id, parsed.data);
+    refreshEverything();
+    return ok("Данните на госта са запазени.");
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Legal information (privacy policy, terms, data controller)
+// ---------------------------------------------------------------------------
+
+export async function saveLegal(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
+  return guarded(async () => {
+    const privacyEmail = str(formData, "privacyEmail", 254);
+    if (privacyEmail && !z.email().safeParse(privacyEmail).success) return fail("Невалиден имейл за въпроси относно личните данни.");
+    const updatedOn = str(formData, "updatedOn", 10);
+    if (updatedOn && !isIsoDate(updatedOn)) return fail("Невалидна дата на последна промяна.");
+    const legal: LegalContent = {
+      controllerName: str(formData, "controllerName", 200),
+      controllerAddress: str(formData, "controllerAddress", 300),
+      controllerRegistration: str(formData, "controllerRegistration", 50),
+      controllerVat: str(formData, "controllerVat", 50),
+      privacyEmail,
+      privacyPolicy: localized(formData, "privacyPolicy", 30000),
+      terms: localized(formData, "terms", 30000),
+      updatedOn,
+    };
+    if (!legal.privacyPolicy.bg) return fail("Политиката за поверителност на български е задължителна.");
+    await getRepository().saveSettings("legal", legal);
+    refreshEverything();
+    return ok("Правната информация е запазена.");
+  });
+}

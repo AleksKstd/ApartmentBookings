@@ -43,6 +43,14 @@ export default async function SyncPage() {
                     <ActionButton action={toggleFeed.bind(null, f.id, !f.isActive)} className="btn-ghost">{f.isActive ? "Спри" : "Активирай"}</ActionButton>
                     <ActionButton action={deleteFeed.bind(null, f.id)} className="btn-ghost text-red-700" confirm="Да премахна ли календара и импортираните от него дати?">Премахни</ActionButton>
                   </div>
+                  <details className="text-sm">
+                    <summary className="cursor-pointer text-sea-700">Редактирай</summary>
+                    <AdminForm action={saveFeed} submitLabel="Запази и синхронизирай" className="mt-3">
+                      <input type="hidden" name="id" value={f.id} />
+                      <Field label="Име" name="name" defaultValue={f.name} required maxLength={80} />
+                      <Field label="iCal адрес (https://…)" name="url" type="url" defaultValue={f.url} required maxLength={2000} />
+                    </AdminForm>
+                  </details>
                 </li>
               ))}
             </ul>

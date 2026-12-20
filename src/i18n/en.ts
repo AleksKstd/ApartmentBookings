@@ -10,6 +10,7 @@ const en: Dictionary = {
     contact: "Contact",
     privacy: "Privacy",
     confirmation: "Your booking",
+    terms: "Booking terms",
   },
   nav: {
     home: "Home",
@@ -76,6 +77,10 @@ const en: Dictionary = {
     timesTitle: "Check-in and check-out",
     locationTitle: "Location",
     pricesFrom: "Prices from",
+    listingsTitle: "Also listed on",
+    listingsText: "You can also find the apartment on these platforms. Booking directly here has no platform fees.",
+    showMap: "Show map",
+    mapNotice: "The map is loaded from OpenStreetMap. When you open it, your IP address is sent to OpenStreetMap.",
   },
   galleryPage: {
     title: "Gallery",
@@ -161,6 +166,8 @@ const en: Dictionary = {
       payment: "We couldn't start the payment. Please try again.",
       server: "Something went wrong. Please try again.",
     },
+    acceptTermsWithTerms: "I agree to the house rules, the {terms} and the {privacy}.",
+    termsLink: "booking terms",
   },
   confirmation: {
     title: "Your booking",
@@ -196,16 +203,39 @@ const en: Dictionary = {
   },
   privacy: {
     title: "Privacy policy",
-    body: [
-      "We process the personal data you provide when booking (name, email, phone and message) solely to fulfil your booking and to communicate with you.",
-      "Payments are processed by Stripe. We never store card details.",
-      "Data is stored in a secured database in the EU and deleted once it is no longer required for accounting and legal purposes.",
-      "You have the right to access, correct and delete your data. Contact us at the email address shown to do so.",
-    ],
+    controllerTitle: "Who is responsible for your data",
+    registration: "Registration no.",
+    vat: "VAT no.",
+    privacyContact: "Privacy requests",
+    updated: "Last updated: {date}",
+    providersTitle: "Service providers we use",
+    providersIntro: "These companies process data on our behalf, only for the purposes described above:",
+    providers: {
+      supabase: "Supabase — database and photo storage for bookings and website content.",
+      vercel: "Vercel — website hosting.",
+      stripe: "Stripe — online card payments. Stripe is also an independent controller for some payment data; see stripe.com/privacy.",
+      resend: "Resend — sending booking emails.",
+      turnstile: "Cloudflare (Turnstile) — anti-spam check on the booking form.",
+      osm: "OpenStreetMap Foundation — the map on the apartment page, loaded only after you click “Show map”.",
+    },
+    cookiesTitle: "Cookies and similar technologies",
+    cookiesIntro: "This website does not use analytics, advertising or tracking cookies. It uses only:",
+    cookies: {
+      locale: "NEXT_LOCALE — remembers the language you chose. Set only when you use the language switch; kept for 1 year.",
+      admin: "ab_admin_session — keeps the owner logged in to the administration area. Not set for guests; kept for 12 hours.",
+      turnstile: "The anti-spam check on the booking page is provided by Cloudflare. It processes technical information about your browser and connection only to tell people from automated programs.",
+      stripe: "When you pay, you are redirected to Stripe's payment page, which uses its own cookies under Stripe's policy.",
+    },
+  },
+  terms: {
+    title: "Booking terms",
   },
   footer: {
     rights: "All rights reserved.",
     directBooking: "Book direct — no booking fees.",
+    cookies: "Cookies",
+    terms: "Booking terms",
+    alsoOn: "Also on",
   },
   notFound: {
     title: "Page not found",
