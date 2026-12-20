@@ -1,5 +1,9 @@
 # Deployment guide
 
+> For the complete, step-by-step path from test deployment to public launch (accounts, every
+> environment variable, DNS, Stripe, Resend, Airbnb/Booking.com, testing checklist), see
+> **[LAUNCH_GUIDE.md](LAUNCH_GUIDE.md)**. This page is the short technical reference.
+
 The recommended setup is Vercel for hosting, Supabase for the database and photo storage, Stripe for
 payments, and Resend for email. Any Node.js 20.9+ host works, using `npm run build && npm start`.
 
@@ -22,13 +26,16 @@ confirm in the admin area. Without Resend, emails are only recorded in **Admin �
    - `20261020000000_initial_schema.sql`: tables, the double-booking constraint, RLS and the `media` bucket
    - `20261020000100_starter_content.sql`: starting texts, prices and placeholder photos. It never
      overwrites existing rows, and everything can be edited later in the admin area.
+   - `20261220000000_legal_settings.sql`: allows the legal-information settings (Admin → Правна
+     информация) and adds an index used by Stripe refund events. Additive only.
 4. Check that the Vercel project has `NEXT_PUBLIC_SUPABASE_URL` and a server key, either
    `SUPABASE_SERVICE_ROLE_KEY` or `SUPABASE_SECRET_KEY` (the app accepts both).
 
 ### Option B: Manual setup
 
 1. Create a project at https://supabase.com in an EU region.
-2. In the **SQL Editor**, run the files in `supabase/migrations/` in name order.
+2. In the **SQL Editor**, run the files in `supabase/migrations/` in name order (three files,
+   including `20261220000000_legal_settings.sql`).
 3. Copy the Project URL into `NEXT_PUBLIC_SUPABASE_URL`, and the `service_role` or secret key into
    `SUPABASE_SERVICE_ROLE_KEY`. This key is **secret and server-only**.
 
@@ -84,14 +91,13 @@ request or payment.
 - **Import** (other platforms → this site): add each platform's iCal URL in **Admin → Синхронизация**.
 - **Export** (this site → other platforms): set `ICAL_EXPORT_TOKEN` (16+ random characters). The admin page then
   shows the URL to paste into Airbnb or Booking.com. The feed contains dates only, with no guest data.
-- **Schedule:** `vercel.json` calls `/api/cron/sync-calendars` every 30 minutes, using `CRON_SECRET` as a bearer
-  token, and also releases expired payment holds.
-  - **Vercel Hobby** plans allow only daily cron jobs. On Hobby, change the schedule in `vercel.json` to
-    `0 3 * * *` and use an external scheduler such as cron-job.org or GitHub Actions to call this
-    every 15–30 minutes:
-    ```
-    curl -H "Authorization: Bearer $CRON_SECRET" https://YOUR-DOMAIN/api/cron/sync-calendars
-    ```
+- **Schedule:** `vercel.json` calls `/api/cron/sync-calendars` **once a day** (03:00 UTC), using
+  `CRON_SECRET` as a bearer token, and also releases expired payment holds. Daily is the most
+  Vercel Hobby allows. For syncing every 15–30 minutes, use Vercel Pro and change the schedule to
+  `*/30 * * * *`, or call the endpoint from an external scheduler such as cron-job.org:
+  ```
+  curl -H "Authorization: Bearer $CRON_SECRET" https://YOUR-DOMAIN/api/cron/sync-calendars
+  ```
 
 iCal sync is never instant on any platform. Expect a delay of up to the sync interval, plus however
 often Airbnb or Booking.com poll your export feed (often 1–3 hours). Keep that in mind for last-minute
@@ -122,8 +128,11 @@ that is not a JPG, PNG, WebP or AVIF image is deleted.
   `x-forwarded-for` themselves, the header can be spoofed.
 - Guest data appears only in the admin area and on the booking page. That page is reachable only through
   a link containing a 192-bit secret token.
-- Personal data is kept indefinitely. Delete old bookings according to your retention policy; see the
-  privacy page text.
+- Personal data is kept until you delete it. There is no automatic retention purge or admin
+  anonymisation yet; delete old bookings and email-log rows in Supabase according to the retention
+  period stated in your privacy policy.
+- Optional Cloudflare Turnstile protects the booking form (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
+  `TURNSTILE_SECRET_KEY`); the CSP allows `challenges.cloudflare.com` only when it is configured.
 
 ## 8. Demo / preview deployments
 

@@ -4,7 +4,7 @@
 > Statuses: `Not started` · `In progress` · `Completed` · `Blocked`.
 > "Completed" means implemented **and** verified (tests / build / manual run), not just UI present.
 
-_Last updated: 2026-10-23 — Supabase project being created through Vercel; repo prepared for the Supabase GitHub integration_
+_Last updated: 2026-12-20 — session 3: production-readiness audit and launch preparation (branch `c/adoring-archimedes-jr9mqn`)_
 
 ---
 
@@ -23,7 +23,7 @@ reservations, prices, media and homepage content.
 | Reference | `AleksKstd/classy-beautiful` (salon booking site, Next.js 14 + Supabase) | read-only reference |
 
 **Technology stack.**
-- Next.js 16.4 (App Router, Turbopack, `src/proxy.ts`), React 19, TypeScript (strict)
+- Next.js 16.5 (App Router, Turbopack, `src/proxy.ts`), React 19, TypeScript (strict)
 - Tailwind CSS 3.4 with custom design tokens; lucide-react icons; no component library
 - Supabase (Postgres + Storage) via `@supabase/supabase-js`; service-role key used **server-side only**
 - Stripe Checkout + webhook (`stripe` SDK)
@@ -223,6 +223,35 @@ API routes:
 
 ### Failed tests / known bugs
 - None at the end of session 1.
+
+---
+
+## 4b. Session 3 (2026-12-20) — audit and launch preparation
+
+Branch `c/adoring-archimedes-jr9mqn`. Audit first, then approved changes:
+
+- **Dependencies:** Next.js 16.4.2 → 16.5.3 (security advisories; its build stopped on the first
+  run). `npm audit`: 0 vulnerabilities. `npm run typecheck` runs `next typegen` first.
+- **Vercel:** cron is daily (`0 3 * * *`) so Hobby deploys; faster sync via Pro or an external
+  scheduler (docs). Playwright browser path via `PLAYWRIGHT_CHROMIUM_PATH`.
+- **Payments:** confirmation is a conditional "unless paid" update (no duplicate emails when the
+  webhook and the confirmation page race); Resend idempotency keys; delayed payment methods keep
+  the hold; refund webhook looks up by payment intent; "mark as paid" also confirms a booking that
+  was awaiting payment.
+- **Security:** iCal fetch rejects private/internal addresses (IPv4/IPv6, DNS-resolved, every
+  redirect hop); optional Cloudflare Turnstile on the booking form.
+- **Admin:** readiness panel (integrations, Stripe TEST/LIVE, placeholder content, legal gaps);
+  Airbnb/Booking.com listing links; editable SEO/footer/contact texts; new "Правна информация"
+  page (controller, privacy policy, booking terms); feed editing; guest contact editing.
+- **GDPR:** privacy page renders providers and cookies from the real configuration; terms page;
+  OpenStreetMap loads only on click. No cookie banner: only a necessary admin cookie and a
+  user-chosen language cookie are used (no analytics/tracking).
+- **Database:** migration `20261220000000_legal_settings.sql` (additive).
+- **Docs:** `docs/LAUNCH_GUIDE.md`, `.env.example` updated.
+- **Tests:** 63 unit, 26 e2e (demo mode), SQL migrations re-verified on PostgreSQL 16.
+
+Still open (needs the owner): Supabase/Stripe/Resend credentials and live verification; legal
+details and booking terms; decision on data anonymisation/retention tooling (audit item 14).
 
 ---
 

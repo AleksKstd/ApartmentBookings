@@ -79,7 +79,7 @@ export default async function DashboardPage() {
                   aria-hidden
                 />
                 <span>
-                  <span className="font-semibold">{s.label}:</span> <span className="break-all text-ink-muted">{s.detail}</span>
+                  <span className="font-semibold">{s.label}:</span> <span className="text-ink-muted [overflow-wrap:anywhere]">{s.detail}</span>
                 </span>
               </li>
             ))}

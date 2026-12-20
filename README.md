@@ -5,8 +5,10 @@ for the owner.
 
 - **Public site:** a homepage with a photo carousel, a property overview, a gallery with a lightbox, contact and privacy pages.
 - **Booking:** a live availability calendar, instant server-side pricing, and either Stripe Checkout or "request to book".
-- **Admin (Bulgarian):** dashboard, reservations (confirm, cancel/refund, manual bookings), calendar blocking,
-  pricing and seasons, photo management, homepage/property content editor, iCal sync (Airbnb, Booking.com) and an email log.
+- **Admin (Bulgarian):** dashboard with a launch-readiness panel, reservations (confirm, cancel/refund, manual
+  bookings, guest details), calendar blocking, pricing and seasons, photo management, homepage/property content
+  editor (incl. Airbnb/Booking.com listing links), legal information (privacy policy, booking terms, data
+  controller), iCal sync (Airbnb, Booking.com) and an email log.
 - **Demo mode:** runs locally with zero credentials. Data is stored in `.demo-data/`, and payments and emails are simulated.
 
 ## Quick start (demo mode)
@@ -31,13 +33,13 @@ To reset the demo data, delete the `.demo-data/` folder.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript |
 | `npm test` | Unit tests (Vitest): pricing, availability, iCal, auth, i18n, validation, booking/Stripe lifecycle |
-| `npm run test:e2e` | End-to-end tests (Playwright) against a production build in demo mode. Run `npm run build` first |
+| `npm run test:e2e` | End-to-end tests (Playwright) against a production build in demo mode. Run `npm run build` first. Set `PLAYWRIGHT_CHROMIUM_PATH` to use a specific browser binary |
 | `npm run hash-password -- "passphrase"` | Generates `ADMIN_PASSWORD_HASH` |
 
 ## Tech stack
 
 Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 3, Supabase (Postgres + Storage), Stripe
-Checkout, Resend (HTTP API), Zod, Vitest, Playwright.
+Checkout, Resend (HTTP API), optional Cloudflare Turnstile, Zod, Vitest, Playwright.
 
 ## Project layout
 
@@ -61,5 +63,6 @@ supabase/tests             SQL checks for the constraints
 tests/unit, tests/e2e
 ```
 
-For production setup, see **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. For development status, see
+To launch, follow **[docs/LAUNCH_GUIDE.md](docs/LAUNCH_GUIDE.md)**. Technical reference:
+**[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. For development status, see
 **[PROJECT_PROGRESS.md](PROJECT_PROGRESS.md)**.
