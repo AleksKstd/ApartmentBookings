@@ -1,4 +1,6 @@
 import "server-only";
+import { lookup } from "node:dns/promises";
+import { isIP } from "node:net";
 import { getRepository } from "@/lib/data";
 import { todayAtProperty } from "@/lib/dates";
 import { parseIcal } from "@/lib/ical";
@@ -7,22 +9,82 @@ import type { CalendarFeed } from "@/lib/types";
 const MAX_FEED_BYTES = 2 * 1024 * 1024;
 const FETCH_TIMEOUT_MS = 15_000;
 
+const MAX_REDIRECTS = 5;
+
+/** True for loopback, private, link-local, CGNAT, multicast and other non-public addresses. */
+export function isPrivateAddress(address: string): boolean {
+  const ip = address.replace(/^\[|\]$/g, "").toLowerCase();
+  if (isIP(ip) === 4) {
+    const [a, b] = ip.split(".").map(Number);
+    return (
+      a === 0 ||
+      a === 10 ||
+      a === 127 ||
+      (a === 100 && b >= 64 && b <= 127) ||
+      (a === 169 && b === 254) ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 198 && (b === 18 || b === 19)) ||
+      a >= 224
+    );
+  }
+  if (isIP(ip) === 6) {
+    if (ip === "::" || ip === "::1") return true;
+    const mapped = ip.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
+    if (mapped) return isPrivateAddress(mapped[1]);
+    return /^(fc|fd|fe[89ab]|ff)/.test(ip);
+  }
+  return false;
+}
+
+/** Synchronous checks on the URL itself (used when the admin saves a feed). */
 export function validateFeedUrl(raw: string): URL {
-  const url = new URL(raw);
-  if (url.protocol !== "https:") throw new Error("Feed URL must use https://");
-  if (/^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.|\[::1\])/i.test(url.hostname)) {
-    throw new Error("Feed URL must point to a public host");
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error("Невалиден адрес на календара");
+  }
+  if (url.protocol !== "https:") throw new Error("Адресът на календара трябва да започва с https://");
+  if (url.username || url.password) throw new Error("Адресът на календара не може да съдържа потребител или парола");
+  const host = url.hostname.toLowerCase();
+  if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host.endsWith(".internal") || isPrivateAddress(host)) {
+    throw new Error("Адресът на календара трябва да сочи към публичен сървър");
   }
   return url;
 }
 
-async function fetchFeed(url: URL): Promise<string> {
-  const res = await fetch(url, {
-    headers: { Accept: "text/calendar, text/plain;q=0.9, */*;q=0.1", "User-Agent": "ApartmentBookings-CalendarSync/1.0" },
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    redirect: "follow",
-    cache: "no-store",
-  });
+/** Also resolves the host name, so a public-looking name cannot point at an internal address. */
+async function assertPublicHost(url: URL) {
+  validateFeedUrl(url.toString());
+  const host = url.hostname.replace(/^\[|\]$/g, "");
+  if (isIP(host)) return;
+  const addresses = await lookup(host, { all: true });
+  if (!addresses.length || addresses.some((a) => isPrivateAddress(a.address))) {
+    throw new Error("Адресът на календара трябва да сочи към публичен сървър");
+  }
+}
+
+async function fetchFeed(start: URL): Promise<string> {
+  let url = start;
+  let res: Response | undefined;
+  // Follow redirects by hand so every hop is checked, not only the first URL.
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    await assertPublicHost(url);
+    res = await fetch(url, {
+      headers: { Accept: "text/calendar, text/plain;q=0.9, */*;q=0.1", "User-Agent": "ApartmentBookings-CalendarSync/1.0" },
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      redirect: "manual",
+      cache: "no-store",
+    });
+    const location = res.headers.get("location");
+    if (res.status >= 300 && res.status < 400 && location) {
+      url = new URL(location, url);
+      continue;
+    }
+    break;
+  }
+  if (!res || (res.status >= 300 && res.status < 400)) throw new Error("Твърде много пренасочвания");
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const declared = Number(res.headers.get("content-length") ?? 0);
   if (declared > MAX_FEED_BYTES) throw new Error("Feed is too large");

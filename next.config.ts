@@ -10,14 +10,17 @@ const supabaseOrigin = (() => {
   }
 })();
 
+// Cloudflare Turnstile (optional booking-form spam protection) needs its script and iframe.
+const turnstile = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ? " https://challenges.cloudflare.com" : "";
+
 const csp = [
   "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}${turnstile}`,
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${supabaseOrigin}`.trim(),
   "font-src 'self' data:",
-  `connect-src 'self' ${supabaseOrigin}${isDev ? " ws:" : ""}`.replace(/\s+/g, " ").trim(),
-  "frame-src https://www.openstreetmap.org",
+  `connect-src 'self' ${supabaseOrigin}${turnstile}${isDev ? " ws:" : ""}`.replace(/\s+/g, " ").trim(),
+  `frame-src https://www.openstreetmap.org${turnstile}`,
   "frame-ancestors 'none'",
   "form-action 'self' https://checkout.stripe.com",
   "base-uri 'self'",

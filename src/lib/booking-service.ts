@@ -119,7 +119,10 @@ export async function createGuestBooking(input: BookingRequest): Promise<{ redir
   }
 
   if (!usePayments) {
-    await Promise.all([sendGuestEmail("received", booking), sendAdminNotification(booking, "new_request")]);
+    await Promise.all([
+      sendGuestEmail("received", booking, { idempotencyKey: `booking-received-guest-${booking.id}` }),
+      sendAdminNotification(booking, "new_request", { idempotencyKey: `booking-received-owner-${booking.id}` }),
+    ]);
     return { booking, redirectUrl: confirmationPath(booking) };
   }
 
@@ -196,12 +199,31 @@ export async function applyCheckoutSession(session: Stripe.Checkout.Session): Pr
     return booking;
   }
 
-  if (session.payment_status !== "paid" || booking.paymentStatus === "paid") return booking;
+  if (booking.paymentStatus === "paid") return booking;
+
+  // Delayed payment methods (e.g. SEPA Direct Debit): Checkout is complete but the money arrives
+  // days later. Keep holding the dates instead of letting the hold expire; the
+  // async_payment_succeeded / async_payment_failed webhook settles it.
+  if (session.status === "complete" && session.payment_status === "unpaid") {
+    if (booking.status !== "awaiting_payment" || !booking.holdExpiresAt) return booking;
+    return (
+      (await repo.updateBookingUnlessPaid(booking.id, {
+        holdExpiresAt: null,
+        adminNote: [booking.adminNote, "Плащането се обработва (отложен метод на плащане) — датите са задържани до потвърждение от Stripe."]
+          .filter(Boolean)
+          .join("\n"),
+      })) ?? booking
+    );
+  }
+
+  if (session.payment_status !== "paid") return booking;
 
   const paymentIntent = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id ?? null;
   const now = new Date().toISOString();
   try {
-    const updated = await repo.updateBooking(booking.id, {
+    // Conditional update: when the webhook and the confirmation page apply the same session at
+    // the same moment, only one of them wins, so the emails below are sent exactly once.
+    const updated = await repo.updateBookingUnlessPaid(booking.id, {
       status: "confirmed",
       paymentStatus: "paid",
       stripePaymentIntent: paymentIntent,
@@ -209,19 +231,24 @@ export async function applyCheckoutSession(session: Stripe.Checkout.Session): Pr
       confirmedAt: now,
       cancelledAt: null,
     });
-    await Promise.all([sendGuestEmail("confirmed", updated), sendAdminNotification(updated, "paid")]);
+    if (!updated) return (await repo.getBooking(booking.id)) ?? booking;
+    await Promise.all([
+      sendGuestEmail("confirmed", updated, { idempotencyKey: `booking-paid-guest-${updated.id}` }),
+      sendAdminNotification(updated, "paid", { idempotencyKey: `booking-paid-owner-${updated.id}` }),
+    ]);
     return updated;
   } catch (error) {
     if (!(error instanceof BookingConflictError)) throw error;
     // Paid after the hold expired and someone else took the dates: keep it cancelled, flag for refund.
-    const flagged = await repo.updateBooking(booking.id, {
+    const flagged = await repo.updateBookingUnlessPaid(booking.id, {
       paymentStatus: "paid",
       stripePaymentIntent: paymentIntent,
       adminNote: [booking.adminNote, "ВНИМАНИЕ: платено след изтичане на задържането, датите са заети — нужно е възстановяване на сумата."]
         .filter(Boolean)
         .join("\n"),
     });
-    await sendAdminNotification(flagged, "paid");
+    if (!flagged) return (await repo.getBooking(booking.id)) ?? booking;
+    await sendAdminNotification(flagged, "paid", { idempotencyKey: `booking-paid-owner-${flagged.id}` });
     return flagged;
   }
 }

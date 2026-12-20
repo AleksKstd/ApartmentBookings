@@ -133,9 +133,19 @@ export async function cancelBooking(id: string, formData: FormData): Promise<Act
 
 export async function markBookingPaid(id: string): Promise<ActionResult> {
   return guarded(async () => {
-    await getRepository().updateBooking(id, { paymentStatus: "paid", holdExpiresAt: null });
+    const repo = getRepository();
+    const booking = await repo.getBooking(id);
+    if (!booking) return fail("Резервацията не е намерена.");
+    // A payment received for a booking that was waiting for it also confirms the booking.
+    const confirm = booking.status === "awaiting_payment";
+    const updated = await repo.updateBooking(id, {
+      paymentStatus: "paid",
+      holdExpiresAt: null,
+      ...(confirm ? { status: "confirmed" as const, confirmedAt: new Date().toISOString(), cancelledAt: null } : {}),
+    });
+    const sent = confirm ? await sendGuestEmail("confirmed", updated) : false;
     refreshEverything();
-    return ok("Отбелязана като платена.");
+    return ok(confirm ? `Отбелязана като платена и потвърдена.${sent ? " Гостът е уведомен по имейл." : ""}` : "Отбелязана като платена.");
   });
 }
 

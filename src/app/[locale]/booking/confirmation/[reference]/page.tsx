@@ -34,7 +34,9 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
 
   const booking = await reconcileWithStripe(found);
   const cancelledCheckout = query.cancelled === "1" && booking.status !== "confirmed";
-  const processing = booking.status === "awaiting_payment" && !cancelledCheckout && typeof query.session_id === "string";
+  // Paying (just returned from Stripe) or a delayed payment method that Stripe is still settling.
+  const processing =
+    booking.status === "awaiting_payment" && !cancelledCheckout && (typeof query.session_id === "string" || booking.holdExpiresAt === null);
 
   let Icon = Clock;
   let title = t.confirmation.requestTitle;
@@ -45,6 +47,9 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
     title = t.confirmation.paidTitle;
     text = fmt(t.confirmation.paidText, { email: booking.guestEmail });
     tone = "bg-green-50 text-green-700";
+  } else if (processing && booking.holdExpiresAt === null) {
+    title = t.confirmation.delayedTitle;
+    text = t.confirmation.delayedText;
   } else if (processing) {
     title = t.confirmation.processingTitle;
     text = t.confirmation.processingText;
@@ -60,7 +65,7 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
 
   return (
     <section className="section">
-      {processing && <AutoRefresh seconds={4} />}
+      {processing && booking.holdExpiresAt !== null && <AutoRefresh seconds={4} />}
       <div className="container max-w-2xl">
         <div className="card p-6 sm:p-10">
           <span className={`grid h-14 w-14 place-items-center rounded-full ${tone}`}>

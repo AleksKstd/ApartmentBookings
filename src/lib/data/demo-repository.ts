@@ -214,6 +214,10 @@ export class DemoRepository implements Repository {
     return this.read((db) => db.bookings.find((b) => b.stripeSessionId === sessionId) ?? null);
   }
 
+  getBookingByPaymentIntent(paymentIntentId: string) {
+    return this.read((db) => db.bookings.find((b) => b.stripePaymentIntent === paymentIntentId) ?? null);
+  }
+
   createBooking(booking: NewBooking) {
     return this.write((db) => {
       const now = new Date();
@@ -230,20 +234,30 @@ export class DemoRepository implements Repository {
   }
 
   updateBooking(id: string, patch: Partial<NewBooking>) {
+    return this.write((db) => this.applyBookingPatch(db, id, patch));
+  }
+
+  updateBookingUnlessPaid(id: string, patch: Partial<NewBooking>) {
     return this.write((db) => {
       const b = db.bookings.find((x) => x.id === id);
       if (!b) throw new Error("booking_not_found");
-      const next = { ...b, ...patch, updatedAt: new Date().toISOString() };
-      if (next.status !== "cancelled" && (patch.checkIn || patch.checkOut || patch.status)) {
-        const now = new Date();
-        const clash = db.bookings.some(
-          (o) => o.id !== id && bookingBlocksCalendar(o, now) && rangesOverlap(o.checkIn, o.checkOut, next.checkIn, next.checkOut),
-        );
-        if (clash) throw new BookingConflictError();
-      }
-      Object.assign(b, next);
-      return b;
+      return b.paymentStatus === "paid" ? null : this.applyBookingPatch(db, id, patch);
     });
+  }
+
+  private applyBookingPatch(db: DemoDb, id: string, patch: Partial<NewBooking>): Booking {
+    const b = db.bookings.find((x) => x.id === id);
+    if (!b) throw new Error("booking_not_found");
+    const next = { ...b, ...patch, updatedAt: new Date().toISOString() };
+    if (next.status !== "cancelled" && (patch.checkIn || patch.checkOut || patch.status)) {
+      const now = new Date();
+      const clash = db.bookings.some(
+        (o) => o.id !== id && bookingBlocksCalendar(o, now) && rangesOverlap(o.checkIn, o.checkOut, next.checkIn, next.checkOut),
+      );
+      if (clash) throw new BookingConflictError();
+    }
+    Object.assign(b, next);
+    return b;
   }
 
   expireStaleHolds(now: Date = new Date()) {

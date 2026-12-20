@@ -121,4 +121,27 @@ describe("Stripe mode", () => {
     await repo.updateBooking(booking.id, { paymentStatus: "paid", holdExpiresAt: new Date(Date.now() - 1000).toISOString() });
     expect(await repo.expireStaleHolds()).toBe(0);
   });
+
+  it("sends the confirmation emails once when webhook and confirmation page race", async () => {
+    stripeState.configured = true;
+    const repo = getRepository();
+    const { booking } = await createGuestBooking(request(200));
+    const session = { id: booking.stripeSessionId, status: "complete", payment_status: "paid", payment_intent: "pi_race", metadata: {} };
+    const emailsBefore = (await repo.listEmails()).length;
+    const results = await Promise.all([applyCheckoutSession(session as never), applyCheckoutSession(session as never)]);
+    expect(results.every((r) => r?.status === "confirmed")).toBe(true);
+    expect((await repo.listEmails()).length).toBe(emailsBefore + 2); // guest + owner, not 4
+    expect((await repo.getBookingByPaymentIntent("pi_race"))?.id).toBe(booking.id);
+  });
+
+  it("keeps holding the dates while a delayed payment method settles", async () => {
+    stripeState.configured = true;
+    const repo = getRepository();
+    const { booking } = await createGuestBooking(request(220));
+    const pending = await applyCheckoutSession({ id: booking.stripeSessionId, status: "complete", payment_status: "unpaid", payment_intent: "pi_sepa", metadata: {} } as never);
+    expect(pending).toMatchObject({ status: "awaiting_payment", paymentStatus: "unpaid", holdExpiresAt: null });
+    expect(await repo.expireStaleHolds(new Date(Date.now() + 24 * 3600_000))).toBe(0);
+    const paid = await applyCheckoutSession({ id: booking.stripeSessionId, status: "complete", payment_status: "paid", payment_intent: "pi_sepa", metadata: {} } as never);
+    expect(paid).toMatchObject({ status: "confirmed", paymentStatus: "paid" });
+  });
 });

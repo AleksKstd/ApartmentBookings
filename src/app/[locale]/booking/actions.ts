@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { isLocale } from "@/i18n";
 import { BookingError, createGuestBooking, problemMessage } from "@/lib/booking-service";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { verifyTurnstile } from "@/lib/turnstile";
 import { bookingRequestSchema } from "@/lib/validation";
 
 export interface BookingFormState {
@@ -31,8 +32,12 @@ export async function submitBooking(_prev: BookingFormState, formData: FormData)
   const rawLocale = formData.get("locale");
   const locale = isLocale(rawLocale) ? rawLocale : "bg";
 
-  if (!rateLimit(`booking:${clientIp(await headers())}`, 8, 10 * 60_000)) {
+  const ip = clientIp(await headers());
+  if (!rateLimit(`booking:${ip}`, 8, 10 * 60_000)) {
     return { error: problemMessage(locale, "rate_limited"), values };
+  }
+  if (!(await verifyTurnstile(formData.get("cf-turnstile-response"), ip))) {
+    return { error: problemMessage(locale, "captcha"), values };
   }
 
   const parsed = bookingRequestSchema.safeParse({

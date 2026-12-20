@@ -292,6 +292,10 @@ export class SupabaseRepository implements Repository {
     return this.bookingBy("stripe_session_id", sessionId);
   }
 
+  getBookingByPaymentIntent(paymentIntentId: string) {
+    return this.bookingBy("stripe_payment_intent", paymentIntentId);
+  }
+
   async createBooking(booking: NewBooking) {
     const result = await this.db.from("bookings").insert(fromBooking(booking)).select().single();
     if (result.error?.code === "23P01") throw new BookingConflictError(); // exclusion_violation
@@ -302,6 +306,19 @@ export class SupabaseRepository implements Repository {
     const result = await this.db.from("bookings").update(fromBooking(patch)).eq("id", id).select().single();
     if (result.error?.code === "23P01") throw new BookingConflictError();
     return toBooking(check(result));
+  }
+
+  async updateBookingUnlessPaid(id: string, patch: Partial<NewBooking>) {
+    const result = await this.db
+      .from("bookings")
+      .update(fromBooking(patch))
+      .eq("id", id)
+      .neq("payment_status", "paid")
+      .select()
+      .maybeSingle();
+    if (result.error?.code === "23P01") throw new BookingConflictError();
+    const row = check(result) as Row | null;
+    return row ? toBooking(row) : null;
   }
 
   async expireStaleHolds(now: Date = new Date()) {

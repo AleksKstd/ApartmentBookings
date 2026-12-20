@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import type Stripe from "stripe";
 import { applyCheckoutSession } from "@/lib/booking-service";
 import { getRepository } from "@/lib/data";
+import { sendGuestEmail } from "@/lib/email";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 
 export async function POST(request: NextRequest) {
@@ -31,11 +32,13 @@ export async function POST(request: NextRequest) {
       case "checkout.session.async_payment_failed": {
         const booking = await getRepository().getBookingByStripeSession(event.data.object.id);
         if (booking && booking.status === "awaiting_payment") {
-          await getRepository().updateBooking(booking.id, {
+          const cancelled = await getRepository().updateBooking(booking.id, {
             status: "cancelled",
             paymentStatus: "failed",
             cancelledAt: new Date().toISOString(),
+            adminNote: [booking.adminNote, "Отложеното плащане е неуспешно — датите са освободени."].filter(Boolean).join("\n"),
           });
+          await sendGuestEmail("cancelled", cancelled, { idempotencyKey: `booking-payment-failed-${booking.id}` });
         }
         break;
       }
@@ -43,8 +46,12 @@ export async function POST(request: NextRequest) {
         const charge = event.data.object;
         const intent = typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
         if (intent && charge.refunded) {
-          const [booking] = (await getRepository().listBookings()).filter((b) => b.stripePaymentIntent === intent);
-          if (booking) await getRepository().updateBooking(booking.id, { paymentStatus: "refunded" });
+          // Full refunds only (`charge.refunded` is true once the whole amount is refunded);
+          // partial refunds made in the Stripe Dashboard leave the booking marked as paid.
+          const booking = await getRepository().getBookingByPaymentIntent(intent);
+          if (booking && booking.paymentStatus !== "refunded") {
+            await getRepository().updateBooking(booking.id, { paymentStatus: "refunded" });
+          }
         }
         break;
       }

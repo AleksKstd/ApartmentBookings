@@ -11,6 +11,15 @@ interface Message {
   text: string;
   html: string;
   replyTo?: string;
+  /**
+   * Resend idempotency key: a second request with the same key within 24 hours is not delivered
+   * again. Used for automatic emails so retries and concurrent triggers never send duplicates.
+   */
+  idempotencyKey?: string;
+}
+
+export interface SendOptions {
+  idempotencyKey?: string;
 }
 
 export function escapeHtml(value: string): string {
@@ -20,6 +29,10 @@ export function escapeHtml(value: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
+}
+
+function logEntry(message: Message, status: "sent" | "logged" | "failed", error: string | null) {
+  return { to: message.to, subject: message.subject, html: message.html, text: message.text, status, error };
 }
 
 export function isEmailConfigured(): boolean {
@@ -34,13 +47,17 @@ export async function sendEmail(message: Message): Promise<boolean> {
   const repo = getRepository();
   if (!isEmailConfigured()) {
     console.info(`[email:logged] to=${message.to} subject=${message.subject}`);
-    await repo.logEmail({ ...message, status: "logged", error: null }).catch(() => undefined);
+    await repo.logEmail(logEntry(message, "logged", null)).catch(() => undefined);
     return false;
   }
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        ...(message.idempotencyKey ? { "Idempotency-Key": message.idempotencyKey.slice(0, 256) } : {}),
+      },
       body: JSON.stringify({
         from: process.env.EMAIL_FROM,
         to: [message.to],
@@ -52,12 +69,12 @@ export async function sendEmail(message: Message): Promise<boolean> {
       signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) throw new Error(`Resend HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
-    await repo.logEmail({ ...message, status: "sent", error: null }).catch(() => undefined);
+    await repo.logEmail(logEntry(message, "sent", null)).catch(() => undefined);
     return true;
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     console.error("[email:failed]", msg);
-    await repo.logEmail({ ...message, status: "failed", error: msg }).catch(() => undefined);
+    await repo.logEmail(logEntry(message, "failed", msg)).catch(() => undefined);
     return false;
   }
 }
@@ -113,14 +130,14 @@ export function renderGuestEmail(kind: GuestEmailKind, booking: Booking, propert
   return { subject, html, text };
 }
 
-export async function sendGuestEmail(kind: GuestEmailKind, booking: Booking) {
+export async function sendGuestEmail(kind: GuestEmailKind, booking: Booking, options: SendOptions = {}) {
   const { property } = await getRepository().getSettings();
   const { subject, html, text } = renderGuestEmail(kind, booking, property);
-  return sendEmail({ to: booking.guestEmail, subject, html, text, replyTo: property.contactEmail });
+  return sendEmail({ to: booking.guestEmail, subject, html, text, replyTo: property.contactEmail, ...options });
 }
 
 /** Notifies the owner (in Bulgarian) about a new booking or payment. */
-export async function sendAdminNotification(booking: Booking, event: "new_request" | "paid") {
+export async function sendAdminNotification(booking: Booking, event: "new_request" | "paid", options: SendOptions = {}) {
   const { property } = await getRepository().getSettings();
   const to = process.env.ADMIN_NOTIFICATION_EMAIL || property.contactEmail;
   if (!to) return false;
@@ -136,5 +153,5 @@ export async function sendAdminNotification(booking: Booking, event: "new_reques
     href: `${siteUrl()}/admin/bookings/${booking.id}`,
     label: "Отвори в админ панела",
   });
-  return sendEmail({ to, subject: title, html, text, replyTo: booking.guestEmail });
+  return sendEmail({ to, subject: title, html, text, replyTo: booking.guestEmail, ...options });
 }

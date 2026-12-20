@@ -9,6 +9,7 @@ import { formatMoney } from "@/lib/pricing";
 import type { Locale, PriceQuote } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { AvailabilityCalendar } from "./availability-calendar";
+import { TurnstileWidget } from "./turnstile-widget";
 
 interface Props {
   locale: Locale;
@@ -21,6 +22,8 @@ interface Props {
   seasonMinNights: { startDate: string; endDate: string; minNights: number }[];
   paymentsEnabled: boolean;
   holdMinutes: number;
+  /** Cloudflare Turnstile site key; null when spam protection is not configured. */
+  turnstileSiteKey?: string | null;
   initial?: { checkIn?: string; checkOut?: string; guests?: number };
 }
 
@@ -205,6 +208,8 @@ export function BookingWidget(props: Props) {
             </label>
             {state.fieldErrors?.acceptTerms && <p id="acceptTerms-error" className="mt-1 text-sm text-red-700">{state.fieldErrors.acceptTerms}</p>}
           </div>
+
+          {props.turnstileSiteKey && <TurnstileWidget siteKey={props.turnstileSiteKey} locale={locale} resetKey={state} />}
 
           {state.error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{state.error}</p>}
 

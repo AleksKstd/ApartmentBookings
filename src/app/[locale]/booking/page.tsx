@@ -7,6 +7,7 @@ import { HOLD_MINIMUM_MINUTES, loadAvailabilityContext } from "@/lib/booking-ser
 import { addDays, isIsoDate } from "@/lib/dates";
 import { getSiteData } from "@/lib/site";
 import { isStripeConfigured } from "@/lib/stripe";
+import { turnstileSiteKey } from "@/lib/turnstile";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/booking">): Promise<Metadata> {
   const { locale } = await params;
@@ -43,6 +44,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
             .map((s) => ({ startDate: s.startDate, endDate: s.endDate, minNights: s.minNights! }))}
           paymentsEnabled={isStripeConfigured()}
           holdMinutes={Math.max(HOLD_MINIMUM_MINUTES, settings.pricing.holdMinutes)}
+          turnstileSiteKey={turnstileSiteKey()}
           initial={{
             checkIn: initialIn && isIsoDate(initialIn) && initialIn >= today ? initialIn : undefined,
             checkOut: initialOut && isIsoDate(initialOut) && initialIn && initialOut > initialIn ? initialOut : undefined,

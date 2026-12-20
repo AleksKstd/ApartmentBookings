@@ -70,6 +70,13 @@ export interface Repository {
   /** Inserts atomically; throws BookingConflictError on overlap with an active booking. */
   createBooking(booking: NewBooking): Promise<Booking>;
   updateBooking(id: string, patch: Partial<NewBooking>): Promise<Booking>;
+  /**
+   * Applies the patch only while the booking is not yet marked paid, atomically. Returns null when
+   * it was already paid, so concurrent payment confirmations (webhook + confirmation page) only
+   * act once. Throws BookingConflictError like updateBooking.
+   */
+  updateBookingUnlessPaid(id: string, patch: Partial<NewBooking>): Promise<Booking | null>;
+  getBookingByPaymentIntent(paymentIntentId: string): Promise<Booking | null>;
   /** Cancels unpaid bookings whose hold has expired so their dates are released. */
   expireStaleHolds(now?: Date): Promise<number>;
 

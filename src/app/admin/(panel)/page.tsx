@@ -3,6 +3,7 @@ import { CalendarCheck, Clock, Euro, Percent } from "lucide-react";
 import { Panel, PageHeader, StatusBadge, money, showDay } from "@/components/admin/ui";
 import { bookingBlocksCalendar } from "@/lib/availability";
 import { getRepository } from "@/lib/data";
+import { integrationStatuses } from "@/lib/integrations";
 import { addDays, eachNight, todayAtProperty } from "@/lib/dates";
 
 export default async function DashboardPage() {
@@ -67,6 +68,21 @@ export default async function DashboardPage() {
         </Panel>
         <Panel title="Последни резервации" className="xl:col-span-2">
           {all.length === 0 ? <p className="text-sm text-ink-muted">Все още няма резервации.</p> : <BookingRows bookings={all.slice(0, 8)} />}
+        </Panel>
+        <Panel title="Настройки и интеграции" className="xl:col-span-2">
+          <ul className="grid gap-3 sm:grid-cols-2" data-testid="integrations">
+            {integrationStatuses().map((s) => (
+              <li key={s.label} className="flex items-start gap-3 text-sm">
+                <span
+                  className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${s.state === "ok" ? "bg-green-500" : s.state === "warn" ? "bg-amber-500" : "bg-gray-300"}`}
+                  aria-hidden
+                />
+                <span>
+                  <span className="font-semibold">{s.label}:</span> <span className="break-all text-ink-muted">{s.detail}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
         </Panel>
       </div>
     </>
