@@ -335,9 +335,12 @@ details and booking terms. (Item 14 was decided in session 4: manual buttons onl
 - **Approved by the owner and built** (seven of eight proposals; a red accent thread was not taken): street sign and house number from
   the address (`src/lib/address.ts`, falls back to the city sign when the address is written differently); signpost with
   eight whole signs and a button for the rest, minutes read from the start of the text (`src/lib/sign-text.ts`); photos as
-  prints with stitched corners, none stretched in the gallery; amenities embroidered on cobalt cloth on the home page
+  prints with a white border, none stretched in the gallery; amenities embroidered on cobalt cloth on the home page
   (`src/lib/pictograms.ts`, one drawing per amenity key); the map at the end of the home page and on Contact; the footer
   as a stitched sea; a loose number plate for the 404 page.
+- **After the launch (owner's requests):** no stitched corners on photos; no second set of photos on the home page (the
+  carousel is enough). The header's booking button stays the original blue plate: the owner saw a yellow version and
+  other colours and turned them down.
 - **Not verified:** previews on the real platforms (re-scrape after deploying), Safari, Firefox, real phones.
 
 ## 5. Session continuity

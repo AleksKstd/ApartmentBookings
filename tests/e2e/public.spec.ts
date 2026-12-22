@@ -16,7 +16,7 @@ test("root redirects by Accept-Language, defaulting to Bulgarian", async ({ brow
   }
 });
 
-test("homepage shows the carousel, facts and gallery", async ({ page }) => {
+test("homepage shows the carousel, facts and one set of photos", async ({ page }) => {
   await page.goto("/bg");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("В сърцето на Бургас");
   const carousel = page.locator('[aria-roledescription="carousel"]');
@@ -33,7 +33,8 @@ test("homepage shows the carousel, facts and gallery", async ({ page }) => {
   expect(box!.width / box!.height).toBeCloseTo(4 / 3, 1);
 
   await expect(page.getByText("Спални", { exact: true })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Отвори снимка 1/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Отвори снимка/ })).toHaveCount(0); // the photos are only in the carousel
+  await expect(page.locator("header").getByRole("link", { name: "Резервирай" })).toHaveAttribute("href", "/bg/booking");
 });
 
 test("language switch keeps the current page", async ({ page }) => {

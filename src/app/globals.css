@@ -410,26 +410,13 @@
   .cloth-item {
     @apply grid content-start justify-items-center gap-4 text-center font-display text-lg font-bold leading-tight sm:text-xl;
   }
-  /* --- Photos as prints with stitched corners ------------------------------------------------------- */
+  /* --- Photos as prints with a white border ------------------------------------------------------- */
   .print {
     @apply relative block h-full w-full rounded-[3px] bg-white p-2 shadow-card sm:p-3;
   }
   .print-photo {
     @apply relative block h-full w-full overflow-hidden bg-sand-200;
     aspect-ratio: 4 / 3;
-  }
-  .print::after {
-    content: "";
-    @apply pointer-events-none absolute inset-0.5;
-    --corner: 26px;
-    border: var(--corner) solid transparent;
-    border-image: url("/textures/corners.svg") 32 / var(--corner);
-  }
-  @media (min-width: 640px) {
-    .print::after {
-      @apply inset-[3px];
-      --corner: 36px;
-    }
   }
   .gallery-ending {
     container-type: inline-size;

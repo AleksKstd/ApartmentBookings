@@ -96,7 +96,6 @@ const bg = {
   home: {
     factsTitle: "Накратко",
     highlightsTitle: "Какво има наблизо",
-    galleryTitle: "Разгледайте апартамента",
     amenitiesTitle: "Удобства",
     allSigns: "Виж всички {n} места",
     fewerSigns: "Покажи по-малко",
