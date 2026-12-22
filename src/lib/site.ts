@@ -9,11 +9,8 @@ export const getSiteData = cache(async () => {
   const repo = getRepository();
   const [settings, media, seasons] = await Promise.all([repo.getSettings(), repo.listMedia(), repo.listSeasonalRates()]);
   const p = settings.pricing;
-  const lowestNightly = Math.min(
-    p.baseNightly,
-    p.weekendNightly ?? Number.POSITIVE_INFINITY,
-    ...seasons.map((s) => s.nightly),
-  );
+  const nightly = [p.baseNightly, p.weekendNightly ?? p.baseNightly, ...seasons.map((s) => s.nightly)];
+  const lowestNightly = Math.min(...nightly);
   return {
     ...settings,
     media,
@@ -21,6 +18,8 @@ export const getSiteData = cache(async () => {
     carousel: media.filter((m) => m.inCarousel),
     gallery: media.filter((m) => m.inGallery),
     lowestNightly,
+    /** Every night costs the same, so the price is not shown as "from". */
+    flatPrice: lowestNightly === Math.max(...nightly),
     demo: isDemoMode(),
   };
 });

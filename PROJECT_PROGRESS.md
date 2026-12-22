@@ -4,7 +4,7 @@
 > Statuses: `Not started` · `In progress` · `Completed` · `Blocked`.
 > "Completed" means implemented **and** verified (tests / build / manual run), not just UI present.
 
-_Last updated: 2026-12-20 — session 3: production-readiness audit and launch preparation (branch `c/adoring-archimedes-jr9mqn`)_
+_Last updated: 2026-12-22 — session 6: cotton ground, carousel, ranked signs, map and motion (branch `c/optimistic-cray-8697j6`)_
 
 ---
 
@@ -72,7 +72,7 @@ credentials.
 | 3 | Design system | Completed | Tailwind tokens (sea, sand, clay, ink), component classes in `globals.css`, Sofia Sans with Cyrillic support, reduced-motion support. Reviewed on desktop and mobile screenshots. |
 | 4 | Public website pages | Completed | Home, apartment, gallery, booking, confirmation, contact, privacy, 404, sitemap, robots. Covered by e2e tests. |
 | 5 | Homepage carousel | Completed | Autoplay, pause/play, prev/next, dots, swipe, pause on hover/focus, honours reduced motion, ARIA carousel pattern. Covered by e2e test. |
-| 6 | Property overview | Completed | Facts, description, times, house rules, amenities, OpenStreetMap embed. Admin-editable. |
+| 6 | Property overview | Completed | Facts, description, times, house rules, amenities, self-hosted map. Admin-editable. |
 | 7 | Image gallery | Completed | Grid plus a `<dialog>` lightbox with keyboard navigation and focus return. Covered by e2e test. |
 | 8 | Bulgarian translations | Completed | `src/i18n/bg.ts` plus Bulgarian guest emails. Unit test checks for no empty strings. |
 | 9 | English translations | Completed | `src/i18n/en.ts`. Unit tests check that keys and placeholders match Bulgarian. |
@@ -244,7 +244,7 @@ Branch `c/adoring-archimedes-jr9mqn`. Audit first, then approved changes:
   Airbnb/Booking.com listing links; editable SEO/footer/contact texts; new "Правна информация"
   page (controller, privacy policy, booking terms); feed editing; guest contact editing.
 - **GDPR:** privacy page renders providers and cookies from the real configuration; terms page;
-  OpenStreetMap loads only on click. No cookie banner: only a necessary admin cookie and a
+  OpenStreetMap loads only on click (changed in session 6: own map, nothing is loaded from it). No cookie banner: only a necessary admin cookie and a
   user-chosen language cookie are used (no analytics/tracking).
 - **Database:** migration `20261220000000_legal_settings.sql` (additive).
 - **Docs:** `docs/LAUNCH_GUIDE.md`, `.env.example` updated.
@@ -295,7 +295,27 @@ details and booking terms. (Item 14 was decided in session 4: manual buttons onl
 - **Signs:** "Какво има наблизо" lists 26 places, ordered by Google review count (as published by Wanderlog,
   December 2026). Times are OpenStreetMap routes from the door. Same plates as before, now in a scrolling frame, with
   a swing animation (off for visitors who prefer reduced motion).
-- **Needs the owner:** contact email and phone, prices (still the sample €80/€95), parking, bed count for 7 guests.
+- **Needs the owner:** contact email and phone, parking, bed count for 7 guests.
+
+## 4e. Session 6 (2026-12-22): cotton, carousel, ranked signs, map, motion
+
+- **Ground:** the flat off-white is now a white cotton weave (`public/textures`, drawn by
+  `scripts/generate-textures.mjs`; `.cotton` in `globals.css`). The admin area stays plain (`.no-cotton`).
+  A cobalt cross-stitch band (`StitchBand`) separates the opening from the page and the page from the footer.
+- **Carousel:** photos keep a 4:3 shape with the neighbours beside them, instead of one strip that cut them.
+  The current photo's description is shown below. The apartment page shows two photos instead of one strip.
+- **Signs:** sights and all nearby museums ranked by 17 travel guides, see `docs/ATTRACTIONS.md`. Google review counts
+  were removed from the sights' texts because they no longer set the order.
+  `20261222210000_attractions_by_guides.sql` updates a live site only if its signs were not edited.
+- **Map:** a drawing of the centre served from this site (`public/map/burgas.svg`, `scripts/generate-map.py`, names in
+  `src/lib/map.ts`). Shown without a click and without consent, because no other company receives the visitor's IP
+  address. An embedded map would send it on page load; GDPR Art. 6(1)(f) needs that to be necessary, and a self-hosted
+  map shows it is not (compare LG München I, 3 O 17493/20, on Google Fonts). Do not bring the embed back without
+  consent. `map-viewport.tsx` adds zoom buttons and dragging; Aleksandrovska and Bogoridi are highlighted as the main
+  walking streets. The map is hidden if the coordinates are moved off the drawn area; the "Open in maps" link stays.
+- **Price:** EUR 45 a night, any day and any number of guests, no fees (`20261222230000_flat_price.sql`). No long-stay
+  discounts either.
+- **Motion:** CSS only, all in the "Motion" part of `globals.css`; nothing moves with reduced motion.
 
 ## 5. Session continuity
 

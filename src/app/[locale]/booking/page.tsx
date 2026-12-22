@@ -29,7 +29,7 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
   return (
     <section className="section">
       <div className="container">
-        <h1 className="text-4xl sm:text-5xl">{t.booking.title}</h1>
+        <h1 className="enter text-4xl sm:text-5xl">{t.booking.title}</h1>
         <p className="mb-10 mt-3 text-lg text-ink-muted">{t.booking.subtitle}</p>
         <BookingWidget
           locale={locale}

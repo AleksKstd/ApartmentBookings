@@ -1,7 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseLegalText } from "@/components/site/legal-text";
 import { DEFAULT_SETTINGS, withDefaults } from "@/lib/data/defaults";
 import { activeListings, normalizeListingUrl } from "@/lib/listings";
+import { MAP_BOUNDS, MAP_PLACES, MAP_SIZE, mapPosition } from "@/lib/map";
+import { calculateQuote } from "@/lib/pricing";
 
 describe("external listing URLs", () => {
   it("accepts the platforms' own https URLs and empty values", () => {
@@ -60,5 +63,48 @@ describe("settings defaults", () => {
     expect(merged.homepage.heroTitle.bg).toBe("X");
     expect(merged.homepage.footerTagline).toEqual({ bg: "", en: "" });
     expect(merged.legal.privacyPolicy.bg.length).toBeGreaterThan(100);
+  });
+});
+
+describe("nearby signs migration", () => {
+  it("moves a live site from the previous starter signs to the current ones", () => {
+    const sql = (name: string) => readFileSync(`supabase/migrations/${name}.sql`, "utf8");
+    const lists = [...sql("20261222210000_attractions_by_guides").matchAll(/'(\[.*\])'::jsonb/g)].map((m) => m[1]);
+    expect(lists).toHaveLength(2);
+    expect(JSON.parse(lists[0].replace(/''/g, "'"))).toEqual(DEFAULT_SETTINGS.homepage.highlights);
+    // It must recognise exactly what the earlier migration wrote, or it would never apply.
+    expect(sql("20261222180000_burgas_content")).toContain(`"highlights":${lists[1]}`);
+  });
+});
+
+describe("city map", () => {
+  it("matches the drawing and its generator", () => {
+    expect(readFileSync("public/map/burgas.svg", "utf8")).toContain(`viewBox="0 0 ${MAP_SIZE.width} ${MAP_SIZE.height}"`);
+    const { west, south, east, north } = MAP_BOUNDS;
+    expect(readFileSync("scripts/generate-map.py", "utf8")).toContain(`BOUNDS = (${west}, ${south}, ${east}, ${north})`);
+  });
+
+  it("has the apartment and every named place on it, and nothing that is elsewhere", () => {
+    const { latitude, longitude } = DEFAULT_SETTINGS.property;
+    expect(mapPosition(latitude!, longitude!)).not.toBeNull();
+    for (const p of MAP_PLACES) expect(mapPosition(...p.at), p.name.en).not.toBeNull();
+    expect(mapPosition(43.2, 27.9)).toBeNull(); // Varna
+  });
+});
+
+describe("the owner's price", () => {
+  it("is EUR 45 a night on any day, for any number of guests, with no fees or discounts", () => {
+    for (const guests of [1, 7]) {
+      const quote = calculateQuote("2027-06-03", "2027-06-07", guests, DEFAULT_SETTINGS.pricing, []); // Thursday to Monday
+      expect(quote.lines.map((l) => l.kind)).toEqual(["nights"]);
+      expect(quote.total).toBe(4 * 4_500);
+      const month = calculateQuote("2027-06-01", "2027-07-01", guests, DEFAULT_SETTINGS.pricing, []);
+      expect(month.total).toBe(30 * 4_500);
+    }
+  });
+
+  it("is what the migration writes to a live site", () => {
+    const sql = readFileSync("supabase/migrations/20261222230000_flat_price.sql", "utf8");
+    expect(DEFAULT_SETTINGS.pricing).toMatchObject(JSON.parse(sql.match(/'(\{.*\})'::jsonb/)![1]));
   });
 });

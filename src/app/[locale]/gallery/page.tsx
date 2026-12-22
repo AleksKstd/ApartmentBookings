@@ -18,8 +18,8 @@ export default async function GalleryPage({ params }: PageProps<"/[locale]/galle
   return (
     <section className="section">
       <div className="container">
-        <h1 className="text-4xl sm:text-5xl">{t.galleryPage.title}</h1>
-        <p className="mb-10 mt-3 text-lg text-ink-muted">{t.galleryPage.subtitle}</p>
+        <h1 className="enter text-4xl sm:text-5xl">{t.galleryPage.title}</h1>
+        <p className="enter mb-10 mt-3 [--i:2] text-lg text-ink-muted">{t.galleryPage.subtitle}</p>
         <Gallery
           photos={gallery.map((m) => ({ id: m.id, url: m.url, alt: pick(m.alt, locale) }))}
           t={t.galleryPage}

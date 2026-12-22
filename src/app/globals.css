@@ -10,12 +10,20 @@
 @tailwind utilities;
 
 @layer base {
+  /* The ground of the site is white cotton (textures drawn by scripts/generate-textures.mjs). */
+  :root {
+    --cotton: url("/textures/cotton.webp");
+    --folds: url("/textures/folds.webp");
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  }
   html {
     -webkit-text-size-adjust: 100%;
     scroll-behavior: smooth;
   }
   body {
     @apply bg-sand-50 font-sans text-ink antialiased;
+    background-image: var(--folds), var(--cotton);
+    background-size: 1440px, 448px;
   }
   h1, h2 {
     @apply font-display font-extrabold leading-[0.95] text-sea-700;
@@ -37,9 +45,41 @@
 }
 
 @layer components {
+  /* A piece of cotton laid on the page: the same weave, tinted (white by default). */
+  .cotton {
+    --tint: rgb(255 255 255 / 0.5);
+    background-image: linear-gradient(var(--tint), var(--tint)), var(--cotton);
+    background-size: auto, 448px;
+  }
+  /* The admin area is a work tool: plain surfaces, no cloth. */
+  .no-cotton {
+    --cotton: none;
+    --folds: none;
+  }
+  /* Cross-stitch band. It is sewn from left to right as it scrolls into view. */
+  .stitch-band {
+    @apply relative h-11 overflow-hidden;
+    container-type: inline-size;
+  }
+  .stitch-band::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/textures/stitch.svg") center / auto 100% repeat-x;
+  }
+  /* A running stitch along the header's lower edge, like a hem. */
+  .hem::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 3px;
+    height: 1.5px;
+    background: repeating-linear-gradient(90deg, theme(colors.sea.700) 0 9px, transparent 9px 15px);
+    opacity: 0.55;
+    pointer-events: none;
+  }
   /* Actions are enamel plates: cobalt face, white inset rule, small rounded corners. */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-display text-base font-bold leading-tight transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 font-display text-base font-bold leading-tight transition-[background-color,color,box-shadow,scale] duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
   }
   .btn-primary {
     @apply btn bg-sea-700 text-white shadow-[inset_0_0_0_3px_theme(colors.sea.700),inset_0_0_0_5px_#fff] hover:bg-sea-800 hover:shadow-[inset_0_0_0_3px_theme(colors.sea.800),inset_0_0_0_5px_#fff];
@@ -48,7 +88,13 @@
     @apply btn-primary;
   }
   .btn-outline {
-    @apply btn bg-white text-sea-700 shadow-[inset_0_0_0_2px_theme(colors.sea.700)] hover:bg-sea-50;
+    @apply btn btn-cotton text-sea-700 shadow-[inset_0_0_0_2px_theme(colors.sea.700)];
+  }
+  .btn-cotton {
+    @apply cotton bg-white;
+  }
+  .btn-cotton:hover {
+    --tint: rgb(219 227 245 / 0.75);
   }
   .btn-ghost {
     @apply btn font-sans text-sm font-semibold text-sea-700 hover:bg-sea-50;
@@ -57,7 +103,7 @@
     @apply btn bg-red-600 text-white hover:bg-red-700;
   }
   .card {
-    @apply rounded-xl bg-white shadow-card ring-1 ring-sea-900/5;
+    @apply cotton rounded-xl bg-white shadow-card ring-1 ring-sea-900/5;
   }
   /* A sign: the enamel plate. The white inset rule is painted on the plate itself (no inner box). */
   .plate {
@@ -106,7 +152,8 @@
     }
   }
   .input {
-    @apply block w-full scroll-mt-24 rounded-lg border border-sand-400 bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-sea-500 focus:outline-none focus:ring-2 focus:ring-sea-200 disabled:cursor-not-allowed disabled:bg-sand-100 sm:text-sm;
+    @apply cotton block w-full scroll-mt-24 rounded-lg border border-sand-400 bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-sea-500 focus:outline-none focus:ring-2 focus:ring-sea-200 disabled:cursor-not-allowed disabled:bg-sand-100 sm:text-sm;
+    --tint: rgb(255 255 255 / 0.72);
   }
   .label {
     @apply mb-1.5 block text-sm font-semibold text-ink;
@@ -114,8 +161,104 @@
   .section {
     @apply py-14 sm:py-20;
   }
+  /* Photos keep their 4:3 shape; the current one is in the middle, its neighbours stand back. */
+  .carousel-stage {
+    --w: min(80vw, 46rem, 78svh);
+    position: relative;
+    height: calc(var(--w) * 0.75);
+  }
+  .carousel-slide {
+    @apply overflow-hidden rounded-xl bg-sand-200 shadow-card;
+    position: absolute;
+    top: 0;
+    left: calc(50% - var(--w) / 2);
+    width: var(--w);
+    aspect-ratio: 4 / 3;
+    z-index: calc(2 - var(--away));
+    transform: translateX(calc(var(--place) * 100%)) scale(calc(1 - var(--away) * 0.12));
+    opacity: calc(1 - var(--away) * 0.5);
+    transition: transform 900ms var(--ease-out), opacity 700ms ease-out;
+  }
+  .carousel-slide[aria-hidden="true"] {
+    cursor: pointer;
+  }
   .carousel-btn {
     @apply plate grid h-11 w-11 place-items-center transition-colors hover:bg-sea-800;
+  }
+  /* City map: the drawing with names on top, in a scroll area. Phones start at twice the width, to stay readable. */
+  .city-map {
+    @apply cursor-grab select-none overflow-auto rounded bg-sand-50 active:cursor-grabbing;
+    aspect-ratio: 2175 / 2204;
+    scrollbar-width: none;
+  }
+  .city-map::-webkit-scrollbar {
+    display: none;
+  }
+  .city-map-sheet {
+    @apply relative overflow-hidden;
+    --fit: 200%;
+    width: calc(var(--fit) * var(--zoom, 1));
+  }
+  .map-name {
+    @apply absolute whitespace-nowrap font-display text-base font-bold leading-none text-sea-900 lg:text-lg;
+    translate: -50% -50%;
+    text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 5px #fff;
+  }
+  /* Walking streets carry a small plate, like the signs on their corners. */
+  .map-street {
+    @apply rounded border border-white bg-sea-700 px-1 pb-[3px] pt-0.5 text-sm font-semibold text-white lg:text-base;
+    line-height: 1;
+    text-shadow: none;
+  }
+  .map-walk-key {
+    @apply relative inline-block h-2 w-10 rounded-full bg-sea-700;
+  }
+  .map-walk-key::after {
+    content: "";
+    @apply absolute inset-x-1 top-1/2 h-0 -translate-y-1/2 border-t-2 border-dashed border-white;
+  }
+  .map-on-sea {
+    @apply text-white;
+    text-shadow: none;
+  }
+  .map-dot {
+    translate: 0.7rem -50%;
+  }
+  .map-dot-below {
+    translate: -0.4rem 0.6rem;
+  }
+  .map-dot::before,
+  .map-dot-below::before {
+    content: "";
+    @apply absolute h-3 w-3 rounded-full border-2 border-white bg-sea-700;
+    left: -0.7rem;
+    top: 50%;
+    translate: -50% -50%;
+  }
+  .map-dot-below::before {
+    left: 0.4rem;
+    top: -0.6rem;
+  }
+  .map-home {
+    @apply absolute z-10;
+    translate: -50% calc(-100% - 0.6rem);
+  }
+  .map-home .plate {
+    @apply block whitespace-nowrap px-3.5 py-2.5 font-display text-lg font-extrabold leading-none;
+  }
+  .map-home::after {
+    content: "";
+    @apply absolute left-1/2 h-4 w-4 rounded-full border-[3px] border-white bg-sea-700 shadow-plate;
+    top: calc(100% + 0.6rem);
+    translate: -50% -50%;
+  }
+  @media (min-width: 640px) {
+    .city-map {
+      aspect-ratio: 2175 / 1102;
+    }
+    .city-map-sheet {
+      --fit: 100%;
+    }
   }
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
@@ -127,6 +270,135 @@
   45% { opacity: 1; transform: rotate(calc(var(--swing) * -0.3)) scaleX(1); }
   72% { transform: rotate(calc(var(--swing) * 0.12)); }
   100% { opacity: 1; transform: none; }
+}
+
+/* Motion. Everything below is an entrance or a response; at rest the page looks the same without it. */
+@media (prefers-reduced-motion: no-preference) {
+  /* Page opening: one sequence, ordered by --i. */
+  .enter {
+    animation: enter 700ms var(--ease-out) backwards;
+    animation-delay: calc(var(--i, 0) * 70ms);
+  }
+  /* The street sign settles on its nail. */
+  .hang {
+    transform-origin: 50% -1.5rem;
+    animation: hang 1500ms cubic-bezier(0.36, 0, 0.3, 1) 260ms backwards;
+  }
+  /* Light passes once over the enamel. */
+  .glint {
+    position: relative;
+    overflow: clip; /* not hidden: that would make the plate its own scroller and stop the view timeline */
+  }
+  .glint::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.26) 50%, transparent 58%);
+    translate: -100% 0;
+    pointer-events: none;
+    animation: glint 1100ms cubic-bezier(0.45, 0, 0.25, 1) 1000ms;
+  }
+  .carousel-caption {
+    animation: enter 420ms var(--ease-out) backwards;
+  }
+  .slide-appear {
+    animation: slide-appear 700ms ease-out;
+  }
+  .dot-fill {
+    animation: dot-fill var(--interval) linear;
+  }
+  @media (hover: hover) {
+    .btn .lucide-arrow-right {
+      transition: translate 260ms var(--ease-out);
+    }
+    .btn:hover .lucide-arrow-right {
+      translate: 4px 0;
+    }
+  }
+
+  /* Tied to scrolling. Browsers without scroll timelines simply show the finished state. */
+  @supports (animation-timeline: view()) {
+    .stitch-band {
+      view-timeline: --sew block;
+    }
+    .stitch-band::before {
+      animation: sew linear both;
+      animation-timeline: --sew;
+      animation-range: entry 0% entry 280px;
+    }
+    /* The needle that leads the thread. */
+    .stitch-band::after {
+      content: "";
+      position: absolute;
+      left: -34px;
+      top: calc(50% - 5px);
+      width: 34px;
+      height: 10px;
+      background: url("/textures/needle.svg") center / contain no-repeat;
+      opacity: 0;
+      animation: needle linear both;
+      animation-timeline: --sew;
+      animation-range: entry 0% entry 280px;
+    }
+    /* Photos are laid on the cloth like prints. */
+    .laid > li {
+      --tilt: 1.4deg;
+      animation: laid linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry min(100%, 240px);
+    }
+    .laid > li:nth-child(even) {
+      --tilt: -1.4deg;
+    }
+    /* Table rules are drawn from the left. */
+    .ruled > div {
+      animation: ruled linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 160px;
+    }
+    .glint-on-view::after {
+      animation: glint linear both;
+      animation-timeline: view();
+      animation-range: entry 100px entry 460px;
+    }
+  }
+}
+
+@keyframes enter {
+  from { opacity: 0; transform: translateY(0.9rem); filter: blur(5px); }
+}
+@keyframes hang {
+  0% { opacity: 0; rotate: -9deg; }
+  22% { opacity: 1; }
+  40% { rotate: 5deg; }
+  64% { rotate: -2.6deg; }
+  84% { rotate: 1deg; }
+  100% { rotate: 0deg; }
+}
+@keyframes glint {
+  from { translate: -100% 0; }
+  to { translate: 100% 0; }
+}
+@keyframes slide-appear {
+  from { opacity: 0; }
+}
+@keyframes dot-fill {
+  from { transform: scaleX(0); }
+}
+@keyframes sew {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes needle {
+  0%, 94% { opacity: 1; }
+  100% { opacity: 0; transform: translateX(calc(100cqw + 34px)); }
+}
+@keyframes laid {
+  from { opacity: 0; transform: translateY(2.25rem) rotate(var(--tilt)) scale(0.96); }
+}
+@keyframes ruled {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0); }
 }
 
 @media (prefers-reduced-motion: reduce) {

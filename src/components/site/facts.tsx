@@ -13,7 +13,7 @@ export function Facts({ property, pricing, t, compact = false }: { property: Pro
     { icon: Ruler, label: t.common.area, value: `${property.areaSqm} ${t.common.sqm}` },
   ];
   return (
-    <dl className={cn("border-t-2 border-sea-700", !compact && "sm:grid sm:grid-cols-5 sm:gap-x-6 sm:border-b sm:border-b-sand-300")}>
+    <dl className={cn("ruled border-t-2 border-sea-700", !compact && "sm:grid sm:grid-cols-5 sm:gap-x-6 sm:border-b sm:border-b-sand-300")}>
       {facts.map(({ icon: Icon, label, value }) => (
         <div key={label} className={cn("flex items-center gap-3 border-b border-sand-300 py-3", !compact && "sm:flex-wrap sm:border-b-0 sm:py-4")}>
           <Icon className="h-5 w-5 shrink-0 text-clay-500" aria-hidden />

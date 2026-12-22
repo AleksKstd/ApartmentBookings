@@ -32,13 +32,9 @@ export function demoDataDir(): string {
 
 function seed(): DemoDb {
   const now = new Date().toISOString();
-  const year = new Date().getUTCFullYear();
   return {
     settings: structuredClone(DEFAULT_SETTINGS),
-    seasonalRates: [
-      { id: randomUUID(), name: "Лято / Summer", startDate: `${year}-06-15`, endDate: `${year}-09-15`, nightly: 12_000, minNights: 3 },
-      { id: randomUUID(), name: "Лято / Summer", startDate: `${year + 1}-06-15`, endDate: `${year + 1}-09-15`, nightly: 12_000, minNights: 3 },
-    ],
+    seasonalRates: [],
     media: demoMedia(now),
     bookings: [],
     blocked: [],
@@ -50,11 +46,14 @@ function seed(): DemoDb {
 /**
  * File-backed store for local demonstration. Every operation re-reads the JSON file so separate
  * server bundles (route handlers, server actions) always see the same data; a promise chain
- * serialises writes within the process. Not intended for production traffic.
+ * serialises writes within the process. The chain is global because each bundle has its own copy of
+ * this module: with a chain each, one could write back what it read before the other's save.
+ * Not intended for production traffic.
  */
+const shared = globalThis as typeof globalThis & { demoWriteQueue?: Promise<unknown> };
+
 export class DemoRepository implements Repository {
   readonly mode = "demo" as const;
-  private queue: Promise<unknown> = Promise.resolve();
 
   private get file() {
     return path.join(demoDataDir(), "db.json");
@@ -90,13 +89,13 @@ export class DemoRepository implements Repository {
   }
 
   private write<T>(fn: (db: DemoDb) => T): Promise<T> {
-    const run = this.queue.then(async () => {
+    const run = (shared.demoWriteQueue ?? Promise.resolve()).then(async () => {
       const db = await this.load();
       const result = fn(db);
       await this.save(db);
       return structuredClone(result);
     });
-    this.queue = run.catch(() => undefined);
+    shared.demoWriteQueue = run.catch(() => undefined);
     return run;
   }
 

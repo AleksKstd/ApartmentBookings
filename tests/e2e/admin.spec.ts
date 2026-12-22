@@ -33,17 +33,23 @@ test("admin edits homepage content and it appears on the site", async ({ page })
 });
 
 test("admin changes pricing and the quote follows", async ({ page, request }) => {
+  const quoteLines = async () => {
+    const res = await request.post("/api/quote", { data: { checkIn: isoDayFromToday(200), checkOut: isoDayFromToday(204), guests: 2, locale: "en" } });
+    expect(res.ok()).toBe(true);
+    const lines: { kind: string; amount: number }[] = (await res.json()).quote.lines;
+    return lines.map((l) => [l.kind, l.amount]);
+  };
   await adminLogin(page);
   await page.goto("/admin/pricing");
   await page.getByLabel("Такса почистване").fill("45");
   await page.getByRole("button", { name: "Запази" }).first().click();
   await expect(page.getByText("Цените са запазени.")).toBeVisible();
+  expect(await quoteLines()).toEqual([["nights", 18_000], ["cleaning", 4_500]]);
 
-  // Pick a weekday-only stay outside any season by using dates ~200 days ahead and checking the cleaning line.
-  const res = await request.post("/api/quote", { data: { checkIn: isoDayFromToday(200), checkOut: isoDayFromToday(204), guests: 2, locale: "en" } });
-  const body = await res.json();
-  expect(res.ok()).toBe(true);
-  expect(body.quote.lines.find((l: { kind: string }) => l.kind === "cleaning").amount).toBe(4500);
+  // Back to the owner's price, which has no fees: the booking tests rely on it.
+  await page.getByLabel("Такса почистване").fill("0");
+  await page.getByRole("button", { name: "Запази" }).first().click();
+  await expect.poll(quoteLines).toEqual([["nights", 18_000]]);
 });
 
 test("admin blocks dates and guests cannot book them", async ({ page, request }) => {

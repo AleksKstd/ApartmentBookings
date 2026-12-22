@@ -30,7 +30,6 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/priva
     isStripeConfigured() && p.stripe,
     isEmailConfigured() && p.resend,
     isTurnstileConfigured() && p.turnstile,
-    property.latitude != null && property.longitude != null && p.osm,
   ].filter((x): x is string => Boolean(x));
   const c = t.privacy.cookies;
   const cookies = [c.locale, c.admin, ...(isTurnstileConfigured() ? [c.turnstile] : []), ...(isStripeConfigured() ? [c.stripe] : [])];

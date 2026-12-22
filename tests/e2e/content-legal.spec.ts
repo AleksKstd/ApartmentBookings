@@ -23,11 +23,44 @@ test("listing links are validated, then shown on the site with safe attributes",
   await expect(page.locator("footer").getByRole("link", { name: "Airbnb" })).toBeVisible();
 });
 
-test("the map loads from OpenStreetMap only after the visitor asks", async ({ page }) => {
+test("the map is shown without a click and sends nothing to other companies", async ({ page, baseURL }) => {
+  const foreign: string[] = [];
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url()) && !r.url().startsWith(baseURL!)) foreign.push(r.url());
+  });
   await page.goto("/en/apartment");
-  await expect(page.locator('iframe[src*="openstreetmap.org"]')).toHaveCount(0);
-  await page.getByTestId("show-map").click();
-  await expect(page.locator('iframe[src*="openstreetmap.org"]')).toHaveCount(1);
+  const map = page.getByRole("group", { name: "Map of central Burgas with the apartment" });
+  await map.scrollIntoViewIfNeeded();
+  await expect(map.getByTestId("map-home")).toBeInViewport();
+  await expect.poll(() => map.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(2175);
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
+  expect(foreign).toEqual([]);
+});
+
+test("the map zooms and moves without catching the page", async ({ page }) => {
+  await page.goto("/en/apartment");
+  const map = page.getByRole("group", { name: "Map of central Burgas with the apartment" });
+  await map.scrollIntoViewIfNeeded();
+  const state = () => map.evaluate((el) => ({ width: el.scrollWidth, left: Math.round(el.scrollLeft), tall: el.scrollHeight > el.clientHeight + 1 }));
+  const start = await state();
+  expect(start.tall).toBe(false); // nothing to scroll vertically: the wheel moves the page
+  await expect(page.getByRole("button", { name: "Zoom out" })).toBeDisabled();
+
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(async () => (await state()).width).toBeGreaterThan(start.width * 1.55);
+  await expect(map.getByTestId("map-home")).toBeInViewport();
+
+  const box = (await map.boundingBox())!;
+  const before = await state();
+  await page.mouse.move(box.x + 300, box.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 200, box.y + 150, { steps: 4 });
+  await page.mouse.up();
+  expect((await state()).left).toBe(before.left + 100);
+
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  await expect.poll(async () => (await state()).width).toBe(start.width);
 });
 
 test("privacy page lists the controller, providers and cookies", async ({ page }) => {

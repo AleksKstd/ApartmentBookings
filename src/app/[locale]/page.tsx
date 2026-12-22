@@ -8,6 +8,7 @@ import { Gallery } from "@/components/site/gallery";
 import { HeroCarousel } from "@/components/site/hero-carousel";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Signpost } from "@/components/site/signpost";
+import { StitchBand } from "@/components/site/stitch-band";
 import { StreetSign } from "@/components/site/street-sign";
 import { getDictionary, isLocale, pick } from "@/i18n";
 import { formatMoney } from "@/lib/pricing";
@@ -17,7 +18,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
-  const { property, homepage, pricing, carousel, gallery, lowestNightly } = await getSiteData();
+  const { property, homepage, pricing, carousel, gallery, lowestNightly, flatPrice } = await getSiteData();
   const slides = (carousel.length ? carousel : gallery.slice(0, 1)).map((m) => ({ id: m.id, url: m.url, alt: pick(m.alt, locale) }));
 
   return (
@@ -30,12 +31,14 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         secondaryCta={{ href: `/${locale}/apartment`, label: t.common.learnMore }}
         price={
           <p className="font-display text-lg font-bold text-sea-100">
-            {t.apartment.pricesFrom} <span className="text-4xl font-extrabold tabular-nums text-white">{formatMoney(lowestNightly, pricing.currency, locale)}</span> / {t.common.night}
+            {flatPrice ? t.apartment.price : t.apartment.pricesFrom} <span className="text-4xl font-extrabold tabular-nums text-white">{formatMoney(lowestNightly, pricing.currency, locale)}</span> / {t.common.night}
           </p>
         }
         sign={<StreetSign place={property.city} />}
         t={t.carousel}
       />
+
+      <StitchBand />
 
       <section className="section">
         <div className="container grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
@@ -100,11 +103,11 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               </div>
             )}
           </div>
-          <div className="plate">
+          <div className="plate glint glint-on-view">
             <div className="plate-face p-8 sm:p-12">
               <h2 className="text-4xl text-white sm:text-5xl">{pick(homepage.ctaTitle, locale)}</h2>
               <p className="mt-3 text-lg text-sea-100">{pick(homepage.ctaText, locale)}</p>
-              <Link href={`/${locale}/booking`} className="btn mt-8 bg-white px-6 py-3 text-lg text-sea-700 hover:bg-sea-50">
+              <Link href={`/${locale}/booking`} className="btn btn-cotton mt-8 px-6 py-3 text-lg text-sea-700">
                 {t.common.checkAvailability} <ArrowRight className="h-5 w-5" aria-hidden />
               </Link>
             </div>
