@@ -61,7 +61,8 @@ test("gallery lightbox opens, navigates and closes with Escape", async ({ page }
 test("unknown pages return 404", async ({ page }) => {
   const res = await page.goto("/en/does-not-exist");
   expect(res?.status()).toBe(404);
-  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No such number on this street" })).toBeVisible();
+  await expect(page).toHaveTitle(/Page not found/);
 });
 
 test("security headers are present", async ({ request }) => {
@@ -71,27 +72,43 @@ test("security headers are present", async ({ request }) => {
   expect(res.headers()["x-powered-by"]).toBeUndefined();
 });
 
-test("nearby signs scroll inside their frame: ranked sights, then food, shops and transport", async ({ page }) => {
+test("nearby signs: eight on the post, the rest with a button; ranked sights, then food, shops and transport", async ({ page }) => {
   await page.goto("/en");
-  const frame = page.getByTestId("signpost");
-  await frame.scrollIntoViewIfNeeded();
-  const names = await frame.getByRole("heading").allTextContents();
+  const post = page.getByTestId("signpost");
+  const names = await post.locator("h3").allTextContents(); // all are in the page, for search engines too
   expect(names.slice(0, 4)).toEqual(["Sea Garden", "Archaeological Museum", "St Anastasia Island", "Ethnographic Museum"]);
   expect(names.filter((n) => /museum/i.test(n)).length).toBeGreaterThanOrEqual(8);
   expect(names.indexOf("Mall Galleria")).toBeGreaterThan(names.indexOf("Museum of Salt"));
 
-  const last = frame.getByRole("heading", { name: "Burgas Airport" });
-  await expect(last).not.toBeInViewport();
-  await frame.evaluate((el) => el.scrollTo(0, el.scrollHeight));
-  await expect(last).toBeInViewport();
-  await expect(frame.locator(".sign").last()).toHaveAttribute("data-state", "in");
-  await expect(frame.locator(".sign").last()).toHaveCSS("opacity", "1");
+  const signs = post.getByRole("listitem");
+  await expect(signs).toHaveCount(8);
+  await expect(signs.first()).toContainText("10 min walk");
+  await post.getByRole("button", { name: `Show all ${names.length} places` }).click();
+  await expect(signs).toHaveCount(names.length);
+  const last = post.getByRole("heading", { name: "Burgas Airport" });
+  await last.scrollIntoViewIfNeeded();
+  await expect(post.locator(".sign").last()).toHaveAttribute("data-state", "in");
+  await expect(post.locator(".sign").last()).toHaveCSS("opacity", "1");
+
+  await post.getByRole("button", { name: "Show fewer" }).click();
+  await expect(signs).toHaveCount(8);
+  await expect(signs.first()).toBeInViewport();
+});
+
+test("the street sign and house number come from the address", async ({ page }) => {
+  for (const path of ["/en", "/en/contact"]) {
+    await page.goto(path);
+    await expect(page.locator("main .door-signs")).toContainText("Lermontov Street");
+    await expect(page.locator("main .door-number")).toHaveText("29");
+    await expect(page.locator("main").getByTestId("map-home")).toBeAttached();
+  }
 });
 
 test("saving the homepage in admin keeps every sign", async ({ page }) => {
   await page.goto("/en");
-  const signs = page.getByTestId("signpost").getByRole("listitem");
+  const signs = page.getByTestId("signpost").locator("[data-sign]");
   const before = await signs.count();
+  expect(before).toBeGreaterThan(30);
   await adminLogin(page);
   await page.goto("/admin/content");
   await page.getByRole("button", { name: "Запази началната страница" }).click();

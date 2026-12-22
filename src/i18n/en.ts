@@ -98,6 +98,8 @@ const en: Dictionary = {
     highlightsTitle: "What’s nearby",
     galleryTitle: "Take a look inside",
     amenitiesTitle: "Amenities",
+    allSigns: "Show all {n} places",
+    fewerSigns: "Show fewer",
   },
   apartment: {
     title: "The apartment",
@@ -283,6 +285,7 @@ const en: Dictionary = {
   },
   notFound: {
     title: "Page not found",
+    sign: "No such number on this street",
     back: "Back to the homepage",
   },
   email: {

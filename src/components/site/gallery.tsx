@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { fmt, type Dictionary } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -20,6 +20,7 @@ export function Gallery({
   carouselT,
   closeLabel,
   variant = "full",
+  ending,
 }: {
   photos: GalleryPhoto[];
   t: Dictionary["galleryPage"];
@@ -27,6 +28,8 @@ export function Gallery({
   closeLabel: string;
   /** "line": the photos hang pegged on a clothesline that runs across the page and scrolls sideways. */
   variant?: "full" | "preview" | "line";
+  /** Full gallery only: fills what the last row leaves empty, or a row of its own, so no photo is stretched. */
+  ending?: ReactNode;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -105,25 +108,33 @@ export function Gallery({
             return (
               <li
                 key={photo.id}
-                className={cn(variant === "preview" && big && "col-span-2 row-span-2", variant === "full" && fullSpan(i, count))}
+                className={cn(
+                  variant === "preview" && big && "col-span-2 row-span-2",
+                  variant === "full" && big && count >= 3 && "col-span-2 md:row-span-2",
+                  // Phones have two columns: a last photo on its own takes the row.
+                  variant === "full" && !big && i === count - 1 && (count >= 3 ? count % 2 === 0 : count % 2 === 1) && "max-md:col-span-2",
+                )}
               >
                 <button
                   type="button"
                   onClick={openFrom(i)}
-                  className="group relative block aspect-[4/3] h-full w-full overflow-hidden rounded-2xl bg-sand-200"
+                  className="print group"
                   aria-label={fmt(t.open, { n: i + 1 })}
                 >
-                  <Photo
+                  <span className="print-photo">
+                    <Photo
                     src={photo.url}
                     alt={photo.alt}
                     sizes={big ? "(min-width: 1200px) 770px, (min-width: 768px) 66vw, 100vw" : variant === "preview" ? "(min-width: 1200px) 280px, (min-width: 768px) 25vw, 50vw" : "(min-width: 1200px) 380px, (min-width: 768px) 33vw, 50vw"}
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                     {...(variant === "full" && big ? { preload: true, fetchPriority: "high" as const } : {})}
-                  />
+                    />
+                  </span>
                 </button>
               </li>
             );
           })}
+          {variant === "full" && ending && <li className={cn("gallery-ending col-span-2", ["md:col-span-3", "md:col-span-2", "md:col-span-1"][count % 3])}>{ending}</li>}
         </ul>
       )}
 
@@ -163,22 +174,4 @@ export function Gallery({
       </dialog>
     </>
   );
-}
-
-/**
- * Full gallery layout that never leaves holes: the first photo is large (2×2 on a 3-column grid), and
- * the last photo widens to close an incomplete final row (on phones too, where the grid has 2 columns).
- */
-function fullSpan(i: number, count: number): string {
-  const classes: string[] = [];
-  const last = i === count - 1;
-  if (last && count % 2 === 1 && !(count >= 3 && i === 0)) classes.push("col-span-2");
-  if (count >= 3 && i === 0) classes.push("md:col-span-2 md:row-span-2");
-  else if (last && count >= 3) {
-    const rest = (count - 3) % 3; // photos after the first two rows
-    if (rest === 1) classes.push("md:col-span-3");
-    else if (rest === 2) classes.push("md:col-span-2");
-    else if (count % 2 === 1) classes.push("md:col-span-1");
-  }
-  return classes.join(" ");
 }

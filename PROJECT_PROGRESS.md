@@ -332,6 +332,12 @@ details and booking terms. (Item 14 was decided in session 4: manual buttons onl
 - **Apartment page:** the heading is the tagline; a clothesline of uncropped photos replaced the two-photo strip;
   check-in and check-out clocks, sewn icons, and a map whose walking streets are drawn as it scrolls in. CSS only.
 - **Footer:** the stitched line is almost complete once the footer is about half in view; "Made by KSD" label.
+- **Approved by the owner and built** (seven of eight proposals; a red accent thread was not taken): street sign and house number from
+  the address (`src/lib/address.ts`, falls back to the city sign when the address is written differently); signpost with
+  eight whole signs and a button for the rest, minutes read from the start of the text (`src/lib/sign-text.ts`); photos as
+  prints with stitched corners, none stretched in the gallery; amenities embroidered on cobalt cloth on the home page
+  (`src/lib/pictograms.ts`, one drawing per amenity key); the map at the end of the home page and on Contact; the footer
+  as a stitched sea; a loose number plate for the 404 page.
 - **Not verified:** previews on the real platforms (re-scrape after deploying), Safari, Firefox, real phones.
 
 ## 5. Session continuity

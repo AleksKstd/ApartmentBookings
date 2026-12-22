@@ -25,7 +25,7 @@ export type MapPlace = {
 
 export const MAP_PLACES: MapPlace[] = [
   { name: { bg: "Морска градина", en: "Sea Garden" }, at: [42.4957, 27.4815], kind: "area" },
-  { name: { bg: "Централен плаж", en: "Central Beach" }, at: [42.4932, 27.4848], kind: "area", onSea: true },
+  { name: { bg: "Централен плаж", en: "Central Beach" }, at: [42.49365, 27.4862], kind: "area", onSea: true },
   { name: { bg: "Моста", en: "The Pier" }, at: [42.4946, 27.4861], kind: "area", onSea: true },
   { name: { bg: "Катедралата", en: "Cathedral" }, at: [42.49621, 27.47411], kind: "dot" },
   { name: { bg: "Археологически музей", en: "Archaeological Museum" }, at: [42.49362, 27.47549], kind: "dot-below" },

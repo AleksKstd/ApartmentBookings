@@ -98,6 +98,8 @@ const bg = {
     highlightsTitle: "Какво има наблизо",
     galleryTitle: "Разгледайте апартамента",
     amenitiesTitle: "Удобства",
+    allSigns: "Виж всички {n} места",
+    fewerSigns: "Покажи по-малко",
   },
   apartment: {
     title: "Апартаментът",
@@ -283,6 +285,7 @@ const bg = {
   },
   notFound: {
     title: "Страницата не е намерена",
+    sign: "Няма такъв номер на улицата",
     back: "Към началната страница",
   },
   email: {

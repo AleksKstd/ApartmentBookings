@@ -1,6 +1,7 @@
-/** The address the owner set, without a trailing slash; "" when there is none. */
+/** The address the owner set, without a trailing slash; "" when there is none. "www.example.com" is read as https. */
 export function configuredSiteUrl(): string {
-  return (process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "").replace(/\/+$/, "");
+  const url = (process.env.NEXT_PUBLIC_SITE_URL || process.env.SITE_URL || "").trim().replace(/\/+$/, "");
+  return url && !/^https?:\/\//i.test(url) ? `https://${url}` : url;
 }
 
 /** Public base URL used in emails, Stripe redirects, shared links and the sitemap. */

@@ -434,7 +434,9 @@ Do these in order. **Live payments are only enabled when you do step 7.4 yoursel
 
 1. **Domain:** buy/choose a domain. Vercel → Settings → **Domains** → Add `your-domain.com` (and
    `www`) → create the DNS records Vercel shows at your DNS provider → wait for "Valid
-   Configuration". Set `NEXT_PUBLIC_SITE_URL=https://your-domain.com` for Production → redeploy.
+   Configuration". Vercel makes one of the two addresses the main one and redirects the other to it.
+   Set `NEXT_PUBLIC_SITE_URL` for Production to the main one, in full and with `https://` (for example
+   `https://www.your-domain.com`) → redeploy. Search engines and link previews then get no redirect.
 2. **Production Supabase:** either keep the test project (after deleting test bookings) or create
    a new EU project, apply the three migrations (Phase 4.2), set the Production variables to it.
    Choose a plan with backups; make sure it won't pause.

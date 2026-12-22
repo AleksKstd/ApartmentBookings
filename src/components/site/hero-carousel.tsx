@@ -89,7 +89,7 @@ export function HeroCarousel({
     >
       <div className="container grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_auto] lg:gap-12">
         <div>
-          <h1 className="max-w-[11ch] text-[clamp(2.75rem,7.2vw,6.25rem)]">
+          <h1 className="max-w-[11ch] text-[clamp(3rem,9vw,8.25rem)]">
             {title.split(" ").map((word, i) => (
               <Fragment key={i}>
                 {i > 0 && " "}

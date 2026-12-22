@@ -1,3 +1,4 @@
+import { postalAddress } from "@/lib/address";
 import { getDictionary, pick } from "@/i18n";
 import { activeListings } from "@/lib/listings";
 import { formatMoney } from "@/lib/pricing";
@@ -21,17 +22,6 @@ const AMENITIES: Record<string, string> = {
   elevator: "elevator",
   selfCheckIn: "selfCheckinCheckout",
 };
-
-/** "ул. „Лермонтов“ 29, 8000 Бургас, България" in its parts; an address in another form is given whole. */
-export function postalAddress(address: string) {
-  const [, street, code, city] = address.match(/^(.+?),\s*(\d{4})\s+([^,]+)/) ?? [];
-  return {
-    "@type": "PostalAddress",
-    streetAddress: street ?? address,
-    ...(code ? { postalCode: code, addressLocality: city.trim() } : {}),
-    addressCountry: "BG",
-  };
-}
 
 function JsonLd({ data }: { data: object }) {
   // Escape "<" so content can never close the script tag.

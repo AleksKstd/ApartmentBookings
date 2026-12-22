@@ -1,30 +1,37 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { fmt, type Dictionary } from "@/i18n";
+import { BOAT } from "@/lib/pictograms";
+import { signText } from "@/lib/sign-text";
 import { cn } from "@/lib/utils";
+import { Pictogram } from "./pictogram";
+
+/** Signs on the post before "Show all". */
+const FIRST = 8;
 
 /**
- * Places as a signpost: one direction plate each, pointing alternately right and left off a single
- * post. The post is decoration. The list scrolls inside its own frame, and each plate swings out
- * from the post as it comes into view.
+ * Places as a signpost: direction plates on both sides of one post, nearest facts large ("10 min walk").
+ * All places are in the page's HTML; the ones after the first eight are shown with the button.
  */
-export function Signpost({ items, label }: { items: { title: string; text: string }[]; label: string }) {
-  const frame = useRef<HTMLDivElement>(null);
+export function Signpost({ items, label, t }: { items: { title: string; text: string }[]; label: string; t: Dictionary["home"] }) {
+  const root = useRef<HTMLDivElement>(null);
+  const [all, setAll] = useState(false);
 
   // Plates are visible in the server HTML; only the script hides the ones still out of sight.
   useEffect(() => {
-    const root = frame.current;
-    if (!root || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const plates = [...root.querySelectorAll<HTMLElement>("[data-sign]")];
+    if (!root.current || !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const arms = [...root.current.querySelectorAll<HTMLElement>("[data-sign]")];
+    const plateOf = (arm: Element) => arm.querySelector<HTMLElement>(".sign");
     const observer = new IntersectionObserver(
       (entries) => {
         // Plates that appear together swing one after the other.
         entries
           .filter((e) => e.isIntersecting)
           .forEach(({ target }, order) => {
-            const plate = target.querySelector<HTMLElement>(".sign");
+            const plate = plateOf(target);
             if (plate) {
-              plate.style.animationDelay = `${order * 110}ms`;
+              plate.style.animationDelay = `${order * 90}ms`;
               plate.dataset.state = "in";
             }
             observer.unobserve(target);
@@ -32,41 +39,56 @@ export function Signpost({ items, label }: { items: { title: string; text: strin
       },
       { threshold: 0.2 },
     );
-    for (const item of plates) {
-      const plate = item.querySelector<HTMLElement>(".sign");
+    for (const arm of arms) {
+      const plate = plateOf(arm);
       if (plate) plate.dataset.state = "waiting";
-      observer.observe(item);
+      observer.observe(arm);
     }
     return () => {
       observer.disconnect();
-      for (const item of plates) item.querySelector<HTMLElement>(".sign")?.removeAttribute("data-state");
+      for (const arm of arms) plateOf(arm)?.removeAttribute("data-state");
     };
   }, [items.length]);
 
+  function toggle() {
+    // Closing takes away what the visitor is looking at: bring the post back into view.
+    if (all) root.current?.scrollIntoView({ block: "start" });
+    setAll(!all);
+  }
+
   return (
-    <div ref={frame} role="region" aria-label={label} tabIndex={0} data-testid="signpost" className="signpost-frame">
-      <ul className="relative grid gap-3.5 py-4 before:absolute before:inset-y-0 before:left-1/2 before:w-3.5 before:-translate-x-1/2 before:rounded before:bg-sand-400 before:content-['']">
+    <div ref={root} data-testid="signpost" className="scroll-mt-24">
+      <ul id="signs" aria-label={label} className="post">
         {items.map((item, i) => {
-          const right = i % 2 === 0; // the plate points right
+          const { minutes, unit, boat, text } = signText(item.text);
           return (
-            <li key={i} data-sign className={cn("relative w-[94%] sm:w-[86%]", !right && "justify-self-end")}>
-              <div
-                className={cn(
-                  "plate sign",
-                  right ? "sign-right" : "sign-left",
-                  // The point stops 7px short of the edge so the painted rule never shows at the tip.
-                  right ? "[clip-path:polygon(0_0,93%_0,calc(100%_-_7px)_50%,93%_100%,0_100%)]" : "[clip-path:polygon(7%_0,100%_0,100%_100%,7%_100%,7px_50%)]",
-                )}
-              >
-                <div className={cn("plate-face py-4", right ? "pl-5 pr-10 sm:pl-7 sm:pr-14" : "pl-10 pr-5 sm:pl-14 sm:pr-7 sm:text-right")}>
-                  <h3 className="text-2xl font-extrabold leading-tight text-white sm:text-[1.75rem]">{item.title}</h3>
-                  {item.text && <p className="mt-1 text-base text-sea-100">{item.text}</p>}
+            <li key={i} data-sign hidden={!all && i >= FIRST} className={cn("post-arm", i % 2 === 0 ? "post-left" : "post-right")}>
+              <div className="plate sign">
+                <div className="plate-face">
+                  <div className="min-w-0 flex-1">
+                    <h3 className="text-2xl font-extrabold leading-none text-white sm:text-[1.7rem]">{item.title}</h3>
+                    {text && <p className="mt-1.5 text-base leading-snug text-sea-100">{text}</p>}
+                  </div>
+                  {minutes ? (
+                    <p className="post-minutes">
+                      <b>{minutes}</b> {unit}
+                    </p>
+                  ) : (
+                    boat && <Pictogram rows={BOAT} className="w-20 shrink-0 sm:w-24" />
+                  )}
                 </div>
               </div>
             </li>
           );
         })}
       </ul>
+      {items.length > FIRST && (
+        <p className="post-more mt-8 text-center">
+          <button type="button" className="btn-outline text-lg" aria-expanded={all} aria-controls="signs" onClick={toggle}>
+            {all ? t.fewerSigns : fmt(t.allSigns, { n: items.length })}
+          </button>
+        </p>
+      )}
     </div>
   );
 }

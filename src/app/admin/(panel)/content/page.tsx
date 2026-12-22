@@ -27,7 +27,7 @@ export default async function ContentPage() {
             <LocalizedField label="Въведение — текст" name="introText" value={h.introText} multiline rows={5} maxLength={3000} />
             <fieldset className="space-y-4 rounded-2xl border border-sand-200 p-4">
               <legend className="px-2 font-semibold">Табелки „Какво има наблизо“</legend>
-              <p className="text-xs text-ink-muted">Показват се в този ред — подредени по брой отзиви в Google (декември 2026 г.).</p>
+              <p className="text-xs text-ink-muted">Показват се в този ред. Първите осем се виждат веднага, останалите — с бутон. Започнете текста с минутите, например „10 мин пеша · паркът край морето“, и числото ще се покаже едро.</p>
               <input type="hidden" name="highlightCount" value={highlights.length} />
               {highlights.map((item, i) => (
                 <div key={i} className="space-y-3 border-b border-sand-200 pb-4 last:border-0">

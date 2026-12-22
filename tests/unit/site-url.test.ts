@@ -13,6 +13,12 @@ describe("the public address", () => {
     expect(siteUrl()).toBe("https://my-apartment.bg");
   });
 
+  it("may be given without https", () => {
+    env({ NEXT_PUBLIC_SITE_URL: " www.my-apartment.bg/ ", VERCEL_ENV: "production" });
+    expect(siteUrl()).toBe("https://www.my-apartment.bg");
+    expect(indexingAllowed()).toBe(true);
+  });
+
   it("is never a login-protected deployment address on the live site", () => {
     env({ VERCEL_ENV: "production", VERCEL_URL: "x-abc123.vercel.app", VERCEL_PROJECT_PRODUCTION_URL: "x.vercel.app" });
     expect(siteUrl()).toBe("https://x.vercel.app");
