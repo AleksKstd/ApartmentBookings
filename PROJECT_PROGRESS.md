@@ -69,7 +69,7 @@ credentials.
 |---|------|--------|----------------------|
 | 1 | Repository analysis | Completed | Reference studied. Its weak points are avoided here: hard-coded admin credentials, unsigned session cookie, permissive RLS, Next 14 CVEs. |
 | 2 | Application architecture | Completed | See §1. Typecheck, lint and build are clean. |
-| 3 | Design system | Completed | Tailwind tokens (sea, sand, clay, ink), component classes in `globals.css`, serif/sans pairing with Cyrillic support, reduced-motion support. Reviewed on desktop and mobile screenshots. |
+| 3 | Design system | Completed | Tailwind tokens (sea, sand, clay, ink), component classes in `globals.css`, Sofia Sans with Cyrillic support, reduced-motion support. Reviewed on desktop and mobile screenshots. |
 | 4 | Public website pages | Completed | Home, apartment, gallery, booking, confirmation, contact, privacy, 404, sitemap, robots. Covered by e2e tests. |
 | 5 | Homepage carousel | Completed | Autoplay, pause/play, prev/next, dots, swipe, pause on hover/focus, honours reduced motion, ARIA carousel pattern. Covered by e2e test. |
 | 6 | Property overview | Completed | Facts, description, times, house rules, amenities, OpenStreetMap embed. Admin-editable. |
@@ -274,6 +274,18 @@ details and booking terms. (Item 14 was decided in session 4: manual buttons onl
 - **CI:** `.github/workflows/ci.yml` runs lint, typecheck, unit tests, build and e2e.
 - **Docs:** `docs/SETUP_STEPS.md` gives the setup order and what to send back.
 - **Tests:** 68 unit, 29 e2e (demo mode).
+
+## 4d. Session 5 (2026-12-22): street-plaque look
+
+- **Visual only.** The design from `c/keen-goldberg-3vcd0y` (cobalt enamel plates on a plaster ground,
+  self-hosted Sofia Sans) ported onto `main`. Routes, copy, data, admin fields, booking logic and tests
+  are unchanged.
+- Tokens are in `tailwind.config.ts`, plates and buttons in `globals.css` (`.plate`, `.btn-*`). Only weights
+  400/600 (text) and 700/800 (`font-display`) are loaded, so do not use `font-medium`.
+- The city is shown as a street plaque, the homepage highlights as a signpost, the address as a plate.
+- **Not ported, because they change behaviour or content:** homepage date search form, Bulgarian-first
+  redirect, host/cancellation/nearby fields, sticky mobile price bar, calendar arrow keys, add-to-calendar,
+  Burgas starter texts.
 
 ## 5. Session continuity
 

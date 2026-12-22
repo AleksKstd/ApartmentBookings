@@ -1,11 +1,14 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Check, MapPin } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { AddressPlate } from "@/components/site/address-plate";
 import { AmenityList } from "@/components/site/amenity-list";
 import { Facts } from "@/components/site/facts";
 import { Gallery } from "@/components/site/gallery";
 import { HeroCarousel } from "@/components/site/hero-carousel";
 import { SectionHeading } from "@/components/site/section-heading";
+import { Signpost } from "@/components/site/signpost";
+import { StreetSign } from "@/components/site/street-sign";
 import { getDictionary, isLocale, pick } from "@/i18n";
 import { formatMoney } from "@/lib/pricing";
 import { getSiteData } from "@/lib/site";
@@ -25,20 +28,20 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         subtitle={pick(homepage.heroSubtitle, locale)}
         primaryCta={{ href: `/${locale}/booking`, label: t.common.checkAvailability }}
         secondaryCta={{ href: `/${locale}/apartment`, label: t.common.learnMore }}
+        price={
+          <p className="font-display text-lg font-bold text-sea-100">
+            {t.apartment.pricesFrom} <span className="text-4xl font-extrabold tabular-nums text-white">{formatMoney(lowestNightly, pricing.currency, locale)}</span> / {t.common.night}
+          </p>
+        }
+        sign={<StreetSign place={property.city} />}
         t={t.carousel}
       />
 
       <section className="section">
-        <div className="container grid items-start gap-12 lg:grid-cols-[1.2fr_1fr]">
+        <div className="container grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
           <div>
-            <p className="eyebrow mb-2">{pick(property.city, locale)}</p>
-            <h2 className="text-3xl sm:text-4xl">{pick(homepage.introTitle, locale)}</h2>
-            <p className="mt-5 whitespace-pre-line text-lg leading-relaxed text-ink-muted">{pick(homepage.introText, locale)}</p>
-            <p className="mt-6 text-sea-800">
-              <span className="text-sm text-ink-muted">{t.apartment.pricesFrom} </span>
-              <span className="text-2xl font-semibold">{formatMoney(lowestNightly, pricing.currency, locale)}</span>
-              <span className="text-sm text-ink-muted"> / {t.common.night}</span>
-            </p>
+            <h2 className="text-4xl sm:text-5xl">{pick(homepage.introTitle, locale)}</h2>
+            <p className="mt-5 max-w-prose whitespace-pre-line text-lg leading-relaxed text-ink-muted">{pick(homepage.introText, locale)}</p>
           </div>
           <div>
             <h3 className="sr-only">{t.home.factsTitle}</h3>
@@ -48,18 +51,10 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </section>
 
       {homepage.highlights.length > 0 && (
-        <section className="section bg-white">
-          <div className="container">
-            <SectionHeading title={t.home.highlightsTitle} />
-            <ul className="grid gap-6 md:grid-cols-3">
-              {homepage.highlights.map((h, i) => (
-                <li key={i} className="rounded-2xl bg-sand-100 p-6">
-                  <Check className="h-6 w-6 text-clay-500" aria-hidden />
-                  <h3 className="mt-4 text-xl">{pick(h.title, locale)}</h3>
-                  <p className="mt-2 text-ink-muted">{pick(h.text, locale)}</p>
-                </li>
-              ))}
-            </ul>
+        <section className="section">
+          <div className="container grid grid-cols-1 items-start gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+            <h2 className="text-5xl sm:text-6xl">{t.home.highlightsTitle}</h2>
+            <Signpost items={homepage.highlights.map((h) => ({ title: pick(h.title, locale), text: pick(h.text, locale) }))} />
           </div>
         </section>
       )}
@@ -82,7 +77,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </div>
       </section>
 
-      <section className="section bg-white">
+      <section className="section">
         <div className="container">
           <SectionHeading title={t.home.amenitiesTitle} />
           <AmenityList amenities={property.amenities} t={t} limit={9} />
@@ -93,25 +88,26 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </section>
 
       <section className="section">
-        <div className="container grid items-center gap-10 lg:grid-cols-2">
+        <div className="container grid grid-cols-1 items-center gap-10 lg:grid-cols-2">
           <div>
             <SectionHeading title={pick(homepage.locationTitle, locale)} text={pick(homepage.locationText, locale)} />
-            <p className="flex items-start gap-2 text-ink">
-              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-clay-500" aria-hidden />
-              {property.address}
-            </p>
+            <AddressPlate address={property.address} />
             {property.mapUrl && (
-              <a href={property.mapUrl} target="_blank" rel="noopener noreferrer" className="btn-outline mt-6">
-                {t.common.openMap}
-              </a>
+              <div className="mt-6">
+                <a href={property.mapUrl} target="_blank" rel="noopener noreferrer" className="btn-outline">
+                  {t.common.openMap}
+                </a>
+              </div>
             )}
           </div>
-          <div className="rounded-3xl bg-sea-700 p-8 text-white sm:p-12">
-            <h2 className="text-3xl text-white">{pick(homepage.ctaTitle, locale)}</h2>
-            <p className="mt-3 text-sea-100">{pick(homepage.ctaText, locale)}</p>
-            <Link href={`/${locale}/booking`} className="btn-primary mt-8 px-6 py-3 text-base">
-              {t.common.checkAvailability}
-            </Link>
+          <div className="plate">
+            <div className="plate-face p-8 sm:p-12">
+              <h2 className="text-4xl text-white sm:text-5xl">{pick(homepage.ctaTitle, locale)}</h2>
+              <p className="mt-3 text-lg text-sea-100">{pick(homepage.ctaText, locale)}</p>
+              <Link href={`/${locale}/booking`} className="btn mt-8 bg-white px-6 py-3 text-lg text-sea-700 hover:bg-sea-50">
+                {t.common.checkAvailability} <ArrowRight className="h-5 w-5" aria-hidden />
+              </Link>
+            </div>
           </div>
         </div>
       </section>

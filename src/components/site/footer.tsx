@@ -4,6 +4,7 @@ import type { Dictionary } from "@/i18n";
 import { pick } from "@/i18n";
 import { activeListings } from "@/lib/listings";
 import type { HomepageContent, Locale, PropertyInfo } from "@/lib/types";
+import { langFor } from "@/lib/utils";
 
 export function Footer({
   locale,
@@ -22,9 +23,9 @@ export function Footer({
   const listings = activeListings(property.listings);
   return (
     <footer className="mt-auto bg-sea-900 text-sea-100">
-      <div className="container grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="container grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-3">
         <div>
-          <p className="font-serif text-2xl text-white">{property.name}</p>
+          <p className="font-display text-3xl font-extrabold text-white">{property.name}</p>
           <p className="mt-2 text-sm text-sea-200">{tagline}</p>
           {listings.length > 0 && (
             <p className="mt-4 text-sm text-sea-200">
@@ -41,7 +42,7 @@ export function Footer({
         <ul className="space-y-3 text-sm">
           <li className="flex gap-3">
             <MapPin className="h-5 w-5 shrink-0 text-clay-400" aria-hidden />
-            <span>{property.address}</span>
+            <span lang={langFor(property.address)}>{property.address}</span>
           </li>
           <li className="flex gap-3">
             <Mail className="h-5 w-5 shrink-0 text-clay-400" aria-hidden />

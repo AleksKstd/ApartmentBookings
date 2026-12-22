@@ -104,7 +104,7 @@ function BookingRows({ bookings }: { bookings: Awaited<ReturnType<ReturnType<typ
         <li key={b.id}>
           <Link href={`/admin/bookings/${b.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-3 hover:bg-sand-50">
             <span className="font-mono text-xs text-ink-muted">{b.reference}</span>
-            <span className="font-medium">{b.guestName}</span>
+            <span className="font-semibold">{b.guestName}</span>
             <span className="text-sm text-ink-muted">{showDay(b.checkIn)} → {showDay(b.checkOut)}</span>
             <span className="ml-auto flex items-center gap-3">
               <span className="text-sm font-semibold">{money(b.totalAmount, b.currency)}</span>

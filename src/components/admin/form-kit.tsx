@@ -132,7 +132,7 @@ export function LocalizedField({
       <div className="grid gap-3 md:grid-cols-2">
         {(["bg", "en"] as const).map((lang) => (
           <div key={lang} className="relative">
-            <span className="pointer-events-none absolute right-3 top-2.5 text-[10px] font-bold uppercase text-ink-soft">{lang}</span>
+            <span className="pointer-events-none absolute right-3 top-2.5 text-[10px] font-bold uppercase text-ink-muted">{lang}</span>
             {multiline ? (
               <textarea name={`${name}.${lang}`} defaultValue={value[lang]} rows={rows} maxLength={maxLength} placeholder={placeholder?.[lang]} className="input pr-10" aria-label={`${label} (${lang})`} />
             ) : (

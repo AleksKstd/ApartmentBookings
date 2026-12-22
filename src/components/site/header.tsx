@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Globe, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import type { Dictionary } from "@/i18n";
 import type { Locale } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -34,10 +34,11 @@ export function Header({ locale, t, siteName }: { locale: Locale; t: Dictionary[
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-sea-900/5 bg-sand-50/90 backdrop-blur">
-      <div className="container flex h-16 items-center justify-between gap-4">
-        <Link href={`/${locale}`} className="font-serif text-xl font-semibold text-sea-800">
-          {siteName}
+    <header className="sticky top-0 z-40 border-b border-sea-900/10 bg-sand-50/95 backdrop-blur">
+      <div className="container flex min-h-16 items-center justify-between gap-3 py-2 lg:gap-4">
+        {/* The name on its own small enamel plate. */}
+        <Link href={`/${locale}`} className="plate min-w-0 shrink">
+          <span className="plate-face block px-4 py-2 font-display text-xl font-extrabold leading-tight lg:text-2xl">{siteName}</span>
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -47,8 +48,8 @@ export function Header({ locale, t, siteName }: { locale: Locale; t: Dictionary[
               href={l.href}
               aria-current={isActive(l.href) ? "page" : undefined}
               className={cn(
-                "rounded-full px-3 py-2 text-sm font-medium text-ink-muted hover:text-sea-800",
-                isActive(l.href) && "text-sea-800",
+                "rounded-md px-2 py-2 text-sm font-semibold text-ink-muted underline-offset-[6px] hover:text-sea-700 lg:px-3 lg:text-[0.9375rem]",
+                isActive(l.href) && "text-sea-700 underline decoration-2",
               )}
             >
               {l.label}
@@ -56,19 +57,29 @@ export function Header({ locale, t, siteName }: { locale: Locale; t: Dictionary[
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           {/* Plain <a>: a full load re-renders the root layout so <html lang> and metadata follow the language. */}
           <a
             href={switchHref}
             onClick={rememberLocale}
             hrefLang={otherLocale}
             lang={otherLocale}
-            className="btn-ghost px-3"
+            className="group flex rounded-lg p-1 font-display text-base font-bold leading-none ring-2 ring-inset ring-sea-700"
             aria-label={`${t.language}: ${t.switchTo}`}
           >
-            <Globe className="h-4 w-4" aria-hidden />
-            <span className="hidden sm:inline">{t.switchTo}</span>
-            <span className="sm:hidden">{otherLocale.toUpperCase()}</span>
+            {/* БГ | EN: both languages visible, the current one filled; the whole control switches to the other. */}
+            {(["bg", "en"] as const).map((l) => (
+              <span
+                key={l}
+                aria-hidden
+                className={cn(
+                  "grid h-8 min-w-[2.25rem] place-items-center rounded-md px-1.5 transition-colors sm:min-w-[2.75rem] sm:px-2",
+                  l === locale ? "bg-sea-700 text-white" : "text-sea-700 group-hover:bg-sea-50",
+                )}
+              >
+                {l === "bg" ? "БГ" : "EN"}
+              </span>
+            ))}
           </a>
           <Link href={`/${locale}/booking`} className="btn-primary hidden sm:inline-flex">
             {t.bookNow}
@@ -95,7 +106,7 @@ export function Header({ locale, t, siteName }: { locale: Locale; t: Dictionary[
                   href={l.href}
                   onClick={() => setOpen(false)}
                   aria-current={isActive(l.href) ? "page" : undefined}
-                  className="block rounded-xl px-3 py-3 text-base font-medium text-sea-900 hover:bg-sea-50"
+                  className="block rounded-xl px-3 py-3 text-base font-semibold text-sea-900 hover:bg-sea-50"
                 >
                   {l.label}
                 </Link>
