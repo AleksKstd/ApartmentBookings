@@ -118,15 +118,11 @@ Vercel has three environments: **Production** (your `*.vercel.app` / custom doma
 ## Phase 3 — GitHub and Vercel
 
 ### 3.1 Prepare the branch
-All work is on branch `c/adoring-archimedes-jr9mqn` (it builds on `claude/stoic-volta-s2maxz`).
-The repository has **no `main` branch** yet. Recommended:
+All work is on `main`, which has the same content as `c/adoring-archimedes-jr9mqn`.
 
-1. On GitHub, open `AleksKstd/ApartmentBookings` → **Pull requests → New pull request**.
-2. If there is no `main` branch: on the repository page open the branch selector, type `main`,
-   and choose **Create branch: main from `c/adoring-archimedes-jr9mqn`**.
-   (Alternatively, keep deploying from `c/adoring-archimedes-jr9mqn` and select it as the
-   production branch in step 3.5.)
-3. **Verify:** the branch you will deploy contains `docs/LAUNCH_GUIDE.md` and
+1. On GitHub, open `AleksKstd/ApartmentBookings` → **Settings → General → Default branch**, then
+   switch it to `main` (it was `claude/stoic-volta-s2maxz`).
+2. **Verify:** `main` contains `docs/LAUNCH_GUIDE.md` and
    `supabase/migrations/20261220000000_legal_settings.sql`.
 
 ### 3.2 Import the project in Vercel
@@ -157,8 +153,7 @@ Next.js 16 needs 20.9 or newer).
 If you created the Supabase project directly (1.2), add those two variables by hand instead.
 
 ### 3.5 Production branch
-Project → **Settings → Git → Production Branch**: set it to `main` (or to
-`c/adoring-archimedes-jr9mqn` if you skipped creating `main`).
+Project → **Settings → Git → Production Branch**: set it to `main`.
 
 ### 3.6 Deploy
 1. **Deployments** → **Redeploy** the latest (or push a commit to the production branch).

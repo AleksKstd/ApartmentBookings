@@ -35,10 +35,10 @@ Copy the printed `scrypt:…:…` line. It is the value of `ADMIN_PASSWORD_HASH`
 itself, because it is not stored anywhere. With the repository checked out,
 `npm run hash-password -- "YOUR-PASSWORD-HERE"` does the same.
 
-## Step 1: Choose the branch (2 min)
+## Step 1: Branch (1 min)
 
-The repository has no `main` branch. On GitHub, create `main` from `c/adoring-archimedes-jr9mqn`,
-or deploy that branch directly. See [Phase 3.1](LAUNCH_GUIDE.md#31-prepare-the-branch).
+Deploy the `main` branch. On GitHub, open **Settings → General → Default branch**, switch it to `main`
+and confirm. This makes `main` the branch that GitHub, Vercel and the Supabase integration offer first.
 
 ## Step 2: Supabase (15 min)
 
