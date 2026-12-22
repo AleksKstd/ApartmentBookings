@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("mobile navigation menu works and there is no horizontal scroll", async ({ page }) => {
   await page.goto("/bg");
+  await expect(page.locator("header").getByRole("link", { name: "Резервирай" })).toBeInViewport(); // without opening the menu
   await page.getByRole("button", { name: "Отвори менюто" }).click();
   const menu = page.locator("#mobile-menu");
   await expect(menu).toBeVisible();
