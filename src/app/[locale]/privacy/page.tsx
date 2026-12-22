@@ -4,13 +4,14 @@ import { LegalText } from "@/components/site/legal-text";
 import { fmt, getDictionary, isLocale, pick } from "@/i18n";
 import { isSupabaseConfigured } from "@/lib/data";
 import { isEmailConfigured } from "@/lib/email";
+import { pageMetadata } from "@/lib/seo";
 import { getSiteData } from "@/lib/site";
 import { isStripeConfigured } from "@/lib/stripe";
 import { isTurnstileConfigured } from "@/lib/turnstile";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/privacy">): Promise<Metadata> {
   const { locale } = await params;
-  return isLocale(locale) ? { title: getDictionary(locale).meta.privacy } : {};
+  return isLocale(locale) ? pageMetadata(await getSiteData(), locale, "privacy", "/privacy") : {};
 }
 
 export default async function PrivacyPage({ params }: PageProps<"/[locale]/privacy">) {

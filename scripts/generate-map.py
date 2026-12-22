@@ -137,8 +137,6 @@ def main():
 <path stroke="#c8cac1" stroke-width="15" d="{path(main_roads, 1)}"/><path stroke="#fff" stroke-width="12" d="{path(main_roads, 1)}"/>
 <path stroke="#fff" stroke-width="13" d="{path(walks, 1)}"/>
 <path stroke="#8a8e82" stroke-width="1.5" d="{path(rail, 1)}"/>
-<path stroke="#fff" stroke-width="20" d="{path(walking, 1)}"/><path stroke="#1f3c88" stroke-width="15" d="{path(walking, 1)}"/>
-<path stroke="#fff" stroke-width="2.6" stroke-dasharray="11 10" d="{path(walking, 1)}"/>
 <g stroke="#f4f4f1" stroke-width="8">{piers}</g></g>
 <path fill="#f4f4f1" d="{pier_areas}"/>
 </svg>
@@ -146,7 +144,8 @@ def main():
     target = Path(__file__).resolve().parent.parent / "public/map/burgas.svg"
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(svg, encoding="utf-8")
-    print(json.dumps({"size": [W, H], "bytes": len(svg.encode())}))
+    # The walking streets are drawn by the page itself, which sews them in on scroll: copy these into MAP_WALKS in src/lib/map.ts.
+    print(json.dumps({"size": [W, H], "bytes": len(svg.encode()), "walking": path(walking, 1)}))
 
 
 if __name__ == "__main__":

@@ -91,7 +91,7 @@ export function MapViewport({ title, zoomIn, zoomOut, children }: { title: strin
           {children}
         </div>
       </div>
-      <div className="absolute bottom-3 right-3 z-20 flex flex-col gap-2">
+      <div className="map-buttons absolute bottom-3 right-3 z-20 flex flex-col gap-2">
         <button type="button" className="carousel-btn disabled:text-sea-500 disabled:hover:bg-sea-700" aria-label={zoomIn} disabled={step === STEPS.length - 1} onClick={() => zoomTo(step + 1)}>
           <Plus className="h-5 w-5" aria-hidden />
         </button>

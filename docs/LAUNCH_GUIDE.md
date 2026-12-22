@@ -388,8 +388,10 @@ Do these on the deployed test site. Tick each one.
 - [ ] Log in. Dashboard readiness panel: Database = Supabase; check the other lines.
 - [ ] Admin → **Диагностика**: Supabase tables and the `media` bucket are green; Stripe shows
       ТЕСТОВ and a green webhook; "Изпрати тестов имейл до мен" delivers an email.
-- [ ] On a vercel.app address, `/robots.txt` disallows everything. Indexing is off on purpose
-      until `NEXT_PUBLIC_SITE_URL` is your own domain.
+- [ ] On a vercel.app address, pages carry a `noindex` tag. Indexing is off on purpose until
+      `NEXT_PUBLIC_SITE_URL` is your own domain. `/robots.txt` allows visits, so link previews work.
+- [ ] Link previews: paste the site address into Facebook's Sharing Debugger and press "Scrape Again"
+      (apps keep the old preview until then). LinkedIn has the same in its Post Inspector.
 - [ ] Content: change a homepage text → appears on the site. Replace the placeholder contact
       email, phone, address, name.
 - [ ] Photos: upload a JPG/PNG (up to 10 MB), set alt texts, reorder, mark for carousel; delete the
@@ -432,7 +434,9 @@ Do these in order. **Live payments are only enabled when you do step 7.4 yoursel
 
 1. **Domain:** buy/choose a domain. Vercel → Settings → **Domains** → Add `your-domain.com` (and
    `www`) → create the DNS records Vercel shows at your DNS provider → wait for "Valid
-   Configuration". Set `NEXT_PUBLIC_SITE_URL=https://your-domain.com` for Production → redeploy.
+   Configuration". Vercel makes one of the two addresses the main one and redirects the other to it.
+   Set `NEXT_PUBLIC_SITE_URL` for Production to the main one, in full and with `https://` (for example
+   `https://www.your-domain.com`) → redeploy. Search engines and link previews then get no redirect.
 2. **Production Supabase:** either keep the test project (after deleting test bookings) or create
    a new EU project, apply the three migrations (Phase 4.2), set the Production variables to it.
    Choose a plan with backups; make sure it won't pause.

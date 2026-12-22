@@ -1,47 +1,63 @@
 import type { Metadata } from "next";
+import { Fragment, type CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { AddressPlate } from "@/components/site/address-plate";
 import { AmenityList } from "@/components/site/amenity-list";
 import { CityMap } from "@/components/site/city-map";
+import { ClockFace } from "@/components/site/clock-face";
 import { Facts } from "@/components/site/facts";
+import { Gallery } from "@/components/site/gallery";
 import { ListingLinks } from "@/components/site/listing-links";
 import { SectionHeading } from "@/components/site/section-heading";
 import { StreetSign } from "@/components/site/street-sign";
-import { LodgingStructuredData } from "@/components/site/structured-data";
+import { BreadcrumbStructuredData, RentalStructuredData } from "@/components/site/structured-data";
 import { getDictionary, isLocale, pick } from "@/i18n";
 import { activeListings } from "@/lib/listings";
 import { mapPosition } from "@/lib/map";
+import { photoRatio } from "@/lib/photo-file";
 import { formatMoney } from "@/lib/pricing";
+import { pageMetadata } from "@/lib/seo";
 import { getSiteData } from "@/lib/site";
-import { cn } from "@/lib/utils";
+
+/** Photos on the clothesline; the rest are in the gallery. */
+const LINE_LENGTH = 10;
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/apartment">): Promise<Metadata> {
   const { locale } = await params;
-  if (!isLocale(locale)) return {};
-  const { property } = await getSiteData();
-  return { title: getDictionary(locale).meta.apartment, description: pick(property.description, locale).slice(0, 160) };
+  return isLocale(locale) ? pageMetadata(await getSiteData(), locale, "apartment", "/apartment") : {};
 }
 
 export default async function ApartmentPage({ params }: PageProps<"/[locale]/apartment">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
-  const { property, pricing, gallery, lowestNightly, flatPrice } = await getSiteData();
+  const site = await getSiteData();
+  const { property, pricing, gallery, lowestNightly, flatPrice } = site;
   // Null when the coordinates are missing or were moved off the drawn area; the address and link remain.
   const pin = property.latitude != null && property.longitude != null ? mapPosition(property.latitude, property.longitude) : null;
-  const covers = gallery.slice(0, 2);
+  const photos = await Promise.all(
+    gallery.slice(0, LINE_LENGTH).map(async (m) => ({ id: m.id, url: m.url, alt: pick(m.alt, locale), ratio: await photoRatio(m.url) })),
+  );
+  const tagline = pick(property.tagline, locale);
   const rules = pick(property.houseRules, locale).split("\n").map((r) => r.trim()).filter(Boolean);
 
   return (
     <>
-      <LodgingStructuredData property={property} media={gallery} locale={locale} />
+      <RentalStructuredData site={site} locale={locale} />
+      <BreadcrumbStructuredData locale={locale} page="apartment" />
       <section className="container pb-6 pt-10 sm:pt-14">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_auto] lg:gap-12">
           <div>
-            <h1 className="enter max-w-[14ch] text-[clamp(2.5rem,6vw,5rem)]">{property.name}</h1>
-            <p className="enter mt-4 max-w-[40ch] text-xl text-ink-muted [--i:2]">{pick(property.tagline, locale)}</p>
+            <h1 className="max-w-[17ch] text-[clamp(2.5rem,6vw,5rem)]">
+              {(tagline || property.name).split(" ").map((word, i) => (
+                <Fragment key={i}>
+                  {i > 0 && " "}
+                  <span className="enter inline-block" style={{ "--i": i * 0.7 } as CSSProperties}>{word}</span>
+                </Fragment>
+              ))}
+            </h1>
             <div className="enter mt-7 flex flex-wrap items-center [--i:4] gap-x-6 gap-y-4">
               <Link href={`/${locale}/booking`} className="btn-primary px-6 py-3 text-lg">
                 {t.common.checkAvailability} <ArrowRight className="h-5 w-5" aria-hidden />
@@ -53,16 +69,11 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
           </div>
           <StreetSign place={property.city} />
         </div>
-        {/* Two photos at their own shape rather than one cut to a strip; phones show the first. */}
-        {covers.length > 0 && (
-          <div className={cn("enter mt-10 grid gap-4 [--i:6]", covers.length > 1 && "sm:grid-cols-2")}>
-            {covers.map((m, i) => (
-              // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded images from storage
-              <img key={m.id} src={m.url} alt={pick(m.alt, locale)} className={cn("aspect-[4/3] w-full rounded-xl object-cover", i > 0 && "hidden sm:block")} />
-            ))}
-          </div>
-        )}
       </section>
+
+      {photos.length > 0 && (
+        <Gallery variant="line" photos={photos} t={t.galleryPage} carouselT={t.carousel} closeLabel={t.common.close} />
+      )}
 
       <section className="section">
         <div className="container space-y-14">
@@ -71,35 +82,33 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.4fr_1fr]">
             <div>
               <SectionHeading title={t.apartment.aboutTitle} />
-              <p className="whitespace-pre-line text-lg leading-relaxed text-ink-muted">{pick(property.description, locale)}</p>
+              <p className="read-along whitespace-pre-line pl-6 text-lg leading-relaxed text-ink-muted">{pick(property.description, locale)}</p>
             </div>
             <aside className="space-y-10">
               {/* The hours, as the enamel plate by a front door would give them. */}
-              <div className="plate">
+              <div className="plate glint glint-on-view">
                 <div className="plate-face px-6 py-5">
                   <h2 className="text-2xl text-white">{t.apartment.timesTitle}</h2>
                   <dl className="mt-4 grid grid-cols-2 gap-4">
-                    <div>
-                      <dt className="font-display text-sm font-bold uppercase tracking-[0.14em] text-sea-100">{t.common.checkIn}</dt>
-                      <dd className="mt-1 font-display text-4xl font-extrabold tabular-nums">
-                        <span className="mr-1.5 text-lg font-bold text-sea-100">{t.common.after}</span>{" "}
-                        {property.checkInTime}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="font-display text-sm font-bold uppercase tracking-[0.14em] text-sea-100">{t.common.checkOut}</dt>
-                      <dd className="mt-1 font-display text-4xl font-extrabold tabular-nums">
-                        <span className="mr-1.5 text-lg font-bold text-sea-100">{t.common.before}</span>{" "}
-                        {property.checkOutTime}
-                      </dd>
-                    </div>
+                    {[
+                      { label: t.common.checkIn, when: t.common.after, time: property.checkInTime },
+                      { label: t.common.checkOut, when: t.common.before, time: property.checkOutTime },
+                    ].map(({ label, when, time }) => (
+                      <div key={label} className="text-center">
+                        <ClockFace time={time} className="mx-auto h-28 w-28" />
+                        <dt className="mt-3 text-base text-sea-100">{label}</dt>
+                        <dd className="font-display text-4xl font-extrabold leading-none tabular-nums">
+                          <span className="mr-1 text-lg font-bold text-sea-100">{when}</span> {time}
+                        </dd>
+                      </div>
+                    ))}
                   </dl>
                 </div>
               </div>
               {rules.length > 0 && (
                 <div>
                   <h2 className="text-3xl">{t.apartment.rulesTitle}</h2>
-                  <ul className="mt-4 border-t-2 border-sea-700">
+                  <ul className="ruled mt-4 border-t-2 border-sea-700">
                     {rules.map((r) => (
                       <li key={r} className="border-b border-sand-300 py-3 text-lg text-ink">{r}</li>
                     ))}
@@ -124,7 +133,9 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
 
           <div>
             <SectionHeading title={t.apartment.locationTitle} />
-            <AddressPlate address={property.address} />
+            <div className="swing-in">
+              <AddressPlate address={property.address} />
+            </div>
             {pin && (
               <CityMap locale={locale} t={t.apartment} pin={pin} />
             )}

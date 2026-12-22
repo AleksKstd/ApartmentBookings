@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { BookingWidget } from "@/components/booking/booking-widget";
+import { BreadcrumbStructuredData } from "@/components/site/structured-data";
 import { getDictionary, isLocale, pick } from "@/i18n";
 import { occupiedNights } from "@/lib/availability";
 import { HOLD_MINIMUM_MINUTES, loadAvailabilityContext } from "@/lib/booking-service";
 import { addDays, isIsoDate } from "@/lib/dates";
+import { pageMetadata } from "@/lib/seo";
 import { getSiteData } from "@/lib/site";
 import { isStripeConfigured } from "@/lib/stripe";
 import { turnstileSiteKey } from "@/lib/turnstile";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/booking">): Promise<Metadata> {
   const { locale } = await params;
-  return isLocale(locale) ? { title: getDictionary(locale).meta.booking } : {};
+  return isLocale(locale) ? pageMetadata(await getSiteData(), locale, "booking", "/booking") : {};
 }
 
 export default async function BookingPage({ params, searchParams }: PageProps<"/[locale]/booking">) {
@@ -28,9 +30,10 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
 
   return (
     <section className="section">
+      <BreadcrumbStructuredData locale={locale} page="booking" />
       <div className="container">
         <h1 className="enter text-4xl sm:text-5xl">{t.booking.title}</h1>
-        <p className="mb-10 mt-3 text-lg text-ink-muted">{t.booking.subtitle}</p>
+        <p className="enter mb-10 mt-3 text-lg text-ink-muted [--i:2]">{t.booking.subtitle}</p>
         <BookingWidget
           locale={locale}
           t={t}
@@ -43,6 +46,8 @@ export default async function BookingPage({ params, searchParams }: PageProps<"/
             .filter((s) => s.minNights != null && s.endDate >= today)
             .map((s) => ({ startDate: s.startDate, endDate: s.endDate, minNights: s.minNights! }))}
           paymentsEnabled={isStripeConfigured()}
+          checkInTime={settings.property.checkInTime}
+          checkOutTime={settings.property.checkOutTime}
           holdMinutes={Math.max(HOLD_MINIMUM_MINUTES, settings.pricing.holdMinutes)}
           turnstileSiteKey={turnstileSiteKey()}
           hasTerms={Boolean(pick(settings.legal.terms, locale).trim())}

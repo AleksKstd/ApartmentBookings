@@ -25,7 +25,7 @@ export type MapPlace = {
 
 export const MAP_PLACES: MapPlace[] = [
   { name: { bg: "Морска градина", en: "Sea Garden" }, at: [42.4957, 27.4815], kind: "area" },
-  { name: { bg: "Централен плаж", en: "Central Beach" }, at: [42.4932, 27.4848], kind: "area", onSea: true },
+  { name: { bg: "Централен плаж", en: "Central Beach" }, at: [42.49365, 27.4862], kind: "area", onSea: true },
   { name: { bg: "Моста", en: "The Pier" }, at: [42.4946, 27.4861], kind: "area", onSea: true },
   { name: { bg: "Катедралата", en: "Cathedral" }, at: [42.49621, 27.47411], kind: "dot" },
   { name: { bg: "Археологически музей", en: "Archaeological Museum" }, at: [42.49362, 27.47549], kind: "dot-below" },
@@ -34,3 +34,10 @@ export const MAP_PLACES: MapPlace[] = [
   { name: { bg: "Александровска", en: "Aleksandrovska" }, at: [42.49244, 27.47289], kind: "street", angle: 73 },
   { name: { bg: "Богориди", en: "Bogoridi" }, at: [42.49413, 27.4791], kind: "street", angle: -8 },
 ];
+
+/**
+ * The two main walking streets, in the drawing's units, each in the direction it is sewn on the page:
+ * Aleksandrovska from Troikata Square to the station, Bogoridi from Aleksandrovska to the Sea Garden.
+ * From the output of scripts/generate-map.py.
+ */
+export const MAP_WALKS = ["M618 -20l19 63M719 308l77 252M796 560l18 62M814 622l79 261", "M814 622l131 1M945 623l390 -54 127 -16 31 -7"];

@@ -118,24 +118,95 @@
   .plate-face {
     @apply h-full p-1.5;
   }
-  /* The signpost scrolls in its own frame; at either end the page scrolls on as usual. */
-  .signpost-frame {
-    @apply overflow-y-auto overflow-x-hidden rounded-lg pr-2;
-    max-height: min(38rem, 72svh);
-    scrollbar-width: thin;
-    scrollbar-color: theme(colors.sea.700) transparent;
+  /* --- Signpost: plates on both sides of one post. On phones every plate crosses the post. --------- */
+  .post {
+    @apply relative grid gap-3.5 pb-14 pt-6;
   }
-  .sign {
-    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  .post::before {
+    content: "";
+    @apply absolute inset-y-0 left-1/2 w-4 -translate-x-1/2 rounded-t-lg;
+    background: linear-gradient(90deg, #6f7469, #a9ada1 45%, #7b8075);
   }
-  /* Each plate turns about the post, in the middle of the frame. */
-  .sign-right {
+  .post-arm {
+    @apply relative w-[94%];
+  }
+  .post-arm[hidden] {
+    display: none;
+  }
+  .post-arm .plate {
+    @apply h-full;
+    /* The point stops 7px short of the edge so the painted rule never shows at the tip. */
+    --point-right: polygon(0 0, calc(100% - 40px) 0, calc(100% - 7px) 50%, calc(100% - 40px) 100%, 0 100%);
+    --point-left: polygon(40px 0, 100% 0, 100% 100%, 40px 100%, 7px 50%);
+  }
+  .post-arm .plate-face {
+    @apply flex min-h-[5.5rem] items-center gap-5 py-4;
+  }
+  .post-left .plate {
+    clip-path: var(--point-right);
     --swing: -7deg;
     transform-origin: 53% 50%;
   }
-  .sign-left {
+  .post-left .plate-face {
+    @apply pl-6 pr-14;
+  }
+  .post-right {
+    @apply justify-self-end;
+  }
+  .post-right .plate {
+    clip-path: var(--point-left);
     --swing: 7deg;
     transform-origin: 47% 50%;
+  }
+  .post-right .plate-face {
+    @apply flex-row-reverse pl-14 pr-6;
+  }
+  .post-minutes {
+    @apply grid shrink-0 justify-items-center font-display text-base font-bold leading-none text-sea-100;
+  }
+  .post-minutes b {
+    @apply mb-1.5 text-[3.4rem] font-extrabold leading-[0.8] text-white;
+  }
+  @media (min-width: 900px) {
+    .post {
+      @apply grid-cols-2 gap-x-0 gap-y-4 pb-24;
+    }
+    .post-arm {
+      width: calc(100% + 9px);
+    }
+    .post-left {
+      @apply z-[1];
+    }
+    .post-left .plate {
+      clip-path: var(--point-left);
+      transform-origin: 100% 50%;
+    }
+    .post-left .plate-face {
+      @apply flex-row-reverse pl-14 pr-6;
+    }
+    .post-right {
+      margin-left: -9px;
+      translate: 0 50%;
+    }
+    .post-right .plate {
+      clip-path: var(--point-right);
+      transform-origin: 0 50%;
+    }
+    .post-right .plate-face {
+      @apply flex-row pl-6 pr-14;
+    }
+  }
+  /* Without scripts there is no button, so every sign is shown. */
+  @media (scripting: none) {
+    .post-arm[hidden] {
+      display: block;
+    }
+    .post-more {
+      display: none;
+    }
+  }
+  .sign {
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .sign[data-state="waiting"] {
     opacity: 0;
@@ -144,11 +215,19 @@
     animation: sign-swing 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
   @media (hover: hover) {
-    .sign-right:hover {
+    .post-arm:hover .sign {
       transform: translateX(6px);
     }
-    .sign-left:hover {
+    .post-right:hover .sign {
       transform: translateX(-6px);
+    }
+    @media (min-width: 900px) {
+      .post-left:hover .sign {
+        transform: translateX(-6px);
+      }
+      .post-right:hover .sign {
+        transform: translateX(6px);
+      }
     }
   }
   .input {
@@ -260,6 +339,445 @@
       --fit: 100%;
     }
   }
+  /* The map ends the home page; on wide screens the booking plate is fixed over its sea. */
+  .map-cta {
+    @apply mt-6;
+  }
+  @media (min-width: 1200px) {
+    .map-ending {
+      @apply relative mb-6;
+    }
+    .map-ending .map-cta {
+      @apply absolute -bottom-6 -right-4 z-20 m-0 w-[20.5rem];
+    }
+    .map-ending figcaption {
+      @apply justify-start pr-80;
+    }
+    .map-ending .map-buttons {
+      @apply bottom-auto top-3;
+    }
+  }
+  /* --- The door: street sign and house number ------------------------------------------------------ */
+  .door-signs {
+    @apply flex w-fit max-w-full items-stretch gap-2.5;
+  }
+  .door-street {
+    @apply grid justify-items-center gap-1.5 px-4 pb-5 pt-4 text-center font-display font-bold leading-none sm:px-8 sm:pb-6 sm:pt-5;
+  }
+  .door-name {
+    @apply text-[clamp(1.9rem,10vw,2.6rem)] font-extrabold leading-[0.95] [overflow-wrap:anywhere] sm:text-[clamp(2.75rem,5vw,4.75rem)];
+  }
+  .door-number {
+    @apply grid place-items-center px-4 font-display text-[clamp(3rem,16vw,4.2rem)] font-extrabold leading-[0.85] sm:px-7 sm:text-[clamp(4.25rem,7.4vw,7rem)];
+  }
+  /* The missing page: a number plate that hangs on one screw. */
+  .loose-plate {
+    @apply relative inline-block px-10 pb-7 pt-6 font-display text-[clamp(8rem,20vw,14rem)] font-extrabold leading-[0.8];
+    rotate: 7deg;
+    transform-origin: 25px 25px;
+  }
+  .loose-plate::before,
+  .loose-plate::after {
+    content: "";
+    @apply absolute left-[18px] top-[18px] h-3.5 w-3.5 rounded-full;
+    background: radial-gradient(circle at 35% 30%, #fff, #9aa0a8);
+  }
+  .loose-plate::after {
+    @apply left-auto right-[18px] bg-sea-900;
+    background-image: none;
+  }
+  /* --- Amenities on cobalt cloth ------------------------------------------------------------------- */
+  .blue-cloth {
+    @apply relative bg-sea-700 py-20 text-white sm:py-24;
+    background-image: var(--cotton);
+    background-size: 448px;
+    background-blend-mode: multiply;
+  }
+  .blue-cloth::before,
+  .blue-cloth::after {
+    content: "";
+    @apply absolute inset-x-0 top-3.5 h-1.5;
+    background: url("/textures/cross-white.svg") 0 0 / 12px 6px;
+  }
+  .blue-cloth::after {
+    @apply bottom-3.5 top-auto;
+  }
+  .blue-cloth :focus-visible,
+  .sea-foot :focus-visible,
+  .plate :focus-visible {
+    @apply ring-white ring-offset-sea-700;
+  }
+  .cloth-item {
+    @apply grid content-start justify-items-center gap-4 text-center font-display text-lg font-bold leading-tight sm:text-xl;
+  }
+  /* --- Photos as prints with stitched corners ------------------------------------------------------- */
+  .print {
+    @apply relative block h-full w-full rounded-[3px] bg-white p-2 shadow-card sm:p-3;
+  }
+  .print-photo {
+    @apply relative block h-full w-full overflow-hidden bg-sand-200;
+    aspect-ratio: 4 / 3;
+  }
+  .print::after {
+    content: "";
+    @apply pointer-events-none absolute inset-0.5;
+    --corner: 26px;
+    border: var(--corner) solid transparent;
+    border-image: url("/textures/corners.svg") 32 / var(--corner);
+  }
+  @media (min-width: 640px) {
+    .print::after {
+      @apply inset-[3px];
+      --corner: 36px;
+    }
+  }
+  .gallery-ending {
+    container-type: inline-size;
+  }
+  .gallery-ending-title {
+    font-size: clamp(2rem, 10cqi, 4.5rem);
+  }
+  /* --- Footer: the sea ------------------------------------------------------------------------------ */
+  .sea-foot {
+    background: linear-gradient(theme(colors.sea.700), theme(colors.sea.800) 60%, theme(colors.sea.900));
+  }
+  /* As wide as the page allows for the number of letters in the address. */
+  .foot-street {
+    @apply block font-display font-extrabold leading-[0.9] text-white;
+    font-size: min(9.9rem, 178rem / var(--len), 183vw / var(--len));
+  }
+  .sea-waves {
+    @apply relative h-[150px] overflow-hidden;
+  }
+  .sea-waves::before,
+  .sea-waves::after {
+    content: "";
+    position: absolute;
+    inset: 62px -144px auto;
+    height: 24px;
+    background: url("/textures/ripple.svg") 0 0 / 72px 24px repeat-x;
+  }
+  .sea-waves::after {
+    inset: auto -144px 0;
+    height: 54px;
+    background: url("/textures/wave.svg") 0 0 / 144px 54px repeat-x;
+  }
+  .sea-boat {
+    @apply absolute bottom-7 left-[58%] z-[1] w-[150px] text-white sm:w-[170px];
+    transform-origin: 50% 100%;
+  }
+
+  /* --- The apartment ------------------------------------------------------------------------------ */
+  /* Photos pegged on a clothesline, each at its own shape. The line runs off both edges of the page. */
+  .line {
+    --h: min(46svh, 24rem, 58vw);
+    @apply flex items-start overflow-x-auto overflow-y-hidden pb-10 pt-3;
+    padding-inline: max(1rem, 50vw - 600px + 2rem);
+    scrollbar-width: none;
+  }
+  .line::-webkit-scrollbar {
+    display: none;
+  }
+  .line > li {
+    position: relative;
+    flex: none;
+    width: calc(var(--h) * var(--ratio) + 2.75rem);
+    padding: 1.5rem 1.375rem 0;
+  }
+  /* The rope: pulled down at the pegs, rising between two photos. */
+  .line > li::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 34px;
+    background: url("/textures/rope.svg") 0 0 / 100% 100% no-repeat;
+  }
+  .line > li:first-child::after,
+  .line > li:last-child::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    width: 60vw;
+    height: 3px;
+    background: theme(colors.sand.400);
+  }
+  .line > li:first-child::after {
+    right: 100%;
+  }
+  .line > li:last-child::after {
+    left: 100%;
+  }
+  .line-print {
+    @apply relative bg-white p-2.5 pb-0 shadow-card;
+    border-radius: 3px;
+    transform-origin: 50% 0;
+  }
+  .line-print::before,
+  .line-print::after {
+    content: "";
+    position: absolute;
+    top: -13px;
+    z-index: 2;
+    width: 11px;
+    height: 34px;
+    border-radius: 3px;
+    background: linear-gradient(transparent 10px, #fff 10px 12px, transparent 12px), theme(colors.sea.700);
+    box-shadow: 0 0 0 1.5px #fff, 0 2px 4px rgb(17 31 71 / 0.4);
+  }
+  .line-print::before {
+    left: 13%;
+  }
+  .line-print::after {
+    right: 13%;
+  }
+  .line-print button {
+    @apply relative block w-full overflow-hidden bg-sand-200;
+    aspect-ratio: var(--ratio);
+  }
+  .line-print p {
+    @apply truncate px-1 py-2.5 text-center font-display text-lg font-bold leading-none text-sea-700;
+    width: 0;
+    min-width: 100%;
+    text-wrap: nowrap;
+  }
+  /* A running stitch beside the text, sewn as it is read. */
+  .read-along {
+    position: relative;
+  }
+  .read-along::before {
+    content: "";
+    position: absolute;
+    inset: 0.5rem auto 0.5rem 0;
+    width: 3px;
+    background: repeating-linear-gradient(theme(colors.sea.700) 0 9px, transparent 9px 15px);
+  }
+  .maker-label {
+    @apply cotton relative -rotate-1 bg-white px-4 py-2 font-display text-base font-bold leading-none text-sea-700;
+    border-radius: 2px;
+    box-shadow: inset 0 0 0 3px #fff, 0 2px 5px rgb(0 0 0 / 0.35);
+    outline: 1.5px dashed theme(colors.sea.700 / 55%);
+    outline-offset: -4px;
+  }
+  .maker-label strong {
+    @apply font-extrabold tracking-wide;
+  }
+
+  /* --- Booking ---------------------------------------------------------------------------------- */
+  /* A patch of cotton sewn onto the page: running stitch just inside the edge. */
+  .patch {
+    @apply cotton rounded-xl bg-white shadow-card;
+    position: relative;
+  }
+  .patch[hidden] {
+    display: none;
+  }
+  .patch::before {
+    content: "";
+    position: absolute;
+    inset: 7px;
+    border: 1.5px dashed theme(colors.sea.700 / 45%);
+    border-radius: 7px;
+    pointer-events: none;
+  }
+  .thread-rule {
+    height: 1.5px;
+    background: repeating-linear-gradient(90deg, theme(colors.sea.700) 0 9px, transparent 9px 15px);
+    opacity: 0.45;
+  }
+  .steps {
+    @apply grid grid-cols-3;
+  }
+  .steps > li {
+    @apply relative flex flex-col items-start gap-2 pr-3 sm:flex-row sm:items-center sm:gap-3;
+  }
+  /* The thread between two plates: pale until its step is done, then sewn over. */
+  .steps > li:not(:last-child)::before,
+  .steps > li:not(:last-child)::after {
+    content: "";
+    position: absolute;
+    left: 3.25rem;
+    right: 0.5rem;
+    top: 1.375rem;
+    height: 2px;
+    translate: 0 -50%;
+    background: repeating-linear-gradient(90deg, theme(colors.sand.400) 0 9px, transparent 9px 15px);
+    opacity: 0.6;
+  }
+  .steps > li:not(:last-child)::after {
+    opacity: 1;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, theme(colors.sea.700) 0 9px, transparent 9px 15px);
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 700ms var(--ease-out);
+  }
+  .steps > li[data-state="done"]::after {
+    clip-path: inset(0);
+  }
+  .step-plate {
+    @apply grid h-11 w-11 shrink-0 place-items-center font-display text-xl font-extrabold leading-none tabular-nums;
+  }
+  .step-plate-blank {
+    @apply rounded-[10px] border-2 border-sand-400 text-ink-muted;
+  }
+  .step-name {
+    @apply font-display text-base font-bold leading-tight text-ink-muted sm:text-xl;
+  }
+  .steps > li[data-state="now"] .step-name {
+    @apply text-sea-700;
+  }
+  @media (min-width: 640px) {
+    .steps > li:not(:last-child)::before,
+    .steps > li:not(:last-child)::after {
+      left: auto;
+      right: 1rem;
+      top: 50%;
+      width: clamp(1rem, 100% - 15rem, 12rem);
+    }
+  }
+  .cal-nav {
+    @apply z-10 grid h-11 w-11 place-items-center rounded-lg text-sea-700 transition-colors hover:bg-sea-100 disabled:text-ink-soft/50 disabled:hover:bg-transparent;
+  }
+  .cal-cell {
+    position: relative;
+    height: 2.875rem;
+  }
+  .cal-day {
+    @apply relative grid h-full w-full place-items-center rounded-lg text-lg font-semibold tabular-nums text-sea-900 outline-offset-[-2px];
+  }
+  .cal-day > span {
+    @apply grid h-8 min-w-8 place-items-center rounded-md px-1 leading-none transition-colors;
+  }
+  .cal-day:not(:disabled):hover > span {
+    @apply bg-sea-100;
+  }
+  .cal-day:disabled {
+    @apply cursor-not-allowed font-normal text-ink-soft;
+  }
+  .cal-hatch,
+  .cal-booked::before {
+    background: repeating-linear-gradient(135deg, theme(colors.sand.400) 0 1.5px, transparent 1.5px 6px);
+  }
+  .cal-booked::before {
+    content: "";
+    @apply absolute inset-x-0.5 inset-y-0 rounded-md opacity-60;
+  }
+  .cal-booked > span {
+    @apply bg-sand-50 line-through;
+  }
+  .cal-today > span {
+    box-shadow: inset 0 -3px 0 theme(colors.sea.500);
+    border-radius: 2px;
+  }
+  /* Chosen nights are embroidered. The numerals keep a window of plain cloth. */
+  .cal-sewn::before {
+    content: "";
+    position: absolute;
+    inset: 3px 0;
+    background: url("/textures/cross.svg") 0 0 / 8px 8px;
+  }
+  .cal-from::before {
+    left: 50%;
+  }
+  .cal-to::before {
+    right: 50%;
+  }
+  .cal-from.cal-to::before {
+    display: none;
+  }
+  .cal-tacked::before {
+    opacity: 0.35;
+  }
+  .cal-sewn .cal-day > span {
+    @apply h-[26px] min-w-[26px] rounded bg-white px-0.5;
+  }
+  .cal-sewn .cal-day.cal-end > span,
+  .cal-day.cal-end > span,
+  .cal-day.cal-end:hover > span {
+    @apply h-full w-full max-w-12 bg-sea-700 font-display text-2xl font-extrabold text-white;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 2.5px theme(colors.sea.700), inset 0 0 0 4px #fff;
+  }
+  .cal-key {
+    @apply h-5 w-5 rounded;
+  }
+  .cal-key-sewn {
+    background: url("/textures/cross.svg") 2px 2px / 8px 8px;
+  }
+  .dancer {
+    @apply relative grid cursor-pointer justify-items-center;
+    width: 32px; /* the drawing is 36 wide: the hands overlap and hold */
+  }
+  .dancer input {
+    @apply absolute inset-0 z-10 m-0 h-full w-full cursor-pointer appearance-none rounded-md bg-transparent;
+  }
+  .dancer[data-in] {
+    z-index: 1;
+  }
+  .dancer svg {
+    overflow: visible;
+    max-width: none;
+    stroke: theme(colors.sand.400);
+    opacity: 0.6;
+    transition: stroke 200ms, opacity 200ms;
+  }
+  .dancer:hover svg {
+    opacity: 1;
+  }
+  .dancer[data-in] svg {
+    stroke: theme(colors.sea.700);
+    opacity: 1;
+  }
+  .dancer-number {
+    @apply mt-1.5 grid h-7 w-7 place-items-center rounded-md font-display text-lg font-bold leading-none tabular-nums text-ink-muted;
+  }
+  .dancer:has(:checked) .dancer-number {
+    @apply bg-sea-700 text-white;
+  }
+  @media (min-width: 640px) {
+    .dancer {
+      width: 44px;
+    }
+    .dancer svg {
+      width: 49.5px;
+      height: 71.5px;
+    }
+  }
+  /* White thread on the stay plate, one long stitch per night. */
+  .night-thread {
+    display: block;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, rgb(255 255 255 / 0.35) 0 6px, transparent 6px 10px);
+  }
+  .night-thread-sewn {
+    --step: calc((100% + 4px) / var(--nights));
+    background: repeating-linear-gradient(90deg, #fff 0 calc(var(--step) - 4px), transparent calc(var(--step) - 4px) var(--step));
+  }
+  /* On phones the way forward stays in reach of the thumb. */
+  .wizard-foot {
+    @apply cotton z-20 -mx-5 -mb-5 mt-7 flex items-center gap-4 rounded-b-xl border-t border-sand-300 bg-white px-5 py-3 sm:-mx-8 sm:-mb-8 sm:px-8 sm:py-5 lg:static lg:m-0 lg:mt-7 lg:border-0 lg:bg-transparent lg:bg-none lg:p-0;
+  }
+  .wizard-foot:not(:has(> button:disabled)) {
+    @apply sticky bottom-0 lg:static;
+  }
+  form .wizard-foot {
+    @apply mt-0 lg:mt-0;
+  }
+  .patch .input {
+    @apply min-h-12 border-sand-400 text-lg focus:border-sea-700 focus:ring-sea-700/25;
+  }
+  .patch .label {
+    @apply text-base;
+  }
+  /* The tick is a cross-stitch. */
+  .stitch-check {
+    @apply mt-0.5 h-6 w-6 shrink-0 cursor-pointer appearance-none rounded border-2 border-sea-700 bg-white bg-center bg-no-repeat;
+    background-size: 0;
+    transition: background-size 180ms var(--ease-out);
+  }
+  .stitch-check:checked {
+    background-image: url("/textures/cross.svg");
+    background-size: 20px;
+  }
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
   }
@@ -316,6 +834,55 @@
     }
   }
 
+  .loose-plate {
+    animation: come-loose 1700ms cubic-bezier(0.36, 0, 0.3, 1) 350ms backwards;
+  }
+  .door-number.hang {
+    animation-delay: 480ms;
+  }
+
+  .line-print {
+    animation: hang 1500ms cubic-bezier(0.36, 0, 0.3, 1) calc(480ms + min(var(--i), 5) * 110ms) backwards;
+  }
+  .line-print {
+    transition: rotate 700ms cubic-bezier(0.3, 2.2, 0.5, 1);
+  }
+  .line-print:has(button:hover) {
+    rotate: -1.3deg;
+  }
+
+  /* Booking: every movement answers a choice. */
+  .patch:not([hidden]) {
+    animation: patch-in 520ms var(--ease-out);
+  }
+  .cal-month {
+    animation: slide-appear 260ms ease-out;
+  }
+  .cal-sewn:not(.cal-tacked)::before {
+    animation: sew 160ms linear backwards;
+    animation-delay: calc(var(--n, 0) * 55ms);
+  }
+  .cal-end > span,
+  .stamp {
+    animation: stamp 380ms var(--ease-out);
+  }
+  .night-thread-sewn {
+    animation: sew 620ms var(--ease-out);
+  }
+  .receipt {
+    animation: sew-down 420ms var(--ease-out);
+  }
+  .dancer svg {
+    transition: stroke 200ms, opacity 200ms, translate 320ms var(--ease-out);
+    transition-delay: calc(var(--n) * 28ms);
+  }
+  .dancer:has(:checked) svg {
+    translate: 0 -5px;
+  }
+  .dancer[data-in]:has(~ .dancer :checked) svg {
+    translate: 0 -2px;
+  }
+
   /* Tied to scrolling. Browsers without scroll timelines simply show the finished state. */
   @supports (animation-timeline: view()) {
     .stitch-band {
@@ -340,6 +907,10 @@
       animation-timeline: --sew;
       animation-range: entry 0% entry 280px;
     }
+    .stitch-band-closing::before,
+    .stitch-band-closing::after {
+      animation-range: entry 0% entry 52px;
+    }
     /* Photos are laid on the cloth like prints. */
     .laid > li {
       --tilt: 1.4deg;
@@ -351,10 +922,109 @@
       --tilt: -1.4deg;
     }
     /* Table rules are drawn from the left. */
-    .ruled > div {
+    .ruled > * {
       animation: ruled linear backwards;
       animation-timeline: view();
-      animation-range: entry 0% entry 160px;
+      animation-range: entry calc(var(--i, 0) * 24px) entry calc(160px + var(--i, 0) * 24px);
+    }
+    /* Icons and outlines are drawn with one thread. No single line of an icon is longer than 64 units. */
+    .amenity,
+    .ruled > * {
+      view-timeline: --row block;
+    }
+    .sewn-icon > *,
+    .amenity-ring > * {
+      stroke-dasharray: 64;
+      animation: thread linear backwards;
+      animation-timeline: --row;
+      animation-range: entry calc(20px + var(--i, 0) * 36px) entry calc(210px + var(--i, 0) * 36px);
+    }
+    .amenity-ring > * {
+      animation-range: entry calc(var(--i, 0) * 36px) entry calc(150px + var(--i, 0) * 36px);
+    }
+    .fact-value {
+      animation: fact linear backwards;
+      animation-timeline: --row;
+      animation-range: entry calc(40px + var(--i, 0) * 34px) entry calc(180px + var(--i, 0) * 34px);
+    }
+    .read-along {
+      view-timeline: --read block;
+    }
+    .read-along::before {
+      animation: sew-down linear backwards;
+      animation-timeline: --read;
+      animation-range: entry 15% cover 62%;
+    }
+    .clock-hand {
+      animation: clock-hand cubic-bezier(0.3, 0, 0.2, 1) backwards;
+      animation-timeline: view();
+      animation-range: entry 0% cover 48%;
+    }
+    .swing-in {
+      transform-origin: 2rem -1rem;
+      animation: swing-in linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 320px;
+    }
+    /* The map: first the two walking streets are sewn, then the names appear and the sign drops on our door. */
+    .map-scene {
+      view-timeline: --map block;
+    }
+    .map-walk {
+      stroke-dasharray: 1;
+      animation: walk linear backwards;
+      animation-timeline: --map;
+      animation-range: cover calc(14% + var(--i) * 12%) cover calc(30% + var(--i) * 14%);
+    }
+    .map-name {
+      animation: slide-appear linear backwards;
+      animation-timeline: --map;
+      animation-range: cover calc(16% + var(--i) * 2.4%) cover calc(24% + var(--i) * 2.4%);
+    }
+    .map-home {
+      animation: map-drop linear backwards;
+      animation-timeline: --map;
+      animation-range: cover 30% cover 48%;
+    }
+    /* Photos on the line lean as they are pulled along it. */
+    .line-print {
+      animation:
+        hang 1500ms cubic-bezier(0.36, 0, 0.3, 1) calc(480ms + min(var(--i), 5) * 110ms) backwards,
+        lean linear both;
+      animation-timeline: auto, view(inline);
+    }
+    /* Embroidery on the blue cloth: each picture is sewn from left to right. */
+    .cloth-item {
+      view-timeline: --cloth block;
+    }
+    .sewn-picture {
+      animation: sew linear backwards;
+      animation-timeline: --cloth;
+      animation-range: entry calc(20px + var(--col) * 40px) entry calc(200px + var(--col) * 40px);
+    }
+    .blue-cloth::before,
+    .blue-cloth::after {
+      animation: sew linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 320px;
+    }
+    /* The boat sails in as the footer is pulled up, and rocks on the way. */
+    .sea-foot {
+      view-timeline: --sea block;
+    }
+    .sea-boat {
+      animation: sail linear both;
+      animation-timeline: --sea;
+      animation-range: entry 25% entry 100%;
+    }
+    .sea-waves::before,
+    .sea-waves::after {
+      animation: drift linear both;
+      animation-timeline: --sea;
+      animation-range: entry 25% entry 100%;
+    }
+    .sea-waves::before {
+      animation-direction: reverse;
     }
     .glint-on-view::after {
       animation: glint linear both;
@@ -375,6 +1045,24 @@
   84% { rotate: 1deg; }
   100% { rotate: 0deg; }
 }
+@keyframes come-loose {
+  0%, 12% { rotate: 0deg; }
+  42% { rotate: 14deg; }
+  64% { rotate: 3deg; }
+  84% { rotate: 9deg; }
+  100% { rotate: 7deg; }
+}
+@keyframes sail {
+  0% { translate: -46vw 0; rotate: -5deg; }
+  25% { rotate: 5deg; }
+  50% { rotate: -4deg; }
+  75% { rotate: 4deg; }
+  100% { translate: 0 0; rotate: -2deg; }
+}
+@keyframes drift {
+  from { transform: translateX(-72px); }
+  to { transform: translateX(72px); }
+}
 @keyframes glint {
   from { translate: -100% 0; }
   to { translate: 100% 0; }
@@ -384,6 +1072,48 @@
 }
 @keyframes dot-fill {
   from { transform: scaleX(0); }
+}
+@keyframes thread {
+  from { stroke-dashoffset: 64; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fact {
+  from { opacity: 0; transform: translateY(0.6em) rotate(-6deg); transform-origin: 0 0; }
+}
+@keyframes sew-down {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+@keyframes clock-hand {
+  from { rotate: var(--from); }
+}
+@keyframes swing-in {
+  0% { opacity: 0; rotate: -7deg; }
+  30% { opacity: 1; }
+  55% { rotate: 3deg; }
+  80% { rotate: -1deg; }
+  100% { rotate: 0deg; }
+}
+@keyframes walk {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes map-drop {
+  0% { opacity: 0; transform: translateY(-7rem); }
+  40% { opacity: 1; }
+  70% { transform: translateY(0.3rem); }
+  85% { transform: translateY(-0.35rem); }
+  100% { transform: none; }
+}
+@keyframes lean {
+  from { transform: rotate(-3.5deg); }
+  to { transform: rotate(3.5deg); }
+}
+@keyframes patch-in {
+  from { opacity: 0; transform: translateX(1.5rem); }
+}
+@keyframes stamp {
+  from { opacity: 0; scale: 1.25; }
 }
 @keyframes sew {
   from { clip-path: inset(0 100% 0 0); }

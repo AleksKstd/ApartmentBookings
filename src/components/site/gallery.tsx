@@ -1,14 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { fmt, type Dictionary } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { Photo } from "./photo";
 
-interface Photo {
+interface GalleryPhoto {
   id: string;
   url: string;
   alt: string;
+  /** Width divided by height; needed on the line, where photos keep their own shape. */
+  ratio?: number;
 }
 
 export function Gallery({
@@ -17,16 +20,21 @@ export function Gallery({
   carouselT,
   closeLabel,
   variant = "full",
+  ending,
 }: {
-  photos: Photo[];
+  photos: GalleryPhoto[];
   t: Dictionary["galleryPage"];
   carouselT: Dictionary["carousel"];
   closeLabel: string;
-  variant?: "full" | "preview";
+  /** "line": the photos hang pegged on a clothesline that runs across the page and scrolls sideways. */
+  variant?: "full" | "preview" | "line";
+  /** Full gallery only: fills what the last row leaves empty, or a row of its own, so no photo is stretched. */
+  ending?: ReactNode;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
+  const line = useRef<HTMLUListElement>(null);
   const count = photos.length;
 
   const show = useCallback((i: number) => setOpen(((i % count) + count) % count), [count]);
@@ -50,42 +58,85 @@ export function Gallery({
 
   if (count === 0) return <p className="text-ink-muted">{t.empty}</p>;
 
+  const openFrom = (i: number) => (e: MouseEvent<HTMLButtonElement>) => {
+    lastTrigger.current = e.currentTarget;
+    show(i);
+  };
+  const pull = (direction: 1 | -1) => line.current?.scrollBy({ left: direction * line.current.clientWidth * 0.6, behavior: "smooth" });
+
   return (
     <>
-      <ul
-        className={cn(
-          "laid grid gap-3 sm:gap-4",
-          variant === "preview" ? "grid-cols-2 md:grid-cols-4" : "grid-cols-2 md:grid-cols-3",
-        )}
-      >
-        {photos.map((photo, i) => (
-          <li
-            key={photo.id}
-            className={cn(variant === "preview" && i === 0 && "col-span-2 row-span-2", variant === "full" && fullSpan(i, count))}
-          >
-            <button
-              type="button"
-              onClick={(e) => {
-                lastTrigger.current = e.currentTarget;
-                show(i);
-              }}
-              className="group block h-full w-full overflow-hidden rounded-2xl bg-sand-200"
-              aria-label={fmt(t.open, { n: i + 1 })}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element -- admin-uploaded images from storage */}
-              <img
-                src={photo.url}
-                alt={photo.alt}
-                loading="lazy"
-                className={cn(
-                  "aspect-[4/3] h-full w-full object-cover transition-transform duration-500 group-hover:scale-105",
-                  variant === "full" && /md:col-span-3/.test(fullSpan(i, count)) && "md:aspect-[21/9]",
-                )}
-              />
+      {variant === "line" ? (
+        <div className="line-scene">
+          <ul ref={line} className="line" tabIndex={0} role="group" aria-label={carouselT.label}>
+            {photos.map((photo, i) => (
+              <li key={photo.id} style={{ "--ratio": photo.ratio ?? 4 / 3, "--i": i } as CSSProperties}>
+                <div className="line-print">
+                  <button type="button" onClick={openFrom(i)} aria-label={fmt(t.open, { n: i + 1 })}>
+                    <Photo
+                      src={photo.url}
+                      alt={photo.alt}
+                      sizes={`(min-width: 640px) ${Math.round(416 * (photo.ratio ?? 4 / 3))}px, ${Math.round(288 * (photo.ratio ?? 4 / 3))}px`}
+                      draggable={false}
+                      className="object-cover"
+                      {...(i === 0 ? { preload: true, fetchPriority: "high" as const } : {})}
+                    />
+                  </button>
+                  <p aria-hidden>{photo.alt}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+          <div className="container mt-2 flex justify-end gap-2">
+            <button type="button" className="carousel-btn" onClick={() => pull(-1)} aria-label={carouselT.previous}>
+              <ChevronLeft className="h-5 w-5" />
             </button>
-          </li>
-        ))}
-      </ul>
+            <button type="button" className="carousel-btn" onClick={() => pull(1)} aria-label={carouselT.next}>
+              <ChevronRight className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      ) : (
+        <ul
+          className={cn(
+            "laid grid gap-3 sm:gap-4",
+            variant === "preview" ? "grid-cols-2 md:grid-cols-4" : "grid-cols-2 md:grid-cols-3",
+          )}
+        >
+          {photos.map((photo, i) => {
+            const big = i === 0;
+            return (
+              <li
+                key={photo.id}
+                className={cn(
+                  variant === "preview" && big && "col-span-2 row-span-2",
+                  variant === "full" && big && count >= 3 && "col-span-2 md:row-span-2",
+                  // Phones have two columns: a last photo on its own takes the row.
+                  variant === "full" && !big && i === count - 1 && (count >= 3 ? count % 2 === 0 : count % 2 === 1) && "max-md:col-span-2",
+                )}
+              >
+                <button
+                  type="button"
+                  onClick={openFrom(i)}
+                  className="print group"
+                  aria-label={fmt(t.open, { n: i + 1 })}
+                >
+                  <span className="print-photo">
+                    <Photo
+                    src={photo.url}
+                    alt={photo.alt}
+                    sizes={big ? "(min-width: 1200px) 770px, (min-width: 768px) 66vw, 100vw" : variant === "preview" ? "(min-width: 1200px) 280px, (min-width: 768px) 25vw, 50vw" : "(min-width: 1200px) 380px, (min-width: 768px) 33vw, 50vw"}
+                    className="object-cover transition-transform duration-500 group-hover:scale-105"
+                    {...(variant === "full" && big ? { preload: true, fetchPriority: "high" as const } : {})}
+                    />
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+          {variant === "full" && ending && <li className={cn("gallery-ending col-span-2", ["md:col-span-3", "md:col-span-2", "md:col-span-1"][count % 3])}>{ending}</li>}
+        </ul>
+      )}
 
       <dialog
         ref={dialogRef}
@@ -101,8 +152,9 @@ export function Gallery({
       >
         {open !== null && (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-4" onClick={(e) => e.target === e.currentTarget && setOpen(null)}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- admin-uploaded images from storage */}
-            <img src={photos[open].url} alt={photos[open].alt} className="max-h-[80svh] max-w-full rounded-xl object-contain shadow-2xl" />
+            <div className="relative min-h-0 w-full flex-1">
+              <Photo key={photos[open].id} src={photos[open].url} alt={photos[open].alt} sizes="100vw" loading="eager" className="rounded-xl object-contain" />
+            </div>
             <p className="text-center text-sm text-sea-100">
               {photos[open].alt} · {fmt(carouselT.slide, { n: open + 1, total: count })}
             </p>
@@ -122,22 +174,4 @@ export function Gallery({
       </dialog>
     </>
   );
-}
-
-/**
- * Full gallery layout that never leaves holes: the first photo is large (2×2 on a 3-column grid), and
- * the last photo widens to close an incomplete final row (on phones too, where the grid has 2 columns).
- */
-function fullSpan(i: number, count: number): string {
-  const classes: string[] = [];
-  const last = i === count - 1;
-  if (last && count % 2 === 1 && !(count >= 3 && i === 0)) classes.push("col-span-2");
-  if (count >= 3 && i === 0) classes.push("md:col-span-2 md:row-span-2");
-  else if (last && count >= 3) {
-    const rest = (count - 3) % 3; // photos after the first two rows
-    if (rest === 1) classes.push("md:col-span-3");
-    else if (rest === 2) classes.push("md:col-span-2");
-    else if (count % 2 === 1) classes.push("md:col-span-1");
-  }
-  return classes.join(" ");
 }

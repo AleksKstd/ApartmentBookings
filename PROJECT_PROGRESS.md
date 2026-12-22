@@ -4,7 +4,7 @@
 > Statuses: `Not started` · `In progress` · `Completed` · `Blocked`.
 > "Completed" means implemented **and** verified (tests / build / manual run), not just UI present.
 
-_Last updated: 2026-12-22 — session 6: cotton ground, carousel, ranked signs, map and motion (branch `c/optimistic-cray-8697j6`)_
+_Last updated: 2026-12-22 — session 7: share card, SEO, booking wizard, apartment page (branch `c/quirky-pascal-d62ddw`)_
 
 ---
 
@@ -316,6 +316,29 @@ details and booking terms. (Item 14 was decided in session 4: manual buttons onl
 - **Price:** EUR 45 a night, any day and any number of guests, no fees (`20261222230000_flat_price.sql`). No long-stay
   discounts either.
 - **Motion:** CSS only, all in the "Motion" part of `globals.css`; nothing moves with reduced motion.
+
+## 4f. Session 7 (2026-12-22): share card, SEO, booking wizard, apartment page
+
+- **Shared links:** every public page has its own title, description, canonical, `hreflang` and full Open Graph block
+  (`src/lib/seo.ts`). The preview picture is drawn at `/[locale]/share.jpg` (1200x630 JPEG under 300 KB; the URL carries
+  a content hash, so an edited text or photo gives a new URL). `robots.txt` no longer disallows test addresses, because that also
+  blocked the preview robots; `noindex` hides those addresses from search instead.
+- **Site address:** without `NEXT_PUBLIC_SITE_URL`, production uses Vercel's production domain, never the
+  login-protected deployment URL. Only an explicitly set own domain turns search indexing on.
+- **SEO:** VacationRental, WebSite and BreadcrumbList data, image sitemap, manifest, icons, `next/image` for photos.
+  Google's vacation rental result needs Hotel Center access; the structured data alone does not give it.
+- **Booking:** two steps (dates and guests, then details) and a confirmation in the same style. Browser Back returns to
+  the dates. The chosen stay is embroidered on the calendar; the guest picker is a row of horo dancers.
+- **Apartment page:** the heading is the tagline; a clothesline of uncropped photos replaced the two-photo strip;
+  check-in and check-out clocks, sewn icons, and a map whose walking streets are drawn as it scrolls in. CSS only.
+- **Footer:** the stitched line is almost complete once the footer is about half in view; "Made by KSD" label.
+- **Approved by the owner and built** (seven of eight proposals; a red accent thread was not taken): street sign and house number from
+  the address (`src/lib/address.ts`, falls back to the city sign when the address is written differently); signpost with
+  eight whole signs and a button for the rest, minutes read from the start of the text (`src/lib/sign-text.ts`); photos as
+  prints with stitched corners, none stretched in the gallery; amenities embroidered on cobalt cloth on the home page
+  (`src/lib/pictograms.ts`, one drawing per amenity key); the map at the end of the home page and on Contact; the footer
+  as a stitched sea; a loose number plate for the 404 page.
+- **Not verified:** previews on the real platforms (re-scrape after deploying), Safari, Firefox, real phones.
 
 ## 5. Session continuity
 

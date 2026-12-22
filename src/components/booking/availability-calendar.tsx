@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { addDays, addMonths, daysInMonth, parseDay, startOfMonth, weekday } from "@/lib/dates";
+import { addDays, addMonths, daysInMonth, diffDays, parseDay, startOfMonth, weekday } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 export interface CalendarLabels {
@@ -46,6 +46,8 @@ export function AvailabilityCalendar({
   months = 2,
 }: Props) {
   const [month, setMonth] = useState(() => startOfMonth(checkIn ?? today));
+  /** The day under the pointer or the focus, to show the stay it would make. */
+  const [hint, setHint] = useState<string | null>(null);
   const intlLocale = locale === "bg" ? "bg-BG" : "en-GB";
   const firstMonth = startOfMonth(today);
   const lastMonth = startOfMonth(lastDay);
@@ -79,14 +81,15 @@ export function AvailabilityCalendar({
     else onChange({ checkIn: day, checkOut: null });
   }
 
-  const inRange = (day: string) => checkIn && checkOut && day > checkIn && day < checkOut;
+  const hinted = picking && hint && dayState(hint).validCheckout ? hint : null;
+  const end = checkOut ?? hinted;
 
   return (
-    <div aria-label={labels.calendarLabel} role="group">
-      <div className="mb-4 flex items-center justify-between">
+    <div aria-label={labels.calendarLabel} role="group" className="relative" onMouseLeave={() => setHint(null)}>
+      <div className="absolute inset-x-0 top-0 flex items-center justify-between">
         <button
           type="button"
-          className="btn-ghost px-2.5"
+          className="cal-nav"
           onClick={() => setMonth((m) => addMonths(m, -1))}
           disabled={month <= firstMonth}
           aria-label={labels.prevMonth}
@@ -95,7 +98,7 @@ export function AvailabilityCalendar({
         </button>
         <button
           type="button"
-          className="btn-ghost px-2.5"
+          className="cal-nav"
           onClick={() => setMonth((m) => addMonths(m, 1))}
           disabled={addMonths(month, months - 1) >= lastMonth}
           aria-label={labels.nextMonth}
@@ -109,16 +112,16 @@ export function AvailabilityCalendar({
           const offset = (weekday(m) + 6) % 7; // Monday-first grid
           const total = daysInMonth(m);
           return (
-            <div key={m} className={cn(mi > 0 && "hidden md:block")}>
-              <h3 className="mb-3 text-center font-sans text-base font-semibold capitalize text-sea-900" aria-live="polite">
-                {monthFmt.format(parseDay(m))}
+            <div key={m} className={cn("cal-month", mi > 0 && "hidden md:block")}>
+              <h3 className="mb-3 flex h-11 items-center justify-center text-2xl font-extrabold leading-none text-sea-700" aria-live="polite">
+                <span className="inline-block first-letter:uppercase">{monthFmt.format(parseDay(m))}</span>
               </h3>
-              <div className="grid grid-cols-7 text-center text-xs font-semibold uppercase text-ink-muted" aria-hidden>
+              <div className="grid grid-cols-7 border-b-2 border-sea-700 text-center text-sm font-semibold text-ink-muted" aria-hidden>
                 {weekdayNames.map((w) => (
-                  <div key={w} className="py-1">{w}</div>
+                  <div key={w} className="py-1.5">{w}</div>
                 ))}
               </div>
-              <div className="grid grid-cols-7 gap-y-1">
+              <div className="mt-1.5 grid grid-cols-7 gap-y-1.5">
                 {Array.from({ length: offset }, (_, k) => (
                   <div key={`pad-${k}`} />
                 ))}
@@ -127,36 +130,37 @@ export function AvailabilityCalendar({
                   const s = dayState(day);
                   const isStart = day === checkIn;
                   const isEnd = day === checkOut;
-                  const between = inRange(day);
+                  const stitched = Boolean(checkIn && end && day >= checkIn && day <= end);
                   const status = isStart || isEnd ? labels.selected : s.isOccupied ? labels.unavailable : s.past ? "" : labels.available;
                   return (
                     <div
                       key={day}
                       className={cn(
-                        "flex justify-center",
-                        between && "bg-sea-100",
-                        isStart && checkOut && "rounded-l-full bg-sea-100",
-                        isEnd && "rounded-r-full bg-sea-100",
+                        "cal-cell",
+                        stitched && "cal-sewn",
+                        stitched && !checkOut && "cal-tacked",
+                        isStart && "cal-from",
+                        day === end && "cal-to",
                       )}
+                      style={stitched && checkOut ? ({ "--n": Math.min(diffDays(checkIn!, day), 30) } as CSSProperties) : undefined}
                     >
                       <button
                         type="button"
                         data-day={day}
                         onClick={() => select(day)}
+                        onMouseEnter={() => setHint(day)}
+                        onFocus={() => setHint(day)}
                         disabled={!s.selectable}
                         aria-pressed={isStart || isEnd}
                         aria-label={`${dayFmt.format(parseDay(day))}${status ? `, ${status}` : ""}`}
                         className={cn(
-                          "relative grid h-10 w-10 place-items-center rounded-full text-sm transition-colors sm:h-11 sm:w-11",
-                          s.selectable && "font-semibold text-sea-900 hover:bg-sea-200",
-                          !s.selectable && "cursor-not-allowed text-ink-soft/60",
-                          s.isOccupied && !s.past && "bg-sand-200 line-through decoration-ink-soft/70",
-                          picking && s.validCheckout && "text-sea-900",
-                          (isStart || isEnd) && "bg-sea-700 font-semibold text-white hover:bg-sea-800",
-                          day === today && !(isStart || isEnd) && "ring-1 ring-inset ring-clay-500",
+                          "cal-day",
+                          s.isOccupied && !s.past && "cal-booked",
+                          day === today && "cal-today",
+                          (isStart || isEnd) && "cal-end",
                         )}
                       >
-                        {d + 1}
+                        <span>{d + 1}</span>
                       </button>
                     </div>
                   );
@@ -167,10 +171,10 @@ export function AvailabilityCalendar({
         })}
       </div>
 
-      <div className="mt-5 flex flex-wrap gap-4 text-xs text-ink-muted" aria-hidden>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full border border-sea-200 bg-white" />{labels.available}</span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-sand-300" />{labels.unavailable}</span>
-        <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded-full bg-sea-700" />{labels.selected}</span>
+      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2 text-base text-ink-muted" aria-hidden>
+        <span className="flex items-center gap-2"><span className="cal-key bg-white ring-1 ring-inset ring-sand-400" />{labels.available}</span>
+        <span className="flex items-center gap-2"><span className="cal-key cal-hatch" />{labels.unavailable}</span>
+        <span className="flex items-center gap-2"><span className="cal-key cal-key-sewn" />{labels.selected}</span>
       </div>
     </div>
   );

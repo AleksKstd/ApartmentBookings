@@ -2,26 +2,18 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
-import { LOCALES, getDictionary, isLocale, pick } from "@/i18n";
+import { getDictionary, isLocale, pick } from "@/i18n";
 import { indexingAllowed } from "@/lib/indexing";
 import { getSiteData } from "@/lib/site";
 
+/** Defaults for pages without their own (booking confirmation, 404); the rest is in lib/seo.ts. */
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const { property, homepage, carousel, gallery } = await getSiteData();
-  const t = getDictionary(locale);
-  const cover = carousel[0] ?? gallery[0]; // only published photos
+  const { property } = await getSiteData();
   return {
-    title: { default: `${property.name} — ${pick(property.tagline, locale)}`, template: `%s · ${property.name}` },
-    description: pick(homepage.siteDescription, locale) || t.meta.siteDescription,
-    alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
-    openGraph: {
-      siteName: property.name,
-      locale: locale === "bg" ? "bg_BG" : "en_GB",
-      type: "website",
-      ...(cover ? { images: [{ url: cover.url, alt: pick(cover.alt, locale) || property.name }] } : {}),
-    },
+    title: { default: property.name, template: `%s | ${property.name}` },
+    applicationName: property.name,
     ...(indexingAllowed() ? {} : { robots: { index: false, follow: false } }),
   };
 }
