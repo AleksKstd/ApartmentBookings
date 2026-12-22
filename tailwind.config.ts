@@ -13,6 +13,8 @@ const config: Config = {
         // 400 is the form-control border: 3.35:1 on white (WCAG 1.4.11).
         sand: { 50: "#f4f4f1", 100: "#ebebe6", 200: "#dfe0d9", 300: "#c8cac1", 400: "#8a8e82" },
         clay: { 400: "#9db0e0", 500: "#3456a8", 600: "#1f3c88", 700: "#182f6b" },
+        // Only for the booking button in the header.
+        sun: { 300: "#ffdc5c", 400: "#ffcb1f" },
         // ink-soft is below 4.5:1: decorative marks and disabled states only, never text to be read.
         ink: { DEFAULT: "#17213a", muted: "#4f5a70", soft: "#8a93a3" },
       },

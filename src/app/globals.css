@@ -84,6 +84,41 @@
   .btn-primary {
     @apply btn bg-sea-700 text-white shadow-[inset_0_0_0_3px_theme(colors.sea.700),inset_0_0_0_5px_#fff] hover:bg-sea-800 hover:shadow-[inset_0_0_0_3px_theme(colors.sea.800),inset_0_0_0_5px_#fff];
   }
+  /* The one way to book, in the header of every page: a direction sign in the only yellow on the site.
+     The shape is painted behind the text, so the focus ring is not cut off. */
+  .btn-book {
+    @apply relative isolate inline-flex h-11 items-center whitespace-nowrap rounded-md pl-3.5 pr-6 font-display text-lg font-extrabold leading-none text-sea-900 transition-transform duration-200 active:scale-[0.98] max-[359px]:pl-3 max-[359px]:pr-5 max-[359px]:text-base sm:h-12 sm:pl-5 sm:pr-9 sm:text-xl;
+    --tip: 14px;
+  }
+  .btn-book::before,
+  .btn-book::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: theme(colors.sea.700);
+    clip-path: polygon(0 0, calc(100% - var(--tip)) 0, 100% 50%, calc(100% - var(--tip)) 100%, 0 100%);
+  }
+  .btn-book::after {
+    /* The same outline all round: the smaller point keeps the slope of the outer one. */
+    inset: 3px 3.7px 3px 3px;
+    clip-path: polygon(0 0, calc(100% - var(--tip) * 0.87) 0, 100% 50%, calc(100% - var(--tip) * 0.87) 100%, 0 100%);
+    background: theme(colors.sun.400);
+    transition: background-color 200ms;
+  }
+  .btn-book:hover::after {
+    background: theme(colors.sun.300);
+  }
+  @media (hover: hover) {
+    .btn-book:hover {
+      transform: translateX(3px);
+    }
+  }
+  @media (min-width: 640px) {
+    .btn-book {
+      --tip: 18px;
+    }
+  }
   .btn-secondary {
     @apply btn-primary;
   }
@@ -410,26 +445,13 @@
   .cloth-item {
     @apply grid content-start justify-items-center gap-4 text-center font-display text-lg font-bold leading-tight sm:text-xl;
   }
-  /* --- Photos as prints with stitched corners ------------------------------------------------------- */
+  /* --- Photos as prints with a white border ------------------------------------------------------- */
   .print {
     @apply relative block h-full w-full rounded-[3px] bg-white p-2 shadow-card sm:p-3;
   }
   .print-photo {
     @apply relative block h-full w-full overflow-hidden bg-sand-200;
     aspect-ratio: 4 / 3;
-  }
-  .print::after {
-    content: "";
-    @apply pointer-events-none absolute inset-0.5;
-    --corner: 26px;
-    border: var(--corner) solid transparent;
-    border-image: url("/textures/corners.svg") 32 / var(--corner);
-  }
-  @media (min-width: 640px) {
-    .print::after {
-      @apply inset-[3px];
-      --corner: 36px;
-    }
   }
   .gallery-ending {
     container-type: inline-size;

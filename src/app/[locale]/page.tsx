@@ -7,7 +7,6 @@ import { AmenityCloth } from "@/components/site/amenity-cloth";
 import { CityMap } from "@/components/site/city-map";
 import { DoorSigns } from "@/components/site/door-signs";
 import { Facts } from "@/components/site/facts";
-import { Gallery } from "@/components/site/gallery";
 import { HeroCarousel } from "@/components/site/hero-carousel";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Signpost } from "@/components/site/signpost";
@@ -73,24 +72,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </div>
         </section>
       )}
-
-      <section className="section">
-        <div className="container">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <SectionHeading title={t.home.galleryTitle} />
-            <Link href={`/${locale}/gallery`} className="btn-outline mb-8 sm:mb-10">
-              {t.common.viewAll}
-            </Link>
-          </div>
-          <Gallery
-            variant="preview"
-            photos={gallery.slice(0, 5).map((m) => ({ id: m.id, url: m.url, alt: pick(m.alt, locale) }))}
-            t={t.galleryPage}
-            carouselT={t.carousel}
-            closeLabel={t.common.close}
-          />
-        </div>
-      </section>
 
       <AmenityCloth amenities={property.amenities} t={t}>
         <Link href={`/${locale}/apartment`} className="btn btn-cotton mt-12 px-6 py-3 text-lg text-sea-700">

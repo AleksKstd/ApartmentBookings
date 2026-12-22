@@ -27,7 +27,7 @@ export function Gallery({
   carouselT: Dictionary["carousel"];
   closeLabel: string;
   /** "line": the photos hang pegged on a clothesline that runs across the page and scrolls sideways. */
-  variant?: "full" | "preview" | "line";
+  variant?: "full" | "line";
   /** Full gallery only: fills what the last row leaves empty, or a row of its own, so no photo is stretched. */
   ending?: ReactNode;
 }) {
@@ -98,10 +98,7 @@ export function Gallery({
         </div>
       ) : (
         <ul
-          className={cn(
-            "laid grid gap-3 sm:gap-4",
-            variant === "preview" ? "grid-cols-2 md:grid-cols-4" : "grid-cols-2 md:grid-cols-3",
-          )}
+          className="laid grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3"
         >
           {photos.map((photo, i) => {
             const big = i === 0;
@@ -109,10 +106,9 @@ export function Gallery({
               <li
                 key={photo.id}
                 className={cn(
-                  variant === "preview" && big && "col-span-2 row-span-2",
-                  variant === "full" && big && count >= 3 && "col-span-2 md:row-span-2",
+                  big && count >= 3 && "col-span-2 md:row-span-2",
                   // Phones have two columns: a last photo on its own takes the row.
-                  variant === "full" && !big && i === count - 1 && (count >= 3 ? count % 2 === 0 : count % 2 === 1) && "max-md:col-span-2",
+                  !big && i === count - 1 && (count >= 3 ? count % 2 === 0 : count % 2 === 1) && "max-md:col-span-2",
                 )}
               >
                 <button
@@ -125,16 +121,16 @@ export function Gallery({
                     <Photo
                     src={photo.url}
                     alt={photo.alt}
-                    sizes={big ? "(min-width: 1200px) 770px, (min-width: 768px) 66vw, 100vw" : variant === "preview" ? "(min-width: 1200px) 280px, (min-width: 768px) 25vw, 50vw" : "(min-width: 1200px) 380px, (min-width: 768px) 33vw, 50vw"}
+                    sizes={big ? "(min-width: 1200px) 770px, (min-width: 768px) 66vw, 100vw"  : "(min-width: 1200px) 380px, (min-width: 768px) 33vw, 50vw"}
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    {...(variant === "full" && big ? { preload: true, fetchPriority: "high" as const } : {})}
+                    {...(big ? { preload: true, fetchPriority: "high" as const } : {})}
                     />
                   </span>
                 </button>
               </li>
             );
           })}
-          {variant === "full" && ending && <li className={cn("gallery-ending col-span-2", ["md:col-span-3", "md:col-span-2", "md:col-span-1"][count % 3])}>{ending}</li>}
+          {ending && <li className={cn("gallery-ending col-span-2", ["md:col-span-3", "md:col-span-2", "md:col-span-1"][count % 3])}>{ending}</li>}
         </ul>
       )}
 

@@ -96,7 +96,6 @@ const en: Dictionary = {
   home: {
     factsTitle: "At a glance",
     highlightsTitle: "What’s nearby",
-    galleryTitle: "Take a look inside",
     amenitiesTitle: "Amenities",
     allSigns: "Show all {n} places",
     fewerSigns: "Show fewer",

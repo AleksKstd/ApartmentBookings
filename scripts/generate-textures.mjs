@@ -5,7 +5,6 @@
 // stitch.svg   one repeat of the cobalt cross-stitch band
 // rope.svg     the clothesline above one photo
 // wave.svg     one curling wave in white cross-stitch, for the footer; ripple.svg is the smaller one behind it
-// corners.svg  stitched photo corners, used as a border image
 // cross.svg    a single cobalt cross-stitch, to fill any area
 // Also src/assets/share/ground.jpg (the cloth behind the picture shown when a link is shared) and the
 // raster icons in src/app and public/icons, drawn from public/icon.svg.
@@ -157,14 +156,14 @@ writeFileSync(
   `<svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 8 8"><path d="M1.4 1.4l5.2 5.2m0-5.2l-5.2 5.2" fill="none" stroke="#1f3c88" stroke-width="1.7" stroke-linecap="round"/></svg>\n`,
 );
 
-// --- sea and photo corners ------------------------------------------------------
+// --- sea ------------------------------------------------------
 {
   const CELL = 4;
   const crosses = (rows) =>
     rows.flatMap((row, y) => [...row].map((c, x) => (c === "x" ? `M${+(x * CELL + 0.6).toFixed(1)} ${+(y * CELL + 0.6).toFixed(1)}l2.8 2.8m0-2.8l-2.8 2.8` : ""))).join("");
-  const write = (name, rows, color, under = "") => {
+  const write = (name, rows, color) => {
     const [w, h] = [rows[0].length * CELL, rows.length * CELL];
-    writeFileSync(out + name, `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${under}<path d="${crosses(rows)}" fill="none" stroke="${color}" stroke-width="1.15" stroke-linecap="round"/></svg>\n`);
+    writeFileSync(out + name, `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${crosses(rows)}" fill="none" stroke="${color}" stroke-width="1.15" stroke-linecap="round"/></svg>\n`);
   };
   write("wave.svg", [
     "........xxxxxx..........",
@@ -179,13 +178,6 @@ writeFileSync(
   ], "#fff");
   write("ripple.svg", ["...xxxx.....", ".xx....xx...", "x........xx.", "...........x"], "#fff");
   write("cross-white.svg", ["x."], "#fff");
-  // Two diagonal rows and a tip in each corner of a 30-stitch square, over white paper corners.
-  const corner = (x, y) => x + y === 7 || x + y === 5 || (x === y && x < 2);
-  const SIZE = 30;
-  const rows = Array.from({ length: SIZE }, (_, y) =>
-    Array.from({ length: SIZE }, (_, x) => (corner(Math.min(x, SIZE - 1 - x), Math.min(y, SIZE - 1 - y)) ? "x" : ".")).join(""),
-  );
-  write("corners.svg", rows, "#1f3c88", '<path d="M0 0H34L0 34ZM120 0H86L120 34ZM0 120H34L0 86ZM120 120H86L120 86Z" fill="#fff"/>');
 }
 
 // --- share card ground --------------------------------------------------------

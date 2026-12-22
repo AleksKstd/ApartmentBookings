@@ -35,10 +35,10 @@ export function Header({ locale, t, siteName }: { locale: Locale; t: Dictionary[
 
   return (
     <header className="cotton hem sticky top-0 z-40 bg-sand-50 shadow-[0_6px_16px_-12px_rgba(17,31,71,.45)]">
-      <div className="container flex min-h-16 items-center justify-between gap-3 pb-3 pt-2 lg:gap-4">
+      <div className="container flex min-h-16 items-center justify-between gap-2 pb-3 pt-2 sm:gap-3 lg:gap-4">
         {/* The name on its own small enamel plate. */}
         <Link href={`/${locale}`} className="plate min-w-0 shrink">
-          <span className="plate-face block px-4 py-2 font-display text-xl font-extrabold leading-tight lg:text-2xl">{siteName}</span>
+          <span className="plate-face block px-3 py-2 font-display text-base font-extrabold leading-none max-sm:max-w-[8.5rem] sm:max-md:px-4 sm:max-md:text-xl md:max-lg:max-w-[8.5rem] lg:px-4 lg:text-2xl lg:leading-tight">{siteName}</span>
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -57,36 +57,36 @@ export function Header({ locale, t, siteName }: { locale: Locale; t: Dictionary[
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-3">
           {/* Plain <a>: a full load re-renders the root layout so <html lang> and metadata follow the language. */}
           <a
             href={switchHref}
             onClick={rememberLocale}
             hrefLang={otherLocale}
             lang={otherLocale}
-            className="group flex rounded-lg p-1 font-display text-base font-bold leading-none ring-2 ring-inset ring-sea-700"
+            className="group flex h-11 items-center rounded-md px-1 font-display text-base font-bold leading-none sm:px-2 lg:text-lg"
             aria-label={`${t.language}: ${t.switchTo}`}
           >
-            {/* БГ | EN: both languages visible, the current one filled; the whole control switches to the other. */}
+            {/* БГ EN: the current one underlined; the whole control switches to the other. Narrow screens show only the other. */}
             {(["bg", "en"] as const).map((l) => (
               <span
                 key={l}
                 aria-hidden
                 className={cn(
-                  "grid h-8 min-w-[2.25rem] place-items-center rounded-md px-1.5 transition-colors sm:min-w-[2.75rem] sm:px-2",
-                  l === locale ? "bg-sea-700 text-white" : "text-sea-700 group-hover:bg-sea-50",
+                  "px-1.5 py-1.5",
+                  l === locale ? "text-sea-700 underline decoration-2 underline-offset-[6px] max-lg:hidden" : "text-ink-muted group-hover:text-sea-700 max-lg:text-sea-700",
                 )}
               >
                 {l === "bg" ? "БГ" : "EN"}
               </span>
             ))}
           </a>
-          <Link href={`/${locale}/booking`} className="btn-primary hidden sm:inline-flex">
+          <Link href={`/${locale}/booking`} className="btn-book">
             {t.bookNow}
           </Link>
           <button
             type="button"
-            className="btn-ghost px-2.5 md:hidden"
+            className="btn-ghost px-2.5 max-[359px]:px-1.5 md:hidden"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? t.closeMenu : t.openMenu}
@@ -113,7 +113,7 @@ export function Header({ locale, t, siteName }: { locale: Locale; t: Dictionary[
               </li>
             ))}
             <li className="mt-2 px-3 pb-2">
-              <Link href={`/${locale}/booking`} onClick={() => setOpen(false)} className="btn-primary w-full">
+              <Link href={`/${locale}/booking`} onClick={() => setOpen(false)} className="btn-primary min-h-12 w-full text-lg">
                 {t.bookNow}
               </Link>
             </li>
