@@ -16,10 +16,24 @@ export function isAnonymized(booking: Pick<Booking, "guestEmail">): boolean {
   return booking.guestEmail === "";
 }
 
-/** Only bookings that are over (checked out) or cancelled can be anonymised — never an upcoming stay. */
-export function canAnonymize(booking: Booking, today: string = todayAtProperty()): boolean {
+/** A late Stripe webhook can still arrive for a recently cancelled online booking (Stripe retries for 3 days). */
+const STRIPE_SETTLE_DAYS = 4;
+
+/**
+ * Only finished (checked-out) or cancelled bookings can be anonymised, never an upcoming stay.
+ * Cancelled bookings must also be settled: not paid without a refund, and for online payments
+ * cancelled long enough ago that no late payment can still arrive.
+ */
+export function canAnonymize(booking: Booking, today: string = todayAtProperty(), now: Date = new Date()): boolean {
   if (isAnonymized(booking)) return false;
-  return booking.status === "cancelled" || booking.checkOut <= today;
+  if (booking.checkOut <= today) return booking.status !== "cancelled" || booking.paymentStatus !== "paid";
+  if (booking.status !== "cancelled") return false;
+  if (booking.paymentStatus === "paid") return false; // refund still owed: the guest must stay reachable
+  if (booking.stripeSessionId) {
+    const cancelled = booking.cancelledAt ? new Date(booking.cancelledAt).getTime() : now.getTime();
+    if (now.getTime() - cancelled < STRIPE_SETTLE_DAYS * 86_400_000) return false;
+  }
+  return true;
 }
 
 /**
@@ -27,7 +41,7 @@ export function canAnonymize(booking: Booking, today: string = todayAtProperty()
  * (dates, amounts, reference, payment IDs). Also deletes the logged emails for that booking/guest.
  */
 export async function anonymizeBooking(repo: Repository, booking: Booking, now: Date = new Date()) {
-  const deletedEmails = await repo.deleteEmailsForBooking(booking.reference, booking.guestEmail);
+  const deletedEmails = await repo.deleteEmailsForBooking(booking.reference);
   const day = todayAtProperty(now);
   const updated = await repo.updateBooking(booking.id, {
     guestName: ANONYMIZED_NAME,
@@ -36,7 +50,8 @@ export async function anonymizeBooking(repo: Repository, booking: Booking, now: 
     guestNote: null,
     // The guest's private link stops working.
     accessToken: generateAccessToken(),
-    adminNote: [booking.adminNote, `Личните данни на госта са анонимизирани на ${day}.`].filter(Boolean).join("\n"),
+    // Free-text notes may name the guest, so they are replaced, not kept.
+    adminNote: `Личните данни на госта са анонимизирани на ${day}.`,
   });
   return { booking: updated, deletedEmails };
 }

@@ -18,7 +18,7 @@ When you make a booking or a booking request we collect your name, email address
 We do not use your data for marketing, profiling or automated decision-making, and we do not sell it.
 
 ## How long we keep it
-We keep booking data for as long as needed to fulfil the booking and to meet our accounting and tax obligations, and then delete or anonymise it. Copies of the emails we send about a booking are kept for 100 days and then deleted.
+We keep booking data for as long as needed to fulfil the booking and to meet our accounting and tax obligations, and then delete or anonymise it. Copies of the emails we send about a booking are kept for 100 days and then deleted. Our payment and email providers (Stripe, Resend) keep their own records under their own retention rules, and Stripe keeps payment records for as long as financial law requires.
 
 ## Who receives your data
 We share data only with the service providers listed below, which help us run this website and process bookings, and only as far as necessary. They act on our instructions. If you booked through another platform such as Airbnb or Booking.com, that platform's own privacy policy applies to the data you gave it. We exchange only occupied dates with those platforms, never your personal data.
@@ -42,7 +42,7 @@ const PRIVACY_POLICY_BG = `## Какви данни събираме
 Не използваме данните ви за маркетинг, профилиране или автоматизирано вземане на решения и не ги продаваме.
 
 ## Колко дълго ги съхраняваме
-Съхраняваме данните за резервацията, докато е необходимо за изпълнението ѝ и за спазване на счетоводните и данъчните ни задължения, след което ги изтриваме или анонимизираме. Копията на изпратените във връзка с резервацията имейли се съхраняват 100 дни, след което се изтриват.
+Съхраняваме данните за резервацията, докато е необходимо за изпълнението ѝ и за спазване на счетоводните и данъчните ни задължения, след което ги изтриваме или анонимизираме. Копията на изпратените във връзка с резервацията имейли се съхраняват 100 дни, след което се изтриват. Доставчиците на плащания и имейли (Stripe, Resend) пазят собствени записи според своите правила, а Stripe съхранява данните за плащанията толкова, колкото изисква финансовото законодателство.
 
 ## Кой получава данните ви
 Предоставяме данни само на изброените по-долу доставчици на услуги, които ни помагат да поддържаме сайта и да обработваме резервациите, и само доколкото е необходимо. Те действат по наши указания. Ако сте резервирали чрез друга платформа, например Airbnb или Booking.com, за данните, които сте ѝ предоставили, важи нейната политика за поверителност. С тези платформи обменяме само заетите дати, никога вашите лични данни.

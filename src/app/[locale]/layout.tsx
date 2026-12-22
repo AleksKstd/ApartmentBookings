@@ -9,9 +9,9 @@ import { getSiteData } from "@/lib/site";
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const { property, homepage, carousel, media } = await getSiteData();
+  const { property, homepage, carousel, gallery } = await getSiteData();
   const t = getDictionary(locale);
-  const cover = carousel[0] ?? media[0];
+  const cover = carousel[0] ?? gallery[0]; // only published photos
   return {
     title: { default: `${property.name} — ${pick(property.tagline, locale)}`, template: `%s · ${property.name}` },
     description: pick(homepage.siteDescription, locale) || t.meta.siteDescription,

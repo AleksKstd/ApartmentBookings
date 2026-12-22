@@ -45,28 +45,43 @@ async function makeBooking(checkIn: string, checkOut: string, status: "confirmed
 }
 
 describe("data retention", () => {
-  it("only allows anonymising finished or cancelled bookings", async () => {
+  it("only allows anonymising finished or settled cancelled bookings", async () => {
     const past = await makeBooking(addDays(today, -10), addDays(today, -8));
     const upcoming = await makeBooking(addDays(today, 30), addDays(today, 32));
-    const cancelledUpcoming = await makeBooking(addDays(today, 40), addDays(today, 42), "cancelled");
     expect(canAnonymize(past, today)).toBe(true);
     expect(canAnonymize(upcoming, today)).toBe(false);
-    expect(canAnonymize(cancelledUpcoming, today)).toBe(true);
+
+    const base = await makeBooking(addDays(today, 40), addDays(today, 42), "cancelled");
+    const now = new Date();
+    const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000).toISOString();
+    // Paid but cancelled: a refund is owed, so the guest must stay reachable.
+    expect(canAnonymize({ ...base, paymentStatus: "paid", cancelledAt: daysAgo(10) }, today, now)).toBe(false);
+    // Online booking cancelled recently: a late Stripe webhook may still arrive.
+    expect(canAnonymize({ ...base, paymentStatus: "unpaid", cancelledAt: daysAgo(1) }, today, now)).toBe(false);
+    expect(canAnonymize({ ...base, paymentStatus: "unpaid", cancelledAt: daysAgo(5) }, today, now)).toBe(true);
+    expect(canAnonymize({ ...base, paymentStatus: "refunded", cancelledAt: daysAgo(5) }, today, now)).toBe(true);
+    // Request without online payment: no waiting period.
+    expect(canAnonymize({ ...base, paymentStatus: "unpaid", stripeSessionId: null, cancelledAt: daysAgo(0) }, today, now)).toBe(true);
   });
 
   it("removes personal data and the guest's emails but keeps accounting data", async () => {
     const repo = getRepository();
     const booking = await makeBooking(addDays(today, -20), addDays(today, -18));
+    await repo.updateBooking(booking.id, { adminNote: "Отказ: Мария се обади от 0888 000 000" });
     const other = await makeBooking(addDays(today, -30), addDays(today, -28));
+    // The same guest's other booking keeps its emails.
+    const sameGuest = await repo.updateBooking((await makeBooking(addDays(today, 60), addDays(today, 62))).id, { guestEmail: booking.guestEmail });
     await sendGuestEmail("confirmed", booking);
     await sendGuestEmail("confirmed", other);
+    await sendGuestEmail("confirmed", sameGuest);
 
-    const { booking: result, deletedEmails } = await anonymizeBooking(repo, booking);
+    const { booking: result, deletedEmails } = await anonymizeBooking(repo, (await repo.getBooking(booking.id))!);
     expect(deletedEmails).toBe(1);
     expect(result.guestName).toBe(ANONYMIZED_NAME);
     expect(result.guestEmail).toBe("");
     expect(result.guestPhone).toBe("—");
     expect(result.guestNote).toBeNull();
+    expect(result.adminNote).not.toContain("0888");
     expect(result.accessToken).not.toBe(booking.accessToken);
     expect(result.reference).toBe(booking.reference);
     expect(result.totalAmount).toBe(24000);
@@ -75,7 +90,8 @@ describe("data retention", () => {
     expect(canAnonymize(result, today)).toBe(false);
 
     const remaining = await repo.listEmails(100);
-    expect(remaining.some((e) => e.to === booking.guestEmail || e.subject.includes(booking.reference))).toBe(false);
+    expect(remaining.some((e) => e.subject.includes(booking.reference))).toBe(false);
+    expect(remaining.some((e) => e.subject.includes(sameGuest.reference))).toBe(true);
     expect(remaining.some((e) => e.to === other.guestEmail)).toBe(true);
 
     // No email can be sent to an anonymised booking.

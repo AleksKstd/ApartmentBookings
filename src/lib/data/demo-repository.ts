@@ -351,10 +351,10 @@ export class DemoRepository implements Repository {
     return this.read((db) => db.emails.slice(0, limit));
   }
 
-  deleteEmailsForBooking(reference: string, email: string) {
+  deleteEmailsForBooking(reference: string) {
     return this.write((db) => {
       const before = db.emails.length;
-      db.emails = db.emails.filter((e) => !e.subject.includes(reference) && !(email && e.to === email));
+      db.emails = db.emails.filter((e) => !e.subject.includes(reference));
       return before - db.emails.length;
     });
   }

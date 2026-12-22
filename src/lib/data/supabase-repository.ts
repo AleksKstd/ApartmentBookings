@@ -412,18 +412,12 @@ export class SupabaseRepository implements Repository {
     );
   }
 
-  async deleteEmailsForBooking(reference: string, email: string) {
-    // The reference format (AB-XXXXXX) contains no LIKE wildcards; the email is matched exactly.
+  async deleteEmailsForBooking(reference: string) {
+    // The reference format (AB-XXXXXX) contains no LIKE wildcards.
     if (!/^AB-[A-Z0-9]{6}$/.test(reference)) throw new Error("invalid_reference");
-    const bySubject = await this.db.from("email_log").delete({ count: "exact" }).like("subject", `%${reference}%`);
-    check(bySubject);
-    let byRecipient = 0;
-    if (email) {
-      const result = await this.db.from("email_log").delete({ count: "exact" }).eq("recipient", email);
-      check(result);
-      byRecipient = result.count ?? 0;
-    }
-    return (bySubject.count ?? 0) + byRecipient;
+    const result = await this.db.from("email_log").delete({ count: "exact" }).like("subject", `%${reference}%`);
+    check(result);
+    return result.count ?? 0;
   }
 
   async purgeEmailsBefore(cutoff: Date) {
@@ -444,11 +438,12 @@ export class SupabaseRepository implements Repository {
     const missing: string[] = [];
     let reachable = true;
     for (const table of tables) {
-      const { error } = await this.db.from(table).select("*", { count: "exact", head: true });
+      // A GET (not HEAD) so a missing table returns an error body instead of an empty success.
+      const { error, status } = await this.db.from(table).select("*").limit(0);
       if (error) {
-        if (/fetch failed|ENOTFOUND|Invalid API key|JWT/i.test(error.message)) {
+        if (status === 401 || status === 403 || status === 0 || /fetch failed|ENOTFOUND|Invalid API key|JWT/i.test(error.message)) {
           reachable = false;
-          out.push({ label: "Връзка със Supabase", state: "error", detail: `Неуспешна: ${error.message}. Проверете NEXT_PUBLIC_SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY.` });
+          out.push({ label: "Връзка със Supabase", state: "error", detail: `Неуспешна (${status || "няма връзка"}${error.message ? `: ${error.message}` : ""}). Проверете NEXT_PUBLIC_SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY.` });
           break;
         }
         missing.push(table);
