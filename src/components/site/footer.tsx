@@ -72,7 +72,6 @@ export function Footer({
           </ul>
           )}
           <nav aria-label="Footer" className="grid grid-cols-2 content-start gap-x-12 gap-y-2.5 text-base">
-            <Link href={`/${locale}/apartment`} className="hover:text-white">{t.nav.apartment}</Link>
             <Link href={`/${locale}/gallery`} className="hover:text-white">{t.nav.gallery}</Link>
             <Link href={`/${locale}/booking`} className="hover:text-white">{t.nav.booking}</Link>
             <Link href={`/${locale}/contact`} className="hover:text-white">{t.nav.contact}</Link>

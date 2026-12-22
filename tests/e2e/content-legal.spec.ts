@@ -14,7 +14,7 @@ test("listing links are validated, then shown on the site with safe attributes",
   await page.getByRole("button", { name: "Запази информацията" }).click();
   await expect(page.getByText("Информацията за обекта е запазена.")).toBeVisible();
 
-  await page.goto("/en/apartment");
+  await page.goto("/en");
   const link = page.getByTestId("listing-airbnb");
   await expect(link).toHaveAttribute("href", "https://www.airbnb.com/rooms/12345");
   await expect(link).toHaveAttribute("target", "_blank");
@@ -28,7 +28,7 @@ test("the map is shown without a click and sends nothing to other companies", as
   page.on("request", (r) => {
     if (/^https?:/.test(r.url()) && !r.url().startsWith(baseURL!)) foreign.push(r.url());
   });
-  await page.goto("/en/apartment");
+  await page.goto("/en/contact");
   const map = page.getByRole("group", { name: "Map of central Burgas with the apartment" });
   await map.scrollIntoViewIfNeeded();
   await expect(map.getByTestId("map-home")).toBeInViewport();
@@ -39,7 +39,7 @@ test("the map is shown without a click and sends nothing to other companies", as
 });
 
 test("the map zooms and moves without catching the page", async ({ page }) => {
-  await page.goto("/en/apartment");
+  await page.goto("/en/contact");
   const map = page.getByRole("group", { name: "Map of central Burgas with the apartment" });
   await map.scrollIntoViewIfNeeded();
   const state = () => map.evaluate((el) => ({ width: el.scrollWidth, left: Math.round(el.scrollLeft), tall: el.scrollHeight > el.clientHeight + 1 }));
@@ -57,7 +57,7 @@ test("the map zooms and moves without catching the page", async ({ page }) => {
   await page.mouse.down();
   await page.mouse.move(box.x + 200, box.y + 150, { steps: 4 });
   await page.mouse.up();
-  expect((await state()).left).toBe(before.left + 100);
+  expect(Math.abs((await state()).left - before.left - 100)).toBeLessThanOrEqual(1); // positions are fractions, rounded here
 
   await page.getByRole("button", { name: "Zoom out" }).click();
   await expect.poll(async () => (await state()).width).toBe(start.width);
@@ -117,11 +117,11 @@ test("test deployments are hidden from search engines but can still be previewed
   expect(robots).toMatch(/^Allow: \/$/m);
   expect(robots).not.toMatch(/^Disallow: \/\s*$/m);
   expect(robots).not.toContain("Sitemap");
-  for (const path of ["/en", "/en/apartment", "/en/gallery", "/en/booking", "/en/contact"]) {
+  for (const path of ["/en", "/en/gallery", "/en/booking", "/en/contact"]) {
     await page.goto(path);
     await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute("content", /noindex/);
   }
-  await page.goto("/en/apartment");
+  await page.goto("/en");
   const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((b) => JSON.parse(b));
   const rental = blocks.find((b) => b["@type"] === "VacationRental");
   expect(rental.containsPlace.occupancy.value).toBe(7);
@@ -131,7 +131,7 @@ test("test deployments are hidden from search engines but can still be previewed
 
 test("every page describes itself to search engines and shared links", async ({ page, request }) => {
   const titles = new Set<string>();
-  for (const path of ["", "/apartment", "/gallery", "/booking?checkIn=2030-01-01", "/contact", "/privacy"]) {
+  for (const path of ["", "/gallery", "/booking?checkIn=2030-01-01", "/contact", "/privacy"]) {
     const bare = path.split("?")[0];
     for (const locale of ["bg", "en"]) {
       await page.goto(`/${locale}${path}`);
@@ -161,7 +161,7 @@ test("every page describes itself to search engines and shared links", async ({ 
       expect(head.title + head.description).not.toMatch(/[{}]/);
     }
   }
-  expect(titles.size).toBe(12);
+  expect(titles.size).toBe(10);
 
   const image = await request.get("/bg/share.jpg");
   expect(image.headers()["content-type"]).toBe("image/jpeg");

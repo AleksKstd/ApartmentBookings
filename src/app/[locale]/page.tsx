@@ -8,10 +8,13 @@ import { CityMap } from "@/components/site/city-map";
 import { DoorSigns } from "@/components/site/door-signs";
 import { Facts } from "@/components/site/facts";
 import { HeroCarousel } from "@/components/site/hero-carousel";
+import { HouseTimes } from "@/components/site/house-times";
+import { ListingLinks } from "@/components/site/listing-links";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Signpost } from "@/components/site/signpost";
-import { WebSiteStructuredData } from "@/components/site/structured-data";
+import { RentalStructuredData, WebSiteStructuredData } from "@/components/site/structured-data";
 import { getDictionary, isLocale, pick } from "@/i18n";
+import { activeListings } from "@/lib/listings";
 import { mapPosition } from "@/lib/map";
 import { formatMoney } from "@/lib/pricing";
 import { pageMetadata } from "@/lib/seo";
@@ -26,19 +29,23 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
-  const { property, homepage, pricing, carousel, gallery, lowestNightly, flatPrice } = await getSiteData();
+  const site = await getSiteData();
+  const { property, homepage, pricing, carousel, gallery, lowestNightly, flatPrice } = site;
   const slides = (carousel.length ? carousel : gallery.slice(0, 1)).map((m) => ({ id: m.id, url: m.url, alt: pick(m.alt, locale) }));
+  const rules = pick(property.houseRules, locale).split("\n").map((r) => r.trim()).filter(Boolean);
+  // Null when the coordinates are missing or were moved off the drawn area; the address and link remain.
   const pin = property.latitude != null && property.longitude != null ? mapPosition(property.latitude, property.longitude) : null;
 
   return (
     <>
       <WebSiteStructuredData name={property.name} />
+      <RentalStructuredData site={site} locale={locale} />
       <HeroCarousel
         slides={slides}
         title={pick(homepage.heroTitle, locale)}
         subtitle={pick(homepage.heroSubtitle, locale)}
         primaryCta={{ href: `/${locale}/booking`, label: t.common.checkAvailability }}
-        secondaryCta={{ href: `/${locale}/apartment`, label: t.common.learnMore }}
+        secondaryCta={{ href: `/${locale}/gallery`, label: t.nav.gallery }}
         price={
           <p className="font-display text-lg font-bold text-sea-100">
             {flatPrice ? t.apartment.price : t.apartment.pricesFrom} <span className="text-4xl font-extrabold tabular-nums text-white">{formatMoney(lowestNightly, pricing.currency, locale)}</span> / {t.common.night}
@@ -56,7 +63,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </div>
           <div>
             <h3 className="sr-only">{t.home.factsTitle}</h3>
-            <Facts property={property} pricing={pricing} t={t} compact />
+            <Facts property={property} pricing={pricing} t={t} />
           </div>
         </div>
       </section>
@@ -70,11 +77,23 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         </section>
       )}
 
-      <AmenityCloth amenities={property.amenities} t={t}>
-        <Link href={`/${locale}/apartment`} className="btn btn-cotton mt-12 px-6 py-3 text-lg text-sea-700">
-          {t.common.learnMore}
-        </Link>
-      </AmenityCloth>
+      <AmenityCloth amenities={property.amenities} t={t} />
+
+      <section className="section">
+        <div className="container grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
+          <HouseTimes checkIn={property.checkInTime} checkOut={property.checkOutTime} t={t} />
+          {rules.length > 0 && (
+            <div>
+              <h2 className="text-3xl sm:text-4xl">{t.apartment.rulesTitle}</h2>
+              <ul className="ruled mt-5 border-t-2 border-sea-700">
+                {rules.map((r) => (
+                  <li key={r} className="border-b border-sand-300 py-3 text-lg text-ink">{r}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      </section>
 
       <section className="section">
         <div className="container">
@@ -100,6 +119,15 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
           </div>
         </div>
       </section>
+
+      {activeListings(property.listings).length > 0 && (
+        <section className="section">
+          <div className="container">
+            <SectionHeading title={t.apartment.listingsTitle} text={t.apartment.listingsText} />
+            <ListingLinks listings={property.listings} />
+          </div>
+        </section>
+      )}
     </>
   );
 }

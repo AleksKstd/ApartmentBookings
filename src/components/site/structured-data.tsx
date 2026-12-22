@@ -45,7 +45,7 @@ export function RentalStructuredData({ site, locale }: { site: Awaited<ReturnTyp
         identifier: new URL(base).hostname,
         name: property.name,
         description: pick(property.description, locale),
-        url: `${base}/${locale}/apartment`,
+        url: `${base}/${locale}`,
         image: gallery.map((m) => absolute(m.url)),
         checkinTime: `${property.checkInTime}:00`,
         checkoutTime: `${property.checkOutTime}:00`,
@@ -78,7 +78,7 @@ export function WebSiteStructuredData({ name }: { name: string }) {
   return <JsonLd data={{ "@context": "https://schema.org", "@type": "WebSite", name, url: `${siteUrl()}/`, inLanguage: ["bg", "en"] }} />;
 }
 
-export function BreadcrumbStructuredData({ locale, page }: { locale: Locale; page: "apartment" | "gallery" | "booking" | "contact" }) {
+export function BreadcrumbStructuredData({ locale, page }: { locale: Locale; page: "gallery" | "booking" | "contact" }) {
   const t = getDictionary(locale);
   const base = `${siteUrl()}/${locale}`;
   return (

@@ -4,7 +4,6 @@ const en: Dictionary = {
   meta: {
     siteDescription: "Book the apartment directly with no booking fees — check availability and reserve online.",
     home: "Home",
-    apartment: "The apartment",
     gallery: "Gallery",
     booking: "Book",
     contact: "Contact",
@@ -16,10 +15,6 @@ const en: Dictionary = {
     home: {
       title: "Apartment in {city} City Centre, {rooms} Bedrooms | {name}",
       description: "Entire holiday apartment in {city} city centre: {rooms} bedrooms, up to {guests} guests. Book directly with the host.",
-    },
-    apartment: {
-      title: "{rooms}-Bedroom Apartment, {sqm} m², {city} Centre | {name}",
-      description: "Entire {sqm} m² apartment in central {city}: {rooms} bedrooms, up to {guests} guests. Check-in after {checkIn}, check-out by {checkOut}. {price} per night.",
     },
     gallery: {
       title: "Photos of the Apartment in Central {city} | {name}",
@@ -44,7 +39,6 @@ const en: Dictionary = {
   },
   nav: {
     home: "Home",
-    apartment: "The apartment",
     gallery: "Gallery",
     booking: "Book",
     contact: "Contact",
@@ -78,7 +72,6 @@ const en: Dictionary = {
     previous: "Previous",
     next: "Next",
     viewAll: "View all",
-    learnMore: "Learn more",
     checkAvailability: "Check availability",
     email: "Email",
     phone: "Phone",
@@ -98,15 +91,12 @@ const en: Dictionary = {
     highlightsTitle: "What’s nearby",
     amenitiesTitle: "Amenities",
     allSigns: "Show all {n} places",
-    fewerSigns: "Show fewer",
+    allAmenities: "Show all {n} amenities",
+    fewer: "Show fewer",
   },
   apartment: {
-    title: "The apartment",
-    aboutTitle: "About the apartment",
-    amenitiesTitle: "All amenities",
     rulesTitle: "House rules",
     timesTitle: "Check-in and check-out",
-    locationTitle: "Location",
     pricesFrom: "Prices from",
     price: "Price",
     mapTitle: "Map of central Burgas with the apartment",

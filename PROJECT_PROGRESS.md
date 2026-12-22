@@ -105,7 +105,7 @@ credentials.
 ### Features implemented
 Everything in the checklist above. Public URLs:
 - `/bg`, `/en`
-- `/{locale}/apartment`, `/gallery`, `/booking`, `/booking/confirmation/{ref}?t=`, `/contact`, `/privacy`
+- `/{locale}`, `/gallery`, `/booking`, `/booking/confirmation/{ref}?t=`, `/contact`, `/privacy`
 
 Admin URLs:
 - `/admin` (dashboard)
@@ -345,6 +345,10 @@ details and booking terms. (Item 14 was decided in session 4: manual buttons onl
   cross-stitch bands (`StitchBand`), the thin lines on the blue amenities cloth and the line beside the apartment
   description. This replaces what sections 4e and 4f say about them. The version with the lines is kept on the branch
   `backup/embroidery-lines`.
+- **Apartment page removed (owner's request):** it repeated the home page. Check-in/check-out and the house rules now
+  follow the amenities on the home page, "Also listed on" closes it, and the amenities button shows the rest in place.
+  `/{locale}/apartment` redirects to the home page. The long description and the tagline are no longer shown on a page;
+  they feed the search-engine data and the share card. The version with the page is on `backup/apartment-page`.
 - **Not verified:** previews on the real platforms (re-scrape after deploying), Safari, Firefox, real phones.
 
 ## 5. Session continuity

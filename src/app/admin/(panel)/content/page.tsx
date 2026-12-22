@@ -57,8 +57,8 @@ export default async function ContentPage() {
         <Panel title="Информация за обекта">
           <AdminForm action={saveProperty} submitLabel="Запази информацията">
             <Field label="Име на обекта" name="name" defaultValue={p.name} required maxLength={80} />
-            <LocalizedField label="Кратко описание" name="tagline" value={p.tagline} maxLength={200} />
-            <LocalizedField label="Описание" name="description" value={p.description} multiline rows={6} maxLength={5000} />
+            <LocalizedField label="Кратко описание (при споделяне на линк)" name="tagline" value={p.tagline} maxLength={200} />
+            <LocalizedField label="Описание (за търсачките)" name="description" value={p.description} multiline rows={6} maxLength={5000} />
             <LocalizedField label="Град" name="city" value={p.city} maxLength={80} />
             <Field label="Адрес" name="address" defaultValue={p.address} maxLength={200} />
             <div className="grid gap-4 sm:grid-cols-3">
@@ -94,7 +94,7 @@ export default async function ContentPage() {
               <legend className="px-2 font-semibold">Обявата в други платформи</legend>
               <p className="text-sm text-ink-muted">
                 Публичните адреси на обявата ви (напр. https://www.airbnb.com/rooms/… или https://www.booking.com/hotel/…). Показват се като
-                линкове на страницата на апартамента и в долната част на сайта. Оставете празно, за да скриете линка.
+                линкове в края на началната страница и в долната част на сайта. Оставете празно, за да скриете линка.
                 <strong className="block pt-1">Линковете не синхронизират календара.</strong> За синхронизация на заетите дати използвайте страницата „Синхронизация“ (iCal).
               </p>
               <div className="grid gap-4 sm:grid-cols-2">

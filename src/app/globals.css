@@ -390,6 +390,9 @@
   .cloth-item {
     @apply grid content-start justify-items-center gap-4 text-center font-display text-lg font-bold leading-tight sm:text-xl;
   }
+  .cloth-item[hidden] {
+    display: none;
+  }
   /* --- Photos as prints with a white border ------------------------------------------------------- */
   .print {
     @apply relative block h-full w-full rounded-[3px] bg-white p-2 shadow-card sm:p-3;
@@ -434,79 +437,6 @@
     transform-origin: 50% 100%;
   }
 
-  /* --- The apartment ------------------------------------------------------------------------------ */
-  /* Photos pegged on a clothesline, each at its own shape. The line runs off both edges of the page. */
-  .line {
-    --h: min(46svh, 24rem, 58vw);
-    @apply flex items-start overflow-x-auto overflow-y-hidden pb-10 pt-3;
-    padding-inline: max(1rem, 50vw - 600px + 2rem);
-    scrollbar-width: none;
-  }
-  .line::-webkit-scrollbar {
-    display: none;
-  }
-  .line > li {
-    position: relative;
-    flex: none;
-    width: calc(var(--h) * var(--ratio) + 2.75rem);
-    padding: 1.5rem 1.375rem 0;
-  }
-  /* The rope: pulled down at the pegs, rising between two photos. */
-  .line > li::before {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    height: 34px;
-    background: url("/textures/rope.svg") 0 0 / 100% 100% no-repeat;
-  }
-  .line > li:first-child::after,
-  .line > li:last-child::after {
-    content: "";
-    position: absolute;
-    top: 2px;
-    width: 60vw;
-    height: 3px;
-    background: theme(colors.sand.400);
-  }
-  .line > li:first-child::after {
-    right: 100%;
-  }
-  .line > li:last-child::after {
-    left: 100%;
-  }
-  .line-print {
-    @apply relative bg-white p-2.5 pb-0 shadow-card;
-    border-radius: 3px;
-    transform-origin: 50% 0;
-  }
-  .line-print::before,
-  .line-print::after {
-    content: "";
-    position: absolute;
-    top: -13px;
-    z-index: 2;
-    width: 11px;
-    height: 34px;
-    border-radius: 3px;
-    background: linear-gradient(transparent 10px, #fff 10px 12px, transparent 12px), theme(colors.sea.700);
-    box-shadow: 0 0 0 1.5px #fff, 0 2px 4px rgb(17 31 71 / 0.4);
-  }
-  .line-print::before {
-    left: 13%;
-  }
-  .line-print::after {
-    right: 13%;
-  }
-  .line-print button {
-    @apply relative block w-full overflow-hidden bg-sand-200;
-    aspect-ratio: var(--ratio);
-  }
-  .line-print p {
-    @apply truncate px-1 py-2.5 text-center font-display text-lg font-bold leading-none text-sea-700;
-    width: 0;
-    min-width: 100%;
-    text-wrap: nowrap;
-  }
   .maker-label {
     @apply cotton relative -rotate-1 bg-white px-4 py-2 font-display text-base font-bold leading-none text-sea-700;
     border-radius: 2px;
@@ -797,16 +727,6 @@
     animation-delay: 480ms;
   }
 
-  .line-print {
-    animation: hang 1500ms cubic-bezier(0.36, 0, 0.3, 1) calc(480ms + min(var(--i), 5) * 110ms) backwards;
-  }
-  .line-print {
-    transition: rotate 700ms cubic-bezier(0.3, 2.2, 0.5, 1);
-  }
-  .line-print:has(button:hover) {
-    rotate: -1.3deg;
-  }
-
   /* Booking: every movement answers a choice. */
   .patch:not([hidden]) {
     animation: patch-in 520ms var(--ease-out);
@@ -857,20 +777,15 @@
       animation-timeline: view();
       animation-range: entry calc(var(--i, 0) * 24px) entry calc(160px + var(--i, 0) * 24px);
     }
-    /* Icons and outlines are drawn with one thread. No single line of an icon is longer than 64 units. */
-    .amenity,
+    /* Icons are drawn with one thread. No single line of an icon is longer than 64 units. */
     .ruled > * {
       view-timeline: --row block;
     }
-    .sewn-icon > *,
-    .amenity-ring > * {
+    .sewn-icon > * {
       stroke-dasharray: 64;
       animation: thread linear backwards;
       animation-timeline: --row;
       animation-range: entry calc(20px + var(--i, 0) * 36px) entry calc(210px + var(--i, 0) * 36px);
-    }
-    .amenity-ring > * {
-      animation-range: entry calc(var(--i, 0) * 36px) entry calc(150px + var(--i, 0) * 36px);
     }
     .fact-value {
       animation: fact linear backwards;
@@ -881,12 +796,6 @@
       animation: clock-hand cubic-bezier(0.3, 0, 0.2, 1) backwards;
       animation-timeline: view();
       animation-range: entry 0% cover 48%;
-    }
-    .swing-in {
-      transform-origin: 2rem -1rem;
-      animation: swing-in linear backwards;
-      animation-timeline: view();
-      animation-range: entry 0% entry 320px;
     }
     /* The map: first the two walking streets are sewn, then the names appear and the sign drops on our door. */
     .map-scene {
@@ -908,13 +817,6 @@
       animation-timeline: --map;
       animation-range: cover 30% cover 48%;
     }
-    /* Photos on the line lean as they are pulled along it. */
-    .line-print {
-      animation:
-        hang 1500ms cubic-bezier(0.36, 0, 0.3, 1) calc(480ms + min(var(--i), 5) * 110ms) backwards,
-        lean linear both;
-      animation-timeline: auto, view(inline);
-    }
     /* Embroidery on the blue cloth: each picture is sewn from left to right. */
     .cloth-item {
       view-timeline: --cloth block;
@@ -923,6 +825,10 @@
       animation: sew linear backwards;
       animation-timeline: --cloth;
       animation-range: entry calc(20px + var(--col) * 40px) entry calc(200px + var(--col) * 40px);
+    }
+    /* The ones behind the button are sewn when it is pressed. */
+    .cloth-item[data-more] .sewn-picture {
+      animation: sew 700ms var(--ease-out) calc(var(--col) * 120ms) backwards;
     }
     /* The boat sails in as the footer is pulled up, and rocks on the way. */
     .sea-foot {
@@ -1003,13 +909,6 @@
 @keyframes clock-hand {
   from { rotate: var(--from); }
 }
-@keyframes swing-in {
-  0% { opacity: 0; rotate: -7deg; }
-  30% { opacity: 1; }
-  55% { rotate: 3deg; }
-  80% { rotate: -1deg; }
-  100% { rotate: 0deg; }
-}
 @keyframes walk {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
@@ -1020,10 +919,6 @@
   70% { transform: translateY(0.3rem); }
   85% { transform: translateY(-0.35rem); }
   100% { transform: none; }
-}
-@keyframes lean {
-  from { transform: rotate(-3.5deg); }
-  to { transform: rotate(3.5deg); }
 }
 @keyframes patch-in {
   from { opacity: 0; transform: translateX(1.5rem); }

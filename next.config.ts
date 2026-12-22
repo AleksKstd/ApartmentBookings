@@ -37,10 +37,13 @@ const nextConfig: NextConfig = {
     remotePatterns: supabaseOrigin ? [new URL(`${supabaseOrigin}/storage/v1/object/public/**`)] : [],
     minimumCacheTTL: 31 * 24 * 60 * 60, // a photo never changes under the same address
   },
-  // Files read at run time by the share picture (src/app/[locale]/share.jpg) and by lib/photo-file.ts.
+  // Files read at run time by the share picture (src/app/[locale]/share.jpg).
   outputFileTracingIncludes: {
     "/[[]locale]/share.jpg": ["./src/assets/share/*", "./public/photos/*"],
-    "/[[]locale]/apartment": ["./public/photos/*"],
+  },
+  async redirects() {
+    // The apartment page became part of the home page; its address is in search results and shared links.
+    return [{ source: "/:locale(bg|en)/apartment", destination: "/:locale", permanent: true }];
   },
   async headers() {
     return [

@@ -9,7 +9,7 @@ test("mobile navigation menu works and there is no horizontal scroll", async ({ 
   await expect(page).toHaveURL(/\/bg\/gallery$/);
   await expect(menu).toBeHidden();
 
-  for (const path of ["/bg", "/bg/apartment", "/bg/booking", "/en/gallery", "/admin/login"]) {
+  for (const path of ["/bg", "/bg/contact", "/bg/booking", "/en/gallery", "/admin/login"]) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);

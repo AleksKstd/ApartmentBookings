@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { fmt, type Dictionary } from "@/i18n";
 import { cn } from "@/lib/utils";
@@ -10,8 +10,6 @@ interface GalleryPhoto {
   id: string;
   url: string;
   alt: string;
-  /** Width divided by height; needed on the line, where photos keep their own shape. */
-  ratio?: number;
 }
 
 export function Gallery({
@@ -19,22 +17,18 @@ export function Gallery({
   t,
   carouselT,
   closeLabel,
-  variant = "full",
   ending,
 }: {
   photos: GalleryPhoto[];
   t: Dictionary["galleryPage"];
   carouselT: Dictionary["carousel"];
   closeLabel: string;
-  /** "line": the photos hang pegged on a clothesline that runs across the page and scrolls sideways. */
-  variant?: "full" | "line";
-  /** Full gallery only: fills what the last row leaves empty, or a row of its own, so no photo is stretched. */
+  /** Fills what the last row leaves empty, or a row of its own, so no photo is stretched. */
   ending?: ReactNode;
 }) {
   const [open, setOpen] = useState<number | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const lastTrigger = useRef<HTMLElement | null>(null);
-  const line = useRef<HTMLUListElement>(null);
   const count = photos.length;
 
   const show = useCallback((i: number) => setOpen(((i % count) + count) % count), [count]);
@@ -62,77 +56,44 @@ export function Gallery({
     lastTrigger.current = e.currentTarget;
     show(i);
   };
-  const pull = (direction: 1 | -1) => line.current?.scrollBy({ left: direction * line.current.clientWidth * 0.6, behavior: "smooth" });
 
   return (
     <>
-      {variant === "line" ? (
-        <div className="line-scene">
-          <ul ref={line} className="line" tabIndex={0} role="group" aria-label={carouselT.label}>
-            {photos.map((photo, i) => (
-              <li key={photo.id} style={{ "--ratio": photo.ratio ?? 4 / 3, "--i": i } as CSSProperties}>
-                <div className="line-print">
-                  <button type="button" onClick={openFrom(i)} aria-label={fmt(t.open, { n: i + 1 })}>
-                    <Photo
-                      src={photo.url}
-                      alt={photo.alt}
-                      sizes={`(min-width: 640px) ${Math.round(416 * (photo.ratio ?? 4 / 3))}px, ${Math.round(288 * (photo.ratio ?? 4 / 3))}px`}
-                      draggable={false}
-                      className="object-cover"
-                      {...(i === 0 ? { preload: true, fetchPriority: "high" as const } : {})}
-                    />
-                  </button>
-                  <p aria-hidden>{photo.alt}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="container mt-2 flex justify-end gap-2">
-            <button type="button" className="carousel-btn" onClick={() => pull(-1)} aria-label={carouselT.previous}>
-              <ChevronLeft className="h-5 w-5" />
-            </button>
-            <button type="button" className="carousel-btn" onClick={() => pull(1)} aria-label={carouselT.next}>
-              <ChevronRight className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
-      ) : (
-        <ul
-          className="laid grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3"
-        >
-          {photos.map((photo, i) => {
-            const big = i === 0;
-            return (
-              <li
-                key={photo.id}
-                className={cn(
-                  big && count >= 3 && "col-span-2 md:row-span-2",
-                  // Phones have two columns: a last photo on its own takes the row.
-                  !big && i === count - 1 && (count >= 3 ? count % 2 === 0 : count % 2 === 1) && "max-md:col-span-2",
-                )}
+      <ul
+        className="laid grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3"
+      >
+        {photos.map((photo, i) => {
+          const big = i === 0;
+          return (
+            <li
+              key={photo.id}
+              className={cn(
+                big && count >= 3 && "col-span-2 md:row-span-2",
+                // Phones have two columns: a last photo on its own takes the row.
+                !big && i === count - 1 && (count >= 3 ? count % 2 === 0 : count % 2 === 1) && "max-md:col-span-2",
+              )}
+            >
+              <button
+                type="button"
+                onClick={openFrom(i)}
+                className="print group"
+                aria-label={fmt(t.open, { n: i + 1 })}
               >
-                <button
-                  type="button"
-                  onClick={openFrom(i)}
-                  className="print group"
-                  aria-label={fmt(t.open, { n: i + 1 })}
-                >
-                  <span className="print-photo">
-                    <Photo
-                    src={photo.url}
-                    alt={photo.alt}
-                    sizes={big ? "(min-width: 1200px) 770px, (min-width: 768px) 66vw, 100vw"  : "(min-width: 1200px) 380px, (min-width: 768px) 33vw, 50vw"}
-                    className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    {...(big ? { preload: true, fetchPriority: "high" as const } : {})}
-                    />
-                  </span>
-                </button>
-              </li>
-            );
-          })}
-          {ending && <li className={cn("gallery-ending col-span-2", ["md:col-span-3", "md:col-span-2", "md:col-span-1"][count % 3])}>{ending}</li>}
-        </ul>
-      )}
+                <span className="print-photo">
+                  <Photo
+                  src={photo.url}
+                  alt={photo.alt}
+                  sizes={big ? "(min-width: 1200px) 770px, (min-width: 768px) 66vw, 100vw"  : "(min-width: 1200px) 380px, (min-width: 768px) 33vw, 50vw"}
+                  className="object-cover transition-transform duration-500 group-hover:scale-105"
+                  {...(big ? { preload: true, fetchPriority: "high" as const } : {})}
+                  />
+                </span>
+              </button>
+            </li>
+          );
+        })}
+        {ending && <li className={cn("gallery-ending col-span-2", ["md:col-span-3", "md:col-span-2", "md:col-span-1"][count % 3])}>{ending}</li>}
+      </ul>
 
       <dialog
         ref={dialogRef}

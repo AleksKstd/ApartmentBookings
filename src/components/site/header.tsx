@@ -23,7 +23,6 @@ export function Header({ locale, t, siteName }: { locale: Locale; t: Dictionary[
   const switchHref = `/${otherLocale}${pathname.replace(/^\/(bg|en)(?=\/|$)/, "")}`;
   const links = [
     { href: `/${locale}`, label: t.home },
-    { href: `/${locale}/apartment`, label: t.apartment },
     { href: `/${locale}/gallery`, label: t.gallery },
     { href: `/${locale}/contact`, label: t.contact },
   ];

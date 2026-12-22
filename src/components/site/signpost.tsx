@@ -85,7 +85,7 @@ export function Signpost({ items, label, t }: { items: { title: string; text: st
       {items.length > FIRST && (
         <p className="post-more mt-8 text-center">
           <button type="button" className="btn-outline text-lg" aria-expanded={all} aria-controls="signs" onClick={toggle}>
-            {all ? t.fewerSigns : fmt(t.allSigns, { n: items.length })}
+            {all ? t.fewer : fmt(t.allSigns, { n: items.length })}
           </button>
         </p>
       )}

@@ -3,7 +3,6 @@
 // cotton.webp  seamless plain weave (shown at half size, so it stays crisp on high-density screens)
 // folds.webp   seamless, very soft folds with transparency, laid over the weave on the page itself
 // stitch.svg   one repeat of the cobalt cross-stitch band
-// rope.svg     the clothesline above one photo
 // wave.svg     one curling wave in white cross-stitch, for the footer; ripple.svg is the smaller one behind it
 // cross.svg    a single cobalt cross-stitch, to fill any area
 // Also src/assets/share/ground.jpg (the cloth behind the picture shown when a link is shared) and the
@@ -142,13 +141,6 @@ const wave = (size, terms) => {
   const h = half.length * CELL;
   writeFileSync(out + "stitch.svg", `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path d="${d}" fill="none" stroke="#1f3c88" stroke-width="1.15" stroke-linecap="round"/></svg>\n`);
 }
-
-// --- rope ------------------------------------------------------------------
-// One photo's length of clothesline, stretched to the photo: pulled down where the pegs are.
-writeFileSync(
-  out + "rope.svg",
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 34" width="100" height="34" preserveAspectRatio="none"><path d="M0 3.5C5 5 9 21 16 21.5L84 21.5C91 21 95 5 100 3.5" fill="none" stroke="#8a8e82" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>\n`,
-);
 
 // --- cross ------------------------------------------------------------------
 writeFileSync(

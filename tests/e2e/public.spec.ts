@@ -38,13 +38,13 @@ test("homepage shows the carousel, facts and one set of photos", async ({ page }
 });
 
 test("language switch keeps the current page", async ({ page }) => {
-  await page.goto("/bg/apartment");
+  await page.goto("/bg/contact");
   await page.getByRole("link", { name: /English/ }).click();
-  await expect(page).toHaveURL(/\/en\/apartment$/);
-  await expect(page.getByRole("heading", { name: "About the apartment" })).toBeVisible();
+  await expect(page).toHaveURL(/\/en\/contact$/);
+  await expect(page.getByRole("heading", { name: "Contact", level: 1 })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "en-GB");
   await page.getByRole("link", { name: /Български/ }).click();
-  await expect(page).toHaveURL(/\/bg\/apartment$/);
+  await expect(page).toHaveURL(/\/bg\/contact$/);
 });
 
 test("gallery lightbox opens, navigates and closes with Escape", async ({ page }) => {
@@ -94,6 +94,33 @@ test("nearby signs: eight on the post, the rest with a button; ranked sights, th
   await post.getByRole("button", { name: "Show fewer" }).click();
   await expect(signs).toHaveCount(8);
   await expect(signs.first()).toBeInViewport();
+});
+
+test("amenities: nine on the cloth, the rest open in place", async ({ page }) => {
+  await page.goto("/en");
+  const cloth = page.locator(".blue-cloth");
+  await expect(cloth.getByRole("listitem")).toHaveCount(9);
+  await cloth.getByRole("button", { name: "Show all 11 amenities" }).click();
+  await expect(cloth.getByRole("listitem")).toHaveCount(11);
+  await expect(cloth.getByText("Baby cot on request")).toBeVisible();
+  await expect(page).toHaveURL(/\/en$/);
+  await cloth.getByRole("button", { name: "Show fewer" }).click();
+  await expect(cloth.getByRole("listitem")).toHaveCount(9);
+});
+
+test("the home page gives the hours, the rules and the other listings, and replaces the apartment page", async ({ page, request }) => {
+  await page.goto("/en/apartment");
+  await expect(page).toHaveURL(/\/en$/);
+  const headings = await page.locator("main h2").allTextContents();
+  const order = ["Amenities", "Check-in and check-out", "House rules", "Also listed on"].map((h) => headings.indexOf(h));
+  expect(order[0]).toBeGreaterThan(-1);
+  expect(order).toEqual([...order].sort((a, b) => a - b));
+  expect(order[3]).toBe(headings.length - 1);
+  await expect(page.locator("main")).toContainText("after 14:00");
+  await expect(page.locator("main")).toContainText("by 12:00");
+  await expect(page.locator('a[href*="/apartment"]')).toHaveCount(0);
+  expect((await request.get("/bg/apartment", { maxRedirects: 0 })).status()).toBe(308);
+  expect(await (await request.get("/sitemap.xml")).text()).not.toContain("/apartment");
 });
 
 test("the street sign and house number come from the address", async ({ page }) => {

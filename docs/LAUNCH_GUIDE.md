@@ -247,7 +247,7 @@ platforms. It integrates in the two ways available to individual hosts:
 
 | Feature | What it does | What it does NOT do |
 |---|---|---|
-| **Listing links** (Admin → Съдържание → "Обявата в други платформи") | Shows "Also listed on Airbnb / Booking.com" links on the apartment page and footer | No synchronisation of anything |
+| **Listing links** (Admin → Съдържание → "Обявата в други платформи") | Shows "Also listed on Airbnb / Booking.com" links at the end of the home page and in the footer | No synchronisation of anything |
 | **iCal import** (Admin → Синхронизация) | Periodically copies *occupied dates* from Airbnb/Booking.com into this site's calendar | No prices, no guest details, not instant |
 | **iCal export** (Admin → Синхронизация) | Gives Airbnb/Booking.com a URL with *occupied dates* from this site | Same limits; each platform decides how often it reads it (often every few hours) |
 
@@ -260,7 +260,7 @@ or use a paid channel manager if that becomes a problem.
    (e.g. `https://www.airbnb.com/rooms/123…`, `https://www.booking.com/hotel/bg/….html`).
 2. Admin → **Съдържание** → section "Обявата в други платформи" → paste them → **Запази
    информацията**. Only `https://` links on the platform's own domain are accepted.
-3. **Verify:** `/en/apartment` shows "Also listed on" with the two links, and they open the
+3. **Verify:** the end of `/en` shows "Also listed on" with the two links, and they open the
    listings in a new tab.
 
 **Import their calendars into this site**
@@ -378,7 +378,7 @@ Do these on the deployed test site. Tick each one.
 **Public site**
 - [ ] `/` redirects to `/bg` or `/en`; the language switch keeps the page.
 - [ ] Home, Apartment, Gallery (lightbox opens/closes), Contact, Privacy load on phone and desktop.
-- [ ] Apartment page: the map is visible without a click; listing links open Airbnb/Booking.com.
+- [ ] Home page: the map is visible without a click; listing links open Airbnb/Booking.com.
 - [ ] Privacy page shows your controller details, the service providers you use and the cookie list.
 - [ ] Terms page exists once you've written terms (Admin → Правна информация), and the booking
       checkbox then links to it.

@@ -3,7 +3,6 @@ const bg = {
   meta: {
     siteDescription: "Директни резервации на апартамента без комисионни — проверете свободните дати и резервирайте онлайн.",
     home: "Начало",
-    apartment: "Апартаментът",
     gallery: "Галерия",
     booking: "Резервация",
     contact: "Контакти",
@@ -16,10 +15,6 @@ const bg = {
     home: {
       title: "Апартамент в центъра на {city} с {rooms} спални | {name}",
       description: "Самостоятелен апартамент под наем за нощувки в центъра на {city}: {rooms} спални, до {guests} гости. Резервирайте директно при домакина.",
-    },
-    apartment: {
-      title: "Апартамент с {rooms} спални, {sqm} м², {city} център | {name}",
-      description: "Цял апартамент от {sqm} м² в центъра на {city}: {rooms} спални, до {guests} гости. Настаняване след {checkIn}, напускане до {checkOut}. {price} на нощувка.",
     },
     gallery: {
       title: "Снимки на апартамента в центъра на {city} | {name}",
@@ -44,7 +39,6 @@ const bg = {
   },
   nav: {
     home: "Начало",
-    apartment: "Апартаментът",
     gallery: "Галерия",
     booking: "Резервация",
     contact: "Контакти",
@@ -78,7 +72,6 @@ const bg = {
     previous: "Предишна",
     next: "Следваща",
     viewAll: "Виж всички",
-    learnMore: "Научете повече",
     checkAvailability: "Провери наличност",
     email: "Имейл",
     phone: "Телефон",
@@ -98,15 +91,12 @@ const bg = {
     highlightsTitle: "Какво има наблизо",
     amenitiesTitle: "Удобства",
     allSigns: "Виж всички {n} места",
-    fewerSigns: "Покажи по-малко",
+    allAmenities: "Виж всички {n} удобства",
+    fewer: "Покажи по-малко",
   },
   apartment: {
-    title: "Апартаментът",
-    aboutTitle: "За апартамента",
-    amenitiesTitle: "Всички удобства",
     rulesTitle: "Правила на дома",
     timesTitle: "Настаняване и напускане",
-    locationTitle: "Местоположение",
     pricesFrom: "Цени от",
     price: "Цена",
     mapTitle: "Карта на центъра на Бургас с апартамента",

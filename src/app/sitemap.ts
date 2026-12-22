@@ -4,7 +4,7 @@ import { LOCALES } from "@/i18n";
 import { getRepository } from "@/lib/data";
 import { siteUrl } from "@/lib/site-url";
 
-const PAGES = ["", "/apartment", "/gallery", "/booking", "/contact", "/privacy"];
+const PAGES = ["", "/gallery", "/booking", "/contact", "/privacy"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection(); // the terms page appears once the owner publishes terms
