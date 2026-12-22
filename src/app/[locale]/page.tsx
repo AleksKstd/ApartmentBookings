@@ -18,7 +18,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
-  const { property, homepage, pricing, carousel, gallery, lowestNightly } = await getSiteData();
+  const { property, homepage, pricing, carousel, gallery, lowestNightly, flatPrice } = await getSiteData();
   const slides = (carousel.length ? carousel : gallery.slice(0, 1)).map((m) => ({ id: m.id, url: m.url, alt: pick(m.alt, locale) }));
 
   return (
@@ -31,7 +31,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         secondaryCta={{ href: `/${locale}/apartment`, label: t.common.learnMore }}
         price={
           <p className="font-display text-lg font-bold text-sea-100">
-            {t.apartment.pricesFrom} <span className="text-4xl font-extrabold tabular-nums text-white">{formatMoney(lowestNightly, pricing.currency, locale)}</span> / {t.common.night}
+            {flatPrice ? t.apartment.price : t.apartment.pricesFrom} <span className="text-4xl font-extrabold tabular-nums text-white">{formatMoney(lowestNightly, pricing.currency, locale)}</span> / {t.common.night}
           </p>
         }
         sign={<StreetSign place={property.city} />}

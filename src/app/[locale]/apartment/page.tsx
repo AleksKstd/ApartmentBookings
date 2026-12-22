@@ -4,14 +4,15 @@ import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import { AddressPlate } from "@/components/site/address-plate";
 import { AmenityList } from "@/components/site/amenity-list";
+import { CityMap } from "@/components/site/city-map";
 import { Facts } from "@/components/site/facts";
 import { ListingLinks } from "@/components/site/listing-links";
-import { MapEmbed } from "@/components/site/map-embed";
 import { SectionHeading } from "@/components/site/section-heading";
 import { StreetSign } from "@/components/site/street-sign";
 import { LodgingStructuredData } from "@/components/site/structured-data";
 import { getDictionary, isLocale, pick } from "@/i18n";
 import { activeListings } from "@/lib/listings";
+import { mapPosition } from "@/lib/map";
 import { formatMoney } from "@/lib/pricing";
 import { getSiteData } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -27,7 +28,9 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
-  const { property, pricing, gallery, lowestNightly } = await getSiteData();
+  const { property, pricing, gallery, lowestNightly, flatPrice } = await getSiteData();
+  // Null when the coordinates are missing or were moved off the drawn area; the address and link remain.
+  const pin = property.latitude != null && property.longitude != null ? mapPosition(property.latitude, property.longitude) : null;
   const covers = gallery.slice(0, 2);
   const rules = pick(property.houseRules, locale).split("\n").map((r) => r.trim()).filter(Boolean);
 
@@ -44,7 +47,7 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
                 {t.common.checkAvailability} <ArrowRight className="h-5 w-5" aria-hidden />
               </Link>
               <p className="text-ink-muted">
-                {t.apartment.pricesFrom} <span className="font-display text-2xl font-extrabold tabular-nums text-sea-700">{formatMoney(lowestNightly, pricing.currency, locale)}</span> / {t.common.night}
+                {flatPrice ? t.apartment.price : t.apartment.pricesFrom} <span className="font-display text-2xl font-extrabold tabular-nums text-sea-700">{formatMoney(lowestNightly, pricing.currency, locale)}</span> / {t.common.night}
               </p>
             </div>
           </div>
@@ -122,11 +125,8 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
           <div>
             <SectionHeading title={t.apartment.locationTitle} />
             <AddressPlate address={property.address} />
-            {property.latitude != null && property.longitude != null && (
-              <MapEmbed
-                title={t.apartment.locationTitle}
-                src={`https://www.openstreetmap.org/export/embed.html?bbox=${property.longitude - 0.01}%2C${property.latitude - 0.006}%2C${property.longitude + 0.01}%2C${property.latitude + 0.006}&layer=mapnik&marker=${property.latitude}%2C${property.longitude}`}
-              />
+            {pin && (
+              <CityMap locale={locale} title={t.apartment.mapTitle} pin={pin} home={t.apartment.mapHome} credit={t.apartment.mapCredit} />
             )}
             {property.mapUrl && (
               <a href={property.mapUrl} target="_blank" rel="noopener noreferrer" className="btn-outline mt-4">

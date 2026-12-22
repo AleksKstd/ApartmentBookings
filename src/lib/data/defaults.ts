@@ -161,11 +161,12 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   pricing: {
     currency: "EUR",
-    baseNightly: 8_000,
-    weekendNightly: 9_500,
-    cleaningFee: 3_000,
-    includedGuests: 2,
-    extraGuestNightly: 1_500,
+    // The owner's price: EUR 45 a night for the whole apartment, any day and any number of guests, no fees.
+    baseNightly: 4_500,
+    weekendNightly: null,
+    cleaningFee: 0,
+    includedGuests: 7,
+    extraGuestNightly: 0,
     maxGuests: 7,
     minNights: 2,
     maxNights: 60,

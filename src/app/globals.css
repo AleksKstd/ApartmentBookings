@@ -185,6 +185,64 @@
   .carousel-btn {
     @apply plate grid h-11 w-11 place-items-center transition-colors hover:bg-sea-800;
   }
+  /* City map: the drawing with names on top. Phones see its middle part, at a readable size. */
+  .city-map {
+    @apply overflow-hidden rounded bg-sand-50;
+  }
+  .city-map-sheet {
+    @apply relative;
+    width: 200%;
+    margin-left: -64%;
+  }
+  .map-name {
+    @apply absolute whitespace-nowrap font-display text-base font-bold leading-none text-sea-900 lg:text-lg;
+    translate: -50% -50%;
+    text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 5px #fff;
+  }
+  .map-street {
+    @apply text-sm font-semibold text-sea-700 lg:text-base;
+  }
+  .map-on-sea {
+    @apply text-white;
+    text-shadow: none;
+  }
+  .map-dot {
+    translate: 0.7rem -50%;
+  }
+  .map-dot-below {
+    translate: -50% 0.6rem;
+  }
+  .map-dot::before,
+  .map-dot-below::before {
+    content: "";
+    @apply absolute h-3 w-3 rounded-full border-2 border-white bg-sea-700;
+    left: -0.7rem;
+    top: 50%;
+    translate: -50% -50%;
+  }
+  .map-dot-below::before {
+    left: 50%;
+    top: -0.6rem;
+  }
+  .map-home {
+    @apply absolute z-10;
+    translate: -50% calc(-100% - 0.6rem);
+  }
+  .map-home .plate {
+    @apply block whitespace-nowrap px-3.5 py-2.5 font-display text-lg font-extrabold leading-none;
+  }
+  .map-home::after {
+    content: "";
+    @apply absolute left-1/2 h-4 w-4 rounded-full border-[3px] border-white bg-sea-700 shadow-plate;
+    top: calc(100% + 0.6rem);
+    translate: -50% -50%;
+  }
+  @media (min-width: 640px) {
+    .city-map-sheet {
+      width: 100%;
+      margin-left: 0;
+    }
+  }
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
   }

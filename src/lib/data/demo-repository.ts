@@ -32,13 +32,9 @@ export function demoDataDir(): string {
 
 function seed(): DemoDb {
   const now = new Date().toISOString();
-  const year = new Date().getUTCFullYear();
   return {
     settings: structuredClone(DEFAULT_SETTINGS),
-    seasonalRates: [
-      { id: randomUUID(), name: "Лято / Summer", startDate: `${year}-06-15`, endDate: `${year}-09-15`, nightly: 12_000, minNights: 3 },
-      { id: randomUUID(), name: "Лято / Summer", startDate: `${year + 1}-06-15`, endDate: `${year + 1}-09-15`, nightly: 12_000, minNights: 3 },
-    ],
+    seasonalRates: [],
     media: demoMedia(now),
     bookings: [],
     blocked: [],

@@ -23,16 +23,19 @@ test("listing links are validated, then shown on the site with safe attributes",
   await expect(page.locator("footer").getByRole("link", { name: "Airbnb" })).toBeVisible();
 });
 
-test("the map is shown without a click and lets the page scroll past it", async ({ page }) => {
+test("the map is shown without a click and sends nothing to other companies", async ({ page, baseURL }) => {
+  const foreign: string[] = [];
+  page.on("request", (r) => {
+    if (/^https?:/.test(r.url()) && !r.url().startsWith(baseURL!)) foreign.push(r.url());
+  });
   await page.goto("/en/apartment");
-  const map = page.locator('iframe[src*="openstreetmap.org"]');
-  await expect(map).toHaveCount(1);
+  const map = page.getByRole("group", { name: "Map of central Burgas with the apartment" });
   await map.scrollIntoViewIfNeeded();
-  await expect(map).toBeVisible();
-  // The wheel and swipes go to the page until the map is clicked.
-  await expect(map).toHaveCSS("pointer-events", "none");
-  await map.locator("..").click();
-  await expect(map).toHaveCSS("pointer-events", "auto");
+  await expect(map.getByTestId("map-home")).toBeInViewport();
+  await expect.poll(() => map.locator("img").evaluate((img: HTMLImageElement) => img.naturalWidth)).toBe(2175);
+  await expect(page.locator("iframe")).toHaveCount(0);
+  await page.waitForLoadState("networkidle");
+  expect(foreign).toEqual([]);
 });
 
 test("privacy page lists the controller, providers and cookies", async ({ page }) => {

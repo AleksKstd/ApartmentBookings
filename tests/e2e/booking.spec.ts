@@ -13,8 +13,10 @@ test.describe.serial("guest booking → admin confirmation", () => {
     await pickDay(page, checkOut, /Next month/);
     await expect(page.getByTestId("quote-total")).toBeVisible();
 
-    await page.getByLabel("Guests").selectOption("3");
-    await expect(page.getByText(/Extra guests/)).toBeVisible();
+    // The owner's flat price: four nights at EUR 45, whatever the number of guests and with no fees.
+    await page.getByLabel("Guests").selectOption("7");
+    await expect(page.getByTestId("quote-total")).toHaveText(/€180(\.00)?$/);
+    await expect(page.getByText(/Extra guests|Cleaning fee/)).toHaveCount(0);
 
     // Server-side validation messages
     await page.getByRole("button", { name: "Send booking request" }).click();

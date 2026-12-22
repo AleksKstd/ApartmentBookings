@@ -20,7 +20,7 @@ const csp = [
   `img-src 'self' data: blob: ${supabaseOrigin}`.trim(),
   "font-src 'self' data:",
   `connect-src 'self' ${supabaseOrigin}${turnstile}${isDev ? " ws:" : ""}`.replace(/\s+/g, " ").trim(),
-  `frame-src https://www.openstreetmap.org${turnstile}`,
+  `frame-src ${turnstile.trim() || "'none'"}`,
   "frame-ancestors 'none'",
   "form-action 'self' https://checkout.stripe.com",
   "base-uri 'self'",
