@@ -37,7 +37,7 @@ export default async function EmailsPage() {
                 <details>
                   <summary className="flex cursor-pointer flex-wrap items-center gap-3 text-sm">
                     <span className={`badge ${STATUS[e.status][1]}`}>{STATUS[e.status][0]}</span>
-                    <span className="font-medium">{e.subject}</span>
+                    <span className="font-semibold">{e.subject}</span>
                     <span className="text-ink-muted">→ {e.to}</span>
                     <span className="ml-auto text-xs text-ink-muted">{showDateTime(e.createdAt)}</span>
                   </summary>

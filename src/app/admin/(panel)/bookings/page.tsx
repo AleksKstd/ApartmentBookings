@@ -33,7 +33,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
           <Link
             key={f.value}
             href={`/admin/bookings?status=${f.value}${search ? `&q=${encodeURIComponent(search)}` : ""}`}
-            className={cn("rounded-full px-3.5 py-1.5 text-sm font-medium", f.value === filter ? "bg-sea-700 text-white" : "bg-white text-ink-muted hover:text-sea-800")}
+            className={cn("rounded-full px-3.5 py-1.5 text-sm font-semibold", f.value === filter ? "bg-sea-700 text-white" : "bg-white text-ink-muted hover:text-sea-800")}
             aria-current={f.value === filter ? "page" : undefined}
           >
             {f.label}
@@ -66,7 +66,7 @@ export default async function BookingsPage({ searchParams }: PageProps<"/admin/b
             {bookings.map((b) => (
               <tr key={b.id} className="hover:bg-sand-50">
                 <td className="px-4 py-3 font-mono text-xs"><Link href={`/admin/bookings/${b.id}`} className="text-sea-700 underline">{b.reference}</Link></td>
-                <td className="px-4 py-3"><div className="font-medium">{b.guestName}</div><div className="text-xs text-ink-muted">{b.guestEmail}</div></td>
+                <td className="px-4 py-3"><div className="font-semibold">{b.guestName}</div><div className="text-xs text-ink-muted">{b.guestEmail}</div></td>
                 <td className="px-4 py-3 whitespace-nowrap">{showDay(b.checkIn)} → {showDay(b.checkOut)}<div className="text-xs text-ink-muted">{b.nights} нощ.</div></td>
                 <td className="px-4 py-3">{b.guests}</td>
                 <td className="px-4 py-3 text-right font-semibold whitespace-nowrap">{money(b.totalAmount, b.currency)}<div className="mt-1"><PaymentBadge status={b.paymentStatus} /></div></td>

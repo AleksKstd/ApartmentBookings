@@ -74,7 +74,7 @@ export default async function BookingDetailPage({ params }: PageProps<"/admin/bo
             </details>
             {booking.guestNote && (
               <div className="mt-4 rounded-xl bg-sand-100 p-4 text-sm">
-                <p className="mb-1 font-medium">Съобщение от госта</p>
+                <p className="mb-1 font-semibold">Съобщение от госта</p>
                 <p className="whitespace-pre-line text-ink-muted">{booking.guestNote}</p>
               </div>
             )}
@@ -167,7 +167,7 @@ function Item({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
       <dt className="text-xs uppercase tracking-wide text-ink-muted">{label}</dt>
-      <dd className="mt-0.5 font-medium">{value}</dd>
+      <dd className="mt-0.5 font-semibold">{value}</dd>
     </div>
   );
 }

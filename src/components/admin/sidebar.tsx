@@ -34,7 +34,7 @@ export function AdminSidebar({ siteName, pendingCount, demo }: { siteName: strin
           onClick={() => setOpen(false)}
           aria-current={active(href) ? "page" : undefined}
           className={cn(
-            "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-sea-100 hover:bg-white/10",
+            "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold text-sea-100 hover:bg-white/10",
             active(href) && "bg-white/15 text-white",
           )}
         >
@@ -61,7 +61,7 @@ export function AdminSidebar({ siteName, pendingCount, demo }: { siteName: strin
   return (
     <>
       <div className="flex items-center justify-between bg-sea-900 px-4 py-3 text-white lg:hidden">
-        <span className="font-serif text-lg">{siteName}</span>
+        <span className="font-display text-lg font-bold">{siteName}</span>
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={open ? "Затвори менюто" : "Отвори менюто"} className="rounded-lg p-2 hover:bg-white/10">
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -73,7 +73,7 @@ export function AdminSidebar({ siteName, pendingCount, demo }: { siteName: strin
         )}
       >
         <div>
-          <p className="font-serif text-xl text-white">{siteName}</p>
+          <p className="font-display text-xl font-bold text-white">{siteName}</p>
           <p className="text-xs text-sea-200">Администрация{demo ? " · демо" : ""}</p>
         </div>
         {nav}

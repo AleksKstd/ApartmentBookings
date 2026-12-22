@@ -76,7 +76,7 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
 
           <dl className="mt-8 divide-y divide-sand-200 border-y border-sand-200 text-sm sm:text-base">
             {[
-              [t.confirmation.reference, <span key="r" className="font-mono" data-testid="booking-reference">{booking.reference}</span>],
+              [t.confirmation.reference, <span key="r" className="font-semibold tabular-nums tracking-wide" data-testid="booking-reference">{booking.reference}</span>],
               [t.confirmation.status, t.confirmation.statuses[booking.status]],
               [t.common.checkIn, `${showDate(booking.checkIn)} · ${t.common.after} ${property.checkInTime}`],
               [t.common.checkOut, `${showDate(booking.checkOut)} · ${t.common.before} ${property.checkOutTime}`],
@@ -84,7 +84,7 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
               [t.booking.total, `${formatMoney(booking.totalAmount, booking.currency, locale)}${booking.paymentStatus === "paid" ? ` · ${t.confirmation.paid}` : ""}`],
             ].map(([k, v], i) => (
               <div key={i} className="flex justify-between gap-4 py-3">
-                <dt className="text-ink-muted">{k}</dt>
+                <dt className="shrink-0 whitespace-nowrap text-ink-muted">{k}</dt>
                 <dd className="text-right font-semibold">{v}</dd>
               </div>
             ))}

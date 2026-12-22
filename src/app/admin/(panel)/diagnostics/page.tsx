@@ -18,7 +18,7 @@ function Checks({ items }: { items: HealthCheck[] }) {
         <li key={c.label} className="flex items-start gap-3 text-sm" data-state={c.state}>
           <span className={`mt-1.5 size-2.5 shrink-0 rounded-full ${DOT[c.state]}`} aria-hidden />
           <span>
-            <span className="font-medium">{c.label}</span>
+            <span className="font-semibold">{c.label}</span>
             <span className="sr-only"> ({c.state === "ok" ? "наред" : c.state === "warn" ? "внимание" : "грешка"})</span>
             <span className="block text-ink-muted [overflow-wrap:anywhere]">{c.detail}</span>
           </span>

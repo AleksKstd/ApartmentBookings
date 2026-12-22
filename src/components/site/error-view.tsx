@@ -23,7 +23,7 @@ export function ErrorView({ error, retry, locale, homeHref }: { error: unknown; 
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <button type="button" className="btn-primary" onClick={() => retry()}>{t.retry}</button>
           {/* A full page load recovers from errors that a client-side retry cannot. */}
-          <a href={homeHref} className="btn-secondary">{t.home}</a>
+          <a href={homeHref} className="btn-outline">{t.home}</a>
         </div>
       </div>
     </main>

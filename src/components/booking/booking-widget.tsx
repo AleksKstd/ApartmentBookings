@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useEffect, useMemo, useState } from "react";
-import { CalendarDays, LoaderCircle, Users } from "lucide-react";
+import { CalendarDays, LoaderCircle, ShieldCheck, Users } from "lucide-react";
 import { submitBooking, type BookingFormState } from "@/app/[locale]/booking/actions";
 import { fmt, type Dictionary } from "@/i18n";
 import { formatMoney } from "@/lib/pricing";
@@ -77,15 +77,15 @@ export function BookingWidget(props: Props) {
   const ready = quote.status === "ok";
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.35fr_1fr] lg:items-start">
-      <div className="card p-5 sm:p-7">
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-start lg:gap-8">
+      <div className="card p-5 sm:p-7 lg:col-start-1 lg:row-start-1">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 font-sans text-lg font-semibold">
+          <h2 className="flex items-center gap-2 text-xl">
             <CalendarDays className="h-5 w-5 text-clay-500" aria-hidden />
             {checkIn && checkOut ? t.booking.datesSelected : checkIn ? t.booking.selectCheckOut : t.booking.selectDates}
           </h2>
           {(checkIn || checkOut) && (
-            <button type="button" className="text-sm font-medium text-sea-700 underline" onClick={() => { setCheckIn(null); setCheckOut(null); }}>
+            <button type="button" className="btn-ghost px-3 py-1.5 underline underline-offset-4" onClick={() => { setCheckIn(null); setCheckOut(null); }}>
               {t.booking.clearDates}
             </button>
           )}
@@ -104,14 +104,15 @@ export function BookingWidget(props: Props) {
           }}
           labels={t.booking}
         />
-        <p className="mt-4 text-sm text-ink-muted" aria-live="polite">
+        <p className="mt-4 text-sm font-semibold text-ink" aria-live="polite">
           {fmt(t.booking.minStayHint, { n: checkIn ? minNightsFor(checkIn) : props.minNights })}
         </p>
       </div>
 
-      <div className="space-y-6 lg:sticky lg:top-24">
+      {/* Price: beside the calendar on desktop (sticky), after it on phones. */}
+      <div className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
         <section className="card p-5 sm:p-7" aria-labelledby="summary-title">
-          <h2 id="summary-title" className="font-sans text-lg font-semibold">{t.booking.summaryTitle}</h2>
+          <h2 id="summary-title" className="text-xl">{t.booking.summaryTitle}</h2>
           <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
             <div className="rounded-xl bg-sand-100 p-3">
               <dt className="text-ink-muted">{t.common.checkIn}</dt>
@@ -151,7 +152,7 @@ export function BookingWidget(props: Props) {
                           ? `${money(line.unitAmount)} × ${line.quantity} ${line.quantity === 1 ? t.common.night : t.common.nights}`
                           : lineLabel(line.label, line.quantity)}
                       </span>
-                      <span className={cn("font-medium", line.amount < 0 && "text-green-700")}>{money(line.amount)}</span>
+                      <span className={cn("font-semibold tabular-nums", line.amount < 0 && "text-green-700")}>{money(line.amount)}</span>
                     </li>
                   ))}
                 </ul>
@@ -162,7 +163,7 @@ export function BookingWidget(props: Props) {
                       {quote.quote.nightly.map((n) => (
                         <li key={n.date} className="flex justify-between">
                           <span>{showDate(n.date)}</span>
-                          <span>{money(n.amount)}</span>
+                          <span className="tabular-nums">{money(n.amount)}</span>
                         </li>
                       ))}
                     </ul>
@@ -170,24 +171,27 @@ export function BookingWidget(props: Props) {
                 )}
                 <p className="mt-4 flex justify-between border-t border-sand-200 pt-4 text-lg font-semibold">
                   <span>{t.booking.total}</span>
-                  <span data-testid="quote-total">{money(quote.quote.total)}</span>
+                  <span className="tabular-nums" data-testid="quote-total">{money(quote.quote.total)}</span>
                 </p>
               </div>
             )}
           </div>
         </section>
+      </div>
 
-        <form action={formAction} className={cn("card space-y-4 p-5 sm:p-7", !ready && "opacity-60")} aria-labelledby="details-title" noValidate>
-          <h2 id="details-title" className="font-sans text-lg font-semibold">{t.booking.yourDetails}</h2>
-          <input type="hidden" name="checkIn" value={checkIn ?? ""} />
-          <input type="hidden" name="checkOut" value={checkOut ?? ""} />
-          <input type="hidden" name="guests" value={guests} />
-          <input type="hidden" name="locale" value={locale} />
-          <div className="hidden" aria-hidden>
-            <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
-          </div>
+      {/* Details: under the calendar on desktop, last on phones. */}
+      <form action={formAction} className="card flex flex-col gap-4 p-5 sm:p-7 lg:col-start-1 lg:row-start-2" aria-labelledby="details-title" noValidate>
+        <h2 id="details-title" className="text-xl">{t.booking.yourDetails}</h2>
+        <input type="hidden" name="checkIn" value={checkIn ?? ""} />
+        <input type="hidden" name="checkOut" value={checkOut ?? ""} />
+        <input type="hidden" name="guests" value={guests} />
+        <input type="hidden" name="locale" value={locale} />
+        <div className="hidden" aria-hidden>
+          <label>Website<input type="text" name="website" tabIndex={-1} autoComplete="off" /></label>
+        </div>
 
-          <Field id="guestName" label={t.booking.fullName} error={state.fieldErrors?.guestName}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field id="guestName" label={t.booking.fullName} error={state.fieldErrors?.guestName} className="sm:col-span-2">
             <input id="guestName" name="guestName" className="input" autoComplete="name" defaultValue={state.values?.guestName} required minLength={2} maxLength={120} disabled={!ready} />
           </Field>
           <Field id="guestEmail" label={t.booking.email} error={state.fieldErrors?.guestEmail}>
@@ -196,47 +200,48 @@ export function BookingWidget(props: Props) {
           <Field id="guestPhone" label={t.booking.phone} error={state.fieldErrors?.guestPhone}>
             <input id="guestPhone" name="guestPhone" type="tel" className="input" autoComplete="tel" defaultValue={state.values?.guestPhone} required maxLength={40} disabled={!ready} />
           </Field>
-          <Field id="guestNote" label={t.booking.note}>
-            <textarea id="guestNote" name="guestNote" rows={3} className="input" maxLength={2000} placeholder={t.booking.notePlaceholder} defaultValue={state.values?.guestNote} disabled={!ready} />
-          </Field>
-          <div>
-            <label className="flex items-start gap-3 text-sm">
-              <input type="checkbox" name="acceptTerms" className="mt-0.5 h-4 w-4 rounded border-sand-300 accent-sea-700" required disabled={!ready} aria-describedby={state.fieldErrors?.acceptTerms ? "acceptTerms-error" : undefined} />
-              <span>
-                {(props.hasTerms ? t.booking.acceptTermsWithTerms : t.booking.acceptTerms).split(/(\{privacy\}|\{terms\})/).map((part, i) =>
-                  part === "{privacy}" ? (
-                    <Link key={i} href={`/${locale}/privacy`} className="text-sea-700 underline" target="_blank">{t.booking.privacyLink}</Link>
-                  ) : part === "{terms}" ? (
-                    <Link key={i} href={`/${locale}/terms`} className="text-sea-700 underline" target="_blank">{t.booking.termsLink}</Link>
-                  ) : (
-                    part
-                  ),
-                )}
-              </span>
-            </label>
-            {state.fieldErrors?.acceptTerms && <p id="acceptTerms-error" className="mt-1 text-sm text-red-700">{state.fieldErrors.acceptTerms}</p>}
-          </div>
+        </div>
+        <Field id="guestNote" label={t.booking.note}>
+          <textarea id="guestNote" name="guestNote" rows={3} className="input" maxLength={2000} placeholder={t.booking.notePlaceholder} defaultValue={state.values?.guestNote} disabled={!ready} />
+        </Field>
+        <div className="rounded-xl bg-sand-100 p-4">
+          <label className="flex items-start gap-3 text-sm">
+            <input type="checkbox" name="acceptTerms" className="mt-0.5 h-4 w-4 shrink-0 rounded border-sand-400 accent-sea-700" required disabled={!ready} aria-describedby={state.fieldErrors?.acceptTerms ? "acceptTerms-error" : undefined} />
+            <span>
+              {(props.hasTerms ? t.booking.acceptTermsWithTerms : t.booking.acceptTerms).split(/(\{privacy\}|\{terms\})/).map((part, i) =>
+                part === "{privacy}" ? (
+                  <Link key={i} href={`/${locale}/privacy`} className="text-sea-700 underline" target="_blank">{t.booking.privacyLink}</Link>
+                ) : part === "{terms}" ? (
+                  <Link key={i} href={`/${locale}/terms`} className="text-sea-700 underline" target="_blank">{t.booking.termsLink}</Link>
+                ) : (
+                  part
+                ),
+              )}
+            </span>
+          </label>
+          {state.fieldErrors?.acceptTerms && <p id="acceptTerms-error" className="mt-1 text-sm text-red-700">{state.fieldErrors.acceptTerms}</p>}
+        </div>
 
-          {props.turnstileSiteKey && <TurnstileWidget siteKey={props.turnstileSiteKey} locale={locale} resetKey={state} />}
+        {props.turnstileSiteKey && <TurnstileWidget siteKey={props.turnstileSiteKey} locale={locale} resetKey={state} />}
 
-          {state.error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{state.error}</p>}
+        {state.error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{state.error}</p>}
 
-          <button type="submit" className="btn-primary w-full py-3 text-base" disabled={!ready || pending}>
-            {pending && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />}
-            {pending ? t.booking.submitting : paymentsEnabled ? t.booking.submitPay : t.booking.submitRequest}
-          </button>
-          <p className="text-xs text-ink-muted">
-            {paymentsEnabled ? fmt(t.booking.payInfo, { n: props.holdMinutes }) : t.booking.requestInfo}
-          </p>
-        </form>
-      </div>
+        <p className="flex items-start gap-2 text-base text-ink">
+          <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-sea-600" aria-hidden />
+          {paymentsEnabled ? fmt(t.booking.payInfo, { n: props.holdMinutes }) : t.booking.requestInfo}
+        </p>
+        <button type="submit" className="btn-primary w-full py-3 text-base" disabled={!ready || pending}>
+          {pending && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />}
+          {pending ? t.booking.submitting : paymentsEnabled ? t.booking.submitPay : t.booking.submitRequest}
+        </button>
+      </form>
     </div>
   );
 }
 
-function Field({ id, label, error, children }: { id: string; label: string; error?: string; children: React.ReactNode }) {
+function Field({ id, label, error, className, children }: { id: string; label: string; error?: string; className?: string; children: React.ReactNode }) {
   return (
-    <div>
+    <div className={className}>
       <label className="label" htmlFor={id}>{label}</label>
       {children}
       {error && <p id={`${id}-error`} className="mt-1 text-sm text-red-700">{error}</p>}

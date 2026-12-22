@@ -43,7 +43,7 @@ export default async function PricingPage() {
                   <li key={s.id} className="py-3">
                     <details>
                       <summary className="flex cursor-pointer flex-wrap items-center gap-3 text-sm">
-                        <span className="font-medium">{s.name}</span>
+                        <span className="font-semibold">{s.name}</span>
                         <span className="text-ink-muted">{showDay(s.startDate)} – {showDay(s.endDate)}</span>
                         <span className="ml-auto font-semibold">{money(s.nightly, p.currency)} / нощ{s.minNights ? ` · мин. ${s.minNights} н.` : ""}</span>
                       </summary>
