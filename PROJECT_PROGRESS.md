@@ -216,7 +216,7 @@ API routes:
 - Blocked ranges and bookings are not protected against each other by a DB constraint. This is checked in the
   app; the race with a cron import is acceptable.
 - The CSP uses `'unsafe-inline'` for scripts; a nonce-based CSP is a future hardening.
-- No automatic data-retention purge of old bookings.
+- Data retention is manual: admin anonymise button per finished/cancelled booking and a "delete emails older than 100 days" button. Nothing is deleted automatically.
 - Images are served as uploaded. Supabase image transformations or `next/image` could add responsive sizes.
 - The admin UI is Bulgarian only, by design.
 - Single property. The schema stores one property in `site_settings`; multi-property support would need a `properties` table.
@@ -251,7 +251,7 @@ Branch `c/adoring-archimedes-jr9mqn`. Audit first, then approved changes:
 - **Tests:** 63 unit, 26 e2e (demo mode), SQL migrations re-verified on PostgreSQL 16.
 
 Still open (needs the owner): Supabase/Stripe/Resend credentials and live verification; legal
-details and booking terms; decision on data anonymisation/retention tooling (audit item 14).
+details and booking terms. (Item 14 was decided in session 4: manual buttons only.)
 
 ---
 

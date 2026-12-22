@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { cancelBooking, confirmBooking, markBookingPaid, resendGuestEmail, saveAdminNote, updateGuestDetails } from "@/app/admin/actions";
+import { anonymizeGuestData, cancelBooking, confirmBooking, markBookingPaid, resendGuestEmail, saveAdminNote, updateGuestDetails } from "@/app/admin/actions";
+import { canAnonymize, isAnonymized } from "@/lib/retention";
 import { ActionButton, AdminForm, Field } from "@/components/admin/form-kit";
 import { PageHeader, Panel, PaymentBadge, StatusBadge, money, showDateTime, showDay } from "@/components/admin/ui";
 import { getRepository } from "@/lib/data";
@@ -18,6 +19,7 @@ export default async function BookingDetailPage({ params }: PageProps<"/admin/bo
   const { id } = await params;
   const booking = await getRepository().getBooking(id);
   if (!booking) notFound();
+  const anonymized = isAnonymized(booking);
   const q = booking.priceBreakdown;
   const guestLink = `${siteUrl()}/${booking.locale}/booking/confirmation/${booking.reference}?t=${booking.accessToken}`;
 
@@ -42,6 +44,10 @@ export default async function BookingDetailPage({ params }: PageProps<"/admin/bo
           </Panel>
 
           <Panel title="Гост">
+            {anonymized ? (
+              <p className="text-sm text-ink-muted" data-testid="anonymized">Личните данни на госта са анонимизирани. Датите, сумите и номерът на резервацията са запазени за счетоводни нужди.</p>
+            ) : (
+              <>
             <dl className="grid gap-4 sm:grid-cols-2">
               <Item label="Име" value={booking.guestName} />
               <Item label="Език" value={booking.locale === "bg" ? "Български" : "English"} />
@@ -71,6 +77,8 @@ export default async function BookingDetailPage({ params }: PageProps<"/admin/bo
                 <p className="mb-1 font-medium">Съобщение от госта</p>
                 <p className="whitespace-pre-line text-ink-muted">{booking.guestNote}</p>
               </div>
+            )}
+              </>
             )}
           </Panel>
 
@@ -102,9 +110,9 @@ export default async function BookingDetailPage({ params }: PageProps<"/admin/bo
                   Отбележи като платена
                 </ActionButton>
               )}
-              <ActionButton action={resendGuestEmail.bind(null, booking.id)}>Изпрати имейл отново</ActionButton>
+              {!anonymized && <ActionButton action={resendGuestEmail.bind(null, booking.id)}>Изпрати имейл отново</ActionButton>}
             </div>
-            <p className="mt-4 break-all text-xs text-ink-muted">Линк за госта: <a className="text-sea-700 underline" href={guestLink} target="_blank" rel="noreferrer">{guestLink}</a></p>
+            {!anonymized && <p className="mt-4 break-all text-xs text-ink-muted">Линк за госта: <a className="text-sea-700 underline" href={guestLink} target="_blank" rel="noreferrer">{guestLink}</a></p>}
           </Panel>
 
           {booking.status !== "cancelled" && (
@@ -119,6 +127,18 @@ export default async function BookingDetailPage({ params }: PageProps<"/admin/bo
                   <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="refund" defaultChecked className="accent-sea-700" /> Възстанови сумата чрез Stripe</label>
                 )}
               </AdminForm>
+            </Panel>
+          )}
+
+          {canAnonymize(booking) && (
+            <Panel title="Лични данни">
+              <p className="mb-3 text-sm text-ink-muted">
+                Престоят е приключил или е отказан. Можете да премахнете името, имейла, телефона и съобщението на госта, както и копията на изпратените му имейли.
+                Датите, сумите, номерът и Stripe идентификаторите остават за счетоводството. Действието е необратимо.
+              </p>
+              <ActionButton action={anonymizeGuestData.bind(null, booking.id)} className="btn-secondary" confirm="Личните данни на госта ще бъдат изтрити безвъзвратно. Продължаване?">
+                Анонимизирай
+              </ActionButton>
             </Panel>
           )}
 

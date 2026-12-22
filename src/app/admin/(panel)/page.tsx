@@ -5,13 +5,20 @@ import { bookingBlocksCalendar } from "@/lib/availability";
 import { getRepository } from "@/lib/data";
 import { contentStatuses, integrationStatuses } from "@/lib/integrations";
 import { addDays, eachNight, todayAtProperty } from "@/lib/dates";
+import { emailRetentionCutoff } from "@/lib/retention";
 
 export default async function DashboardPage() {
   const repo = getRepository();
   await repo.expireStaleHolds();
   const today = todayAtProperty();
   const in30 = addDays(today, 30);
-  const [all, blocked, settings, media] = await Promise.all([repo.listBookings(), repo.listBlockedRanges(), repo.getSettings(), repo.listMedia()]);
+  const [all, blocked, settings, media, expiredEmails] = await Promise.all([
+    repo.listBookings(),
+    repo.listBlockedRanges(),
+    repo.getSettings(),
+    repo.listMedia(),
+    repo.countEmailsBefore(emailRetentionCutoff()),
+  ]);
   const { pricing } = settings;
 
   const active = all.filter((b) => bookingBlocksCalendar(b));
@@ -72,7 +79,7 @@ export default async function DashboardPage() {
         </Panel>
         <Panel title="Готовност за стартиране: настройки, интеграции и съдържание" className="xl:col-span-2">
           <ul className="grid gap-3 sm:grid-cols-2" data-testid="integrations">
-            {[...integrationStatuses(), ...contentStatuses(settings, media)].map((s) => (
+            {[...integrationStatuses(), ...contentStatuses(settings, media, expiredEmails)].map((s) => (
               <li key={s.label} className="flex items-start gap-3 text-sm">
                 <span
                   className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${s.state === "ok" ? "bg-green-500" : s.state === "warn" ? "bg-amber-500" : "bg-gray-300"}`}

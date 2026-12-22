@@ -131,6 +131,7 @@ export function renderGuestEmail(kind: GuestEmailKind, booking: Booking, propert
 }
 
 export async function sendGuestEmail(kind: GuestEmailKind, booking: Booking, options: SendOptions = {}) {
+  if (!booking.guestEmail) return false; // anonymised booking: no recipient left
   const { property } = await getRepository().getSettings();
   const { subject, html, text } = renderGuestEmail(kind, booking, property);
   return sendEmail({ to: booking.guestEmail, subject, html, text, replyTo: property.contactEmail, ...options });

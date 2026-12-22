@@ -349,4 +349,24 @@ export class DemoRepository implements Repository {
   listEmails(limit = 50) {
     return this.read((db) => db.emails.slice(0, limit));
   }
+
+  deleteEmailsForBooking(reference: string, email: string) {
+    return this.write((db) => {
+      const before = db.emails.length;
+      db.emails = db.emails.filter((e) => !e.subject.includes(reference) && !(email && e.to === email));
+      return before - db.emails.length;
+    });
+  }
+
+  purgeEmailsBefore(cutoff: Date) {
+    return this.write((db) => {
+      const before = db.emails.length;
+      db.emails = db.emails.filter((e) => new Date(e.createdAt) >= cutoff);
+      return before - db.emails.length;
+    });
+  }
+
+  countEmailsBefore(cutoff: Date) {
+    return this.read((db) => db.emails.filter((e) => new Date(e.createdAt) < cutoff).length);
+  }
 }

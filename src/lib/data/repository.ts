@@ -95,4 +95,9 @@ export interface Repository {
 
   logEmail(email: Omit<OutboxEmail, "id" | "createdAt">): Promise<void>;
   listEmails(limit?: number): Promise<OutboxEmail[]>;
+  /** Deletes logged emails sent to `email` or mentioning the booking reference in the subject. */
+  deleteEmailsForBooking(reference: string, email: string): Promise<number>;
+  /** Deletes logged emails created before `cutoff`; returns how many were removed. */
+  purgeEmailsBefore(cutoff: Date): Promise<number>;
+  countEmailsBefore(cutoff: Date): Promise<number>;
 }

@@ -17,6 +17,7 @@ import { PricingError, calculateQuote } from "@/lib/pricing";
 import { clientIp, rateLimit, resetRateLimit } from "@/lib/rate-limit";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 import { normalizeListingUrl } from "@/lib/listings";
+import { anonymizeBooking, canAnonymize, emailRetentionCutoff, EMAIL_RETENTION_DAYS } from "@/lib/retention";
 import type { HomepageContent, LegalContent, Localized, PricingSettings, PropertyInfo } from "@/lib/types";
 import { bookingRequestSchema } from "@/lib/validation";
 
@@ -594,6 +595,30 @@ export async function updateGuestDetails(id: string, _prev: ActionResult | null,
     await repo.updateBooking(id, parsed.data);
     refreshEverything();
     return ok("Данните на госта са запазени.");
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Data retention (manual only)
+// ---------------------------------------------------------------------------
+
+export async function anonymizeGuestData(id: string): Promise<ActionResult> {
+  return guarded(async () => {
+    const repo = getRepository();
+    const booking = await repo.getBooking(id);
+    if (!booking) return fail("Резервацията не е намерена.");
+    if (!canAnonymize(booking)) return fail("Само отказани или приключили резервации могат да бъдат анонимизирани.");
+    const { deletedEmails } = await anonymizeBooking(repo, booking);
+    refreshEverything();
+    return ok(`Личните данни са премахнати. Изтрити копия на имейли: ${deletedEmails}.`);
+  });
+}
+
+export async function purgeOldEmails(): Promise<ActionResult> {
+  return guarded(async () => {
+    const deleted = await getRepository().purgeEmailsBefore(emailRetentionCutoff());
+    refreshEverything();
+    return ok(deleted ? `Изтрити имейли, по-стари от ${EMAIL_RETENTION_DAYS} дни: ${deleted}.` : `Няма имейли, по-стари от ${EMAIL_RETENTION_DAYS} дни.`);
   });
 }
 

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminLogin, isoDayFromToday, pickDay } from "./helpers";
+import { adminLogin, isoDayFromToday, pickDay, revealDay } from "./helpers";
 
 const checkIn = isoDayFromToday(40);
 const checkOut = isoDayFromToday(44);
@@ -40,7 +40,8 @@ test.describe.serial("guest booking → admin confirmation", () => {
 
     await page.goto("/en/booking");
     await pickDay(page, isoDayFromToday(39), /Next month/);
-    const blockedNight = page.locator(`button[data-day="${isoDayFromToday(41)}"]`);
+    // The blocked night may be in the next month when the check-in is near a month's end.
+    const blockedNight = await revealDay(page, isoDayFromToday(41), /Next month/);
     await expect(blockedNight).toBeDisabled();
   });
 
@@ -74,5 +75,29 @@ test.describe.serial("guest booking → admin confirmation", () => {
     await expect(page.getByText("Данните на госта са запазени.")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("link", { name: "+44 20 7946 0000" })).toBeVisible();
+  });
+
+  test("admin cancels and anonymises the booking", async ({ page }) => {
+    page.on("dialog", (dialog) => dialog.accept());
+    await adminLogin(page);
+    await page.goto("/admin/bookings");
+    await page.getByRole("link", { name: reference }).click();
+    // Upcoming, active bookings cannot be anonymised.
+    await expect(page.getByRole("button", { name: "Анонимизирай" })).toHaveCount(0);
+    await page.getByLabel("Уведоми госта по имейл").uncheck();
+    await page.getByRole("button", { name: "Откажи резервацията" }).click();
+    await expect(page.locator(".badge", { hasText: "Отказана" })).toBeVisible();
+    await page.reload();
+    await page.getByRole("button", { name: "Анонимизирай" }).click();
+    // The panel disappears once the data is gone.
+    await expect(page.getByTestId("anonymized")).toBeVisible();
+    await page.reload();
+    await expect(page.getByTestId("anonymized")).toBeVisible();
+    await expect(page.getByText("Jane Traveller")).toHaveCount(0);
+    await expect(page.getByText(reference).first()).toBeVisible();
+
+    await page.goto("/admin/emails");
+    await expect(page.getByTestId("email-retention")).toContainText("100 дни");
+    await expect(page.locator("summary", { hasText: reference })).toHaveCount(0);
   });
 });

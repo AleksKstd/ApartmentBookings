@@ -128,9 +128,12 @@ that is not a JPG, PNG, WebP or AVIF image is deleted.
   `x-forwarded-for` themselves, the header can be spoofed.
 - Guest data appears only in the admin area and on the booking page. That page is reachable only through
   a link containing a 192-bit secret token.
-- Personal data is kept until you delete it. There is no automatic retention purge or admin
-  anonymisation yet; delete old bookings and email-log rows in Supabase according to the retention
-  period stated in your privacy policy.
+- Data retention is manual, on purpose. Booking data is kept as long as the booking and the
+  accounting/tax obligations require. On a cancelled or finished booking, the admin "Анонимизирай"
+  button removes the guest's name, email, phone and message and deletes that guest's email copies. It
+  keeps dates, amounts, the reference and Stripe IDs. Email copies are kept 100 days. "Имейли" has a
+  button that deletes older ones, and the dashboard warns when such emails exist. Nothing is deleted
+  automatically.
 - Optional Cloudflare Turnstile protects the booking form (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`,
   `TURNSTILE_SECRET_KEY`); the CSP allows `challenges.cloudflare.com` only when it is configured.
 

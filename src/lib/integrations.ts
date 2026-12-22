@@ -60,9 +60,12 @@ export function integrationStatuses(): IntegrationStatus[] {
 }
 
 /** Placeholder content that must be replaced before a public launch. */
-export function contentStatuses(settings: SiteSettings, media: MediaItem[]): IntegrationStatus[] {
+export function contentStatuses(settings: SiteSettings, media: MediaItem[], expiredEmails = 0): IntegrationStatus[] {
   const { property, legal } = settings;
   const out: IntegrationStatus[] = [];
+  if (expiredEmails > 0) {
+    out.push({ label: "Стари имейли", state: "warn", detail: `${expiredEmails} имейла са по-стари от 100 дни — изтрийте ги от „Имейли“` });
+  }
   if (/@example\.(com|org|net)$/i.test(property.contactEmail)) {
     out.push({ label: "Имейл за контакт", state: "warn", detail: `${property.contactEmail} е примерен — сменете го в „Съдържание“ (там отиват и известията)` });
   }

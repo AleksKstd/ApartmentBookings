@@ -20,6 +20,15 @@ export async function pickDay(page: Page, day: string, nextMonthLabel: RegExp) {
   throw new Error(`Day ${day} not reachable in calendar`);
 }
 
+/** Pages the calendar forward until `day` is visible (without clicking it). */
+export async function revealDay(page: Page, day: string, nextMonthLabel: RegExp) {
+  const button = page.locator(`button[data-day="${day}"]`);
+  for (let i = 0; i < 14 && !(await button.isVisible()); i++) {
+    await page.getByRole("button", { name: nextMonthLabel }).click();
+  }
+  return button;
+}
+
 export async function adminLogin(page: Page) {
   await page.goto("/admin/login");
   await page.getByLabel("Потребителско име").fill("admin");

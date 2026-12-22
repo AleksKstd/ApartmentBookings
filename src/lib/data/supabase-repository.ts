@@ -410,4 +410,30 @@ export class SupabaseRepository implements Repository {
       }),
     );
   }
+
+  async deleteEmailsForBooking(reference: string, email: string) {
+    // The reference format (AB-XXXXXX) contains no LIKE wildcards; the email is matched exactly.
+    if (!/^AB-[A-Z0-9]{6}$/.test(reference)) throw new Error("invalid_reference");
+    const bySubject = await this.db.from("email_log").delete({ count: "exact" }).like("subject", `%${reference}%`);
+    check(bySubject);
+    let byRecipient = 0;
+    if (email) {
+      const result = await this.db.from("email_log").delete({ count: "exact" }).eq("recipient", email);
+      check(result);
+      byRecipient = result.count ?? 0;
+    }
+    return (bySubject.count ?? 0) + byRecipient;
+  }
+
+  async purgeEmailsBefore(cutoff: Date) {
+    const result = await this.db.from("email_log").delete({ count: "exact" }).lt("created_at", cutoff.toISOString());
+    check(result);
+    return result.count ?? 0;
+  }
+
+  async countEmailsBefore(cutoff: Date) {
+    const result = await this.db.from("email_log").select("id", { count: "exact", head: true }).lt("created_at", cutoff.toISOString());
+    check(result);
+    return result.count ?? 0;
+  }
 }
