@@ -66,7 +66,9 @@ export function contentStatuses(settings: SiteSettings, media: MediaItem[], expi
   if (expiredEmails > 0) {
     out.push({ label: "Стари имейли", state: "warn", detail: `${expiredEmails} имейла са по-стари от 100 дни — изтрийте ги от „Имейли“` });
   }
-  if (/@example\.(com|org|net)$/i.test(property.contactEmail)) {
+  if (!property.contactEmail) {
+    out.push({ label: "Имейл за контакт", state: "warn", detail: "Липсва — добавете го в „Съдържание“ (там отиват и известията за резервации)" });
+  } else if (/@example\.(com|org|net)$/i.test(property.contactEmail)) {
     out.push({ label: "Имейл за контакт", state: "warn", detail: `${property.contactEmail} е примерен — сменете го в „Съдържание“ (там отиват и известията)` });
   }
   if (/Примерна/i.test(property.address)) {

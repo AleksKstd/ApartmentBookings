@@ -5,6 +5,7 @@ import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 const dir = mkdtempSync(path.join(tmpdir(), "ab-test-"));
 process.env.DEMO_DATA_DIR = dir;
+process.env.ADMIN_NOTIFICATION_EMAIL = "host@example.com";
 
 const stripeState = { configured: false, created: [] as Record<string, unknown>[], counter: 0 };
 vi.mock("@/lib/stripe", () => ({

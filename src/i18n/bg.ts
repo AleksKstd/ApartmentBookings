@@ -64,7 +64,7 @@ const bg = {
   },
   home: {
     factsTitle: "Накратко",
-    highlightsTitle: "Защо да изберете нас",
+    highlightsTitle: "Какво има наблизо",
     galleryTitle: "Разгледайте апартамента",
     amenitiesTitle: "Удобства",
   },
@@ -95,7 +95,7 @@ const bg = {
     kitchen: "Напълно оборудвана кухня",
     dishwasher: "Съдомиялна",
     washer: "Пералня",
-    tv: "Smart TV",
+    tv: "Телевизор",
     workspace: "Работно място",
     balcony: "Балкон",
     seaView: "Гледка към морето",
@@ -198,6 +198,7 @@ const bg = {
     title: "Контакти",
     subtitle: "Имате въпрос? Свържете се директно с домакина.",
     hostTitle: "Домакин",
+    viaBooking: "Изберете дати и изпратете запитване — домакинът ще ви отговори по имейл.",
     responseTime: "Обикновено отговаряме до няколко часа.",
   },
   privacy: {

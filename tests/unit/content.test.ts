@@ -56,7 +56,7 @@ describe("settings defaults", () => {
     void _omit;
     const merged = withDefaults({ property: { ...oldProperty, name: "Stored" }, homepage: { heroTitle: { bg: "X", en: "" } } });
     expect(merged.property.name).toBe("Stored");
-    expect(merged.property.listings).toEqual({ airbnb: "", booking: "" });
+    expect(merged.property.listings).toEqual(DEFAULT_SETTINGS.property.listings);
     expect(merged.homepage.heroTitle.bg).toBe("X");
     expect(merged.homepage.footerTagline).toEqual({ bg: "", en: "" });
     expect(merged.legal.privacyPolicy.bg.length).toBeGreaterThan(100);

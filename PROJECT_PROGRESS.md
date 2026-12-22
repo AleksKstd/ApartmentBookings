@@ -287,6 +287,16 @@ details and booking terms. (Item 14 was decided in session 4: manual buttons onl
   redirect, host/cancellation/nearby fields, sticky mobile price bar, calendar arrow keys, add-to-calendar,
   Burgas starter texts.
 
+## 4d. Session 5 (2026-12-22): real Burgas content and nearby signs
+
+- **Content:** the sample Varna content is replaced by the real apartment (ul. "Lermontov" 29, Burgas). Facts and
+  photos come from its public listing, as republished by burgashotels.net. Booking.com itself blocks automated reading.
+- **Delivery:** `20261222180000_burgas_content.sql` changes only fields that still hold the sample values.
+- **Signs:** "Какво има наблизо" lists 26 places, ordered by Google review count (as published by Wanderlog,
+  December 2026). Times are OpenStreetMap routes from the door. Same plates as before, now in a scrolling frame, with
+  a swing animation (off for visitors who prefer reduced motion).
+- **Needs the owner:** contact email and phone, prices (still the sample €80/€95), parking, bed count for 7 guests.
+
 ## 5. Session continuity
 
 On resume:

@@ -49,9 +49,11 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/priva
           {legal.controllerAddress && <p className="text-ink-muted">{legal.controllerAddress}</p>}
           {legal.controllerRegistration && <p className="text-ink-muted">{t.privacy.registration}: {legal.controllerRegistration}</p>}
           {legal.controllerVat && <p className="text-ink-muted">{t.privacy.vat}: {legal.controllerVat}</p>}
-          <p className="text-ink-muted">
-            {t.privacy.privacyContact}: <a className="text-sea-700 underline" href={`mailto:${privacyEmail}`}>{privacyEmail}</a>
-          </p>
+          {privacyEmail && (
+            <p className="text-ink-muted">
+              {t.privacy.privacyContact}: <a className="text-sea-700 underline" href={`mailto:${privacyEmail}`}>{privacyEmail}</a>
+            </p>
+          )}
         </div>
 
         <LegalText text={pick(legal.privacyPolicy, locale)} />

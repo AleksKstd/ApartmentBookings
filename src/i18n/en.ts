@@ -65,7 +65,7 @@ const en: Dictionary = {
   },
   home: {
     factsTitle: "At a glance",
-    highlightsTitle: "Why guests love it",
+    highlightsTitle: "What’s nearby",
     galleryTitle: "Take a look inside",
     amenitiesTitle: "Amenities",
   },
@@ -96,7 +96,7 @@ const en: Dictionary = {
     kitchen: "Fully equipped kitchen",
     dishwasher: "Dishwasher",
     washer: "Washing machine",
-    tv: "Smart TV",
+    tv: "TV",
     workspace: "Dedicated workspace",
     balcony: "Balcony",
     seaView: "Sea view",
@@ -199,6 +199,7 @@ const en: Dictionary = {
     title: "Contact",
     subtitle: "Have a question? Get in touch with the host directly.",
     hostTitle: "Your host",
+    viaBooking: "Pick your dates and send a request — the host will reply by email.",
     responseTime: "We usually reply within a few hours.",
   },
   privacy: {

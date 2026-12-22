@@ -72,6 +72,39 @@
   .plate-face {
     @apply h-full p-1.5;
   }
+  /* The signpost scrolls in its own frame; at either end the page scrolls on as usual. */
+  .signpost-frame {
+    @apply overflow-y-auto overflow-x-hidden rounded-lg pr-2;
+    max-height: min(38rem, 72svh);
+    scrollbar-width: thin;
+    scrollbar-color: theme(colors.sea.700) transparent;
+  }
+  .sign {
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* Each plate turns about the post, in the middle of the frame. */
+  .sign-right {
+    --swing: -7deg;
+    transform-origin: 53% 50%;
+  }
+  .sign-left {
+    --swing: 7deg;
+    transform-origin: 47% 50%;
+  }
+  .sign[data-state="waiting"] {
+    opacity: 0;
+  }
+  .sign[data-state="in"] {
+    animation: sign-swing 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+  @media (hover: hover) {
+    .sign-right:hover {
+      transform: translateX(6px);
+    }
+    .sign-left:hover {
+      transform: translateX(-6px);
+    }
+  }
   .input {
     @apply block w-full scroll-mt-24 rounded-lg border border-sand-400 bg-white px-3.5 py-2.5 text-base text-ink placeholder:text-ink-muted focus:border-sea-500 focus:outline-none focus:ring-2 focus:ring-sea-200 disabled:cursor-not-allowed disabled:bg-sand-100 sm:text-sm;
   }
@@ -87,6 +120,13 @@
   .badge {
     @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
   }
+}
+
+@keyframes sign-swing {
+  0% { opacity: 0; transform: rotate(var(--swing)) scaleX(0.6); }
+  45% { opacity: 1; transform: rotate(calc(var(--swing) * -0.3)) scaleX(1); }
+  72% { transform: rotate(calc(var(--swing) * 0.12)); }
+  100% { opacity: 1; transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

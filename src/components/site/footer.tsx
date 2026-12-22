@@ -44,18 +44,22 @@ export function Footer({
             <MapPin className="h-5 w-5 shrink-0 text-clay-400" aria-hidden />
             <span lang={langFor(property.address)}>{property.address}</span>
           </li>
-          <li className="flex gap-3">
-            <Mail className="h-5 w-5 shrink-0 text-clay-400" aria-hidden />
-            <a href={`mailto:${property.contactEmail}`} className="hover:text-white">
-              {property.contactEmail}
-            </a>
-          </li>
-          <li className="flex gap-3">
-            <Phone className="h-5 w-5 shrink-0 text-clay-400" aria-hidden />
-            <a href={`tel:${property.contactPhone.replace(/\s/g, "")}`} className="hover:text-white">
-              {property.contactPhone}
-            </a>
-          </li>
+          {property.contactEmail && (
+            <li className="flex gap-3">
+              <Mail className="h-5 w-5 shrink-0 text-clay-400" aria-hidden />
+              <a href={`mailto:${property.contactEmail}`} className="hover:text-white">
+                {property.contactEmail}
+              </a>
+            </li>
+          )}
+          {property.contactPhone && (
+            <li className="flex gap-3">
+              <Phone className="h-5 w-5 shrink-0 text-clay-400" aria-hidden />
+              <a href={`tel:${property.contactPhone.replace(/\s/g, "")}`} className="hover:text-white">
+                {property.contactPhone}
+              </a>
+            </li>
+          )}
         </ul>
         <nav aria-label="Footer" className="flex flex-col gap-2 text-sm">
           <Link href={`/${locale}/apartment`} className="hover:text-white">{t.nav.apartment}</Link>

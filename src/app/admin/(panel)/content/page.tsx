@@ -12,7 +12,7 @@ const EMPTY = { bg: "", en: "" };
 
 export default async function ContentPage() {
   const { homepage: h, property: p } = await getRepository().getSettings();
-  // Two blank rows so new highlights can be added without client-side code.
+  // Two blank rows so new signs can be added without client-side code.
   const highlights = [...h.highlights, { title: EMPTY, text: EMPTY }, { title: EMPTY, text: EMPTY }];
 
   return (
@@ -26,11 +26,12 @@ export default async function ContentPage() {
             <LocalizedField label="Въведение — заглавие" name="introTitle" value={h.introTitle} maxLength={120} />
             <LocalizedField label="Въведение — текст" name="introText" value={h.introText} multiline rows={5} maxLength={3000} />
             <fieldset className="space-y-4 rounded-2xl border border-sand-200 p-4">
-              <legend className="px-2 font-semibold">Предимства</legend>
+              <legend className="px-2 font-semibold">Табелки „Какво има наблизо“</legend>
+              <p className="text-xs text-ink-muted">Показват се в този ред — подредени по брой отзиви в Google (декември 2026 г.).</p>
               <input type="hidden" name="highlightCount" value={highlights.length} />
               {highlights.map((item, i) => (
                 <div key={i} className="space-y-3 border-b border-sand-200 pb-4 last:border-0">
-                  <LocalizedField label={i < h.highlights.length ? `Предимство ${i + 1} — заглавие` : "Ново предимство — заглавие"} name={`highlights.${i}.title`} value={item.title} maxLength={120} />
+                  <LocalizedField label={i < h.highlights.length ? `Табелка ${i + 1} — място` : "Нова табелка — място"} name={`highlights.${i}.title`} value={item.title} maxLength={120} />
                   <LocalizedField label="Текст" name={`highlights.${i}.text`} value={item.text} maxLength={400} />
                   {i < h.highlights.length && (
                     <label className="flex items-center gap-2 text-sm text-red-700"><input type="checkbox" name={`highlights.${i}.remove`} /> Премахни</label>
@@ -86,7 +87,7 @@ export default async function ContentPage() {
             </fieldset>
             <LocalizedField label="Правила на дома (по едно на ред)" name="houseRules" value={p.houseRules} multiline rows={5} maxLength={3000} />
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Имейл за контакт" name="contactEmail" type="email" defaultValue={p.contactEmail} required />
+              <Field label="Имейл за контакт" name="contactEmail" type="email" defaultValue={p.contactEmail} />
               <Field label="Телефон за контакт" name="contactPhone" defaultValue={p.contactPhone} maxLength={40} />
             </div>
             <fieldset className="space-y-4 rounded-2xl border border-sand-200 p-4">

@@ -487,9 +487,11 @@ export async function deleteMediaItem(id: string): Promise<ActionResult> {
 // Content
 // ---------------------------------------------------------------------------
 
+const MAX_SIGNS = 60;
+
 export async function saveHomepage(_prev: ActionResult | null, formData: FormData): Promise<ActionResult> {
   return guarded(async () => {
-    const count = Math.min(Number(formData.get("highlightCount")) || 0, 12);
+    const count = Math.min(Number(formData.get("highlightCount")) || 0, MAX_SIGNS);
     const highlights: HomepageContent["highlights"] = [];
     for (let i = 0; i < count; i++) {
       if (formData.get(`highlights.${i}.remove`) === "on") continue;
@@ -535,7 +537,7 @@ export async function saveProperty(_prev: ActionResult | null, formData: FormDat
     const mapUrl = str(formData, "mapUrl", 500);
     if (mapUrl && !/^https:\/\//.test(mapUrl)) return fail("Линкът към картата трябва да започва с https://");
     const email = str(formData, "contactEmail", 254);
-    if (!z.email().safeParse(email).success) return fail("Невалиден имейл за контакт.");
+    if (email && !z.email().safeParse(email).success) return fail("Невалиден имейл за контакт.");
     const property: PropertyInfo = {
       name: str(formData, "name", 80),
       tagline: localized(formData, "tagline", 200),

@@ -54,7 +54,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         <section className="section">
           <div className="container grid grid-cols-1 items-start gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
             <h2 className="text-5xl sm:text-6xl">{t.home.highlightsTitle}</h2>
-            <Signpost items={homepage.highlights.map((h) => ({ title: pick(h.title, locale), text: pick(h.text, locale) }))} />
+            <Signpost label={t.home.highlightsTitle} items={homepage.highlights.map((h) => ({ title: pick(h.title, locale), text: pick(h.text, locale) }))} />
           </div>
         </section>
       )}

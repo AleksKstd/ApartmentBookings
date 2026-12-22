@@ -20,13 +20,14 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
     { icon: Mail, label: t.common.email, value: property.contactEmail, href: `mailto:${property.contactEmail}` },
     { icon: Phone, label: t.common.phone, value: property.contactPhone, href: `tel:${property.contactPhone.replace(/\s/g, "")}` },
     { icon: MapPin, label: t.common.address, value: property.address, href: property.mapUrl || undefined },
-  ];
+  ].filter((item) => item.value.trim());
+  const reachable = Boolean(property.contactEmail || property.contactPhone);
 
   return (
     <section className="section">
       <div className="container max-w-3xl">
         <h1 className="text-4xl sm:text-5xl">{t.contact.title}</h1>
-        <p className="mt-3 text-lg text-ink-muted">{pick(homepage.contactSubtitle, locale) || t.contact.subtitle}</p>
+        <p className="mt-3 text-lg text-ink-muted">{pick(homepage.contactSubtitle, locale) || (reachable ? t.contact.subtitle : t.contact.viaBooking)}</p>
         <ul className="mt-10 grid grid-cols-1 border-t-2 border-sea-700">
           {items.map(({ icon: Icon, label, value, href }) => (
             <li key={label} className="flex items-center gap-4 border-b border-sand-300 py-5">
@@ -46,7 +47,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
             </li>
           ))}
         </ul>
-        <p className="mt-6 text-lg text-ink">{pick(homepage.contactResponseTime, locale) || t.contact.responseTime}</p>
+        {reachable && <p className="mt-6 text-lg text-ink">{pick(homepage.contactResponseTime, locale) || t.contact.responseTime}</p>}
         <Link href={`/${locale}/booking`} className="btn-primary mt-8 px-6 py-3 text-base">
           {t.common.checkAvailability}
         </Link>
