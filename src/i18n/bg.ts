@@ -11,6 +11,37 @@ const bg = {
     confirmation: "Вашата резервация",
     terms: "Условия за резервация",
   },
+  // Titles and descriptions for search results and shared links. {…} come from the owner's settings.
+  seo: {
+    home: {
+      title: "Апартамент в центъра на {city} с {rooms} спални | {name}",
+      description: "Самостоятелен апартамент под наем за нощувки в центъра на {city}: {rooms} спални, до {guests} гости. Резервирайте директно при домакина.",
+    },
+    apartment: {
+      title: "Апартамент с {rooms} спални, {sqm} м², {city} център | {name}",
+      description: "Цял апартамент от {sqm} м² в центъра на {city}: {rooms} спални, до {guests} гости. Настаняване след {checkIn}, напускане до {checkOut}. {price} на нощувка.",
+    },
+    gallery: {
+      title: "Снимки на апартамента в центъра на {city} | {name}",
+      description: "Разгледайте снимки на спалните, всекидневната, кухнята и банята на апартамента в центъра на {city}. {sqm} м² за до {guests} гости.",
+    },
+    booking: {
+      title: "Нощувки в {city} център: свободни дати | {name}",
+      description: "Проверете свободните дати и резервирайте директно при домакина: цял апартамент в центъра на {city} за до {guests} гости, {price} на нощувка.",
+    },
+    contact: {
+      title: "Адрес и контакти, {city} център | {name}",
+      description: "Къде се намира апартаментът в центъра на {city} и как да се свържете с домакина. Адрес: {address}.",
+    },
+    privacy: {
+      title: "Политика за поверителност | {name}",
+      description: "Какви лични данни събираме при резервация на апартамента, защо ги използваме, колко дълго ги пазим и какви са правата ви по ОРЗД.",
+    },
+    terms: {
+      title: "Условия за резервация | {name}",
+      description: "Условия за директна резервация на апартамента в центъра на {city}. Прочетете ги, преди да изберете дати.",
+    },
+  },
   nav: {
     home: "Начало",
     apartment: "Апартаментът",
@@ -172,6 +203,15 @@ const bg = {
     },
     acceptTermsWithTerms: "Съгласявам се с правилата на дома, {terms} и {privacy}.",
     termsLink: "условията за резервация",
+    stepsLabel: "Стъпки на резервацията",
+    stepDates: "Дати и гости",
+    stepDetails: "Вашите данни",
+    stepConfirm: "Потвърждение",
+    stepPay: "Плащане",
+    guestsQuestion: "Колко души ще сте?",
+    stayLength: "Продължителност",
+    continue: "Продължи",
+    changeDates: "Промени датите",
   },
   confirmation: {
     title: "Вашата резервация",

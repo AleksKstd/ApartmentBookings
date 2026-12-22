@@ -32,6 +32,16 @@ const nextConfig: NextConfig = {
   experimental: {
     serverActions: { bodySizeLimit: "12mb" }, // photo uploads
   },
+  images: {
+    // Uploaded photos live in the public Supabase bucket; everything else is on this site.
+    remotePatterns: supabaseOrigin ? [new URL(`${supabaseOrigin}/storage/v1/object/public/**`)] : [],
+    minimumCacheTTL: 31 * 24 * 60 * 60, // a photo never changes under the same address
+  },
+  // Files read at run time by the share picture (src/app/[locale]/share.jpg) and by lib/photo-file.ts.
+  outputFileTracingIncludes: {
+    "/[[]locale]/share.jpg": ["./src/assets/share/*", "./public/photos/*"],
+    "/[[]locale]/apartment": ["./public/photos/*"],
+  },
   async headers() {
     return [
       {
@@ -44,6 +54,10 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           ...(isDev ? [] : [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]),
         ],
+      },
+      {
+        source: "/:dir(photos|textures|icons|map)/:file*",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }],
       },
     ];
   },

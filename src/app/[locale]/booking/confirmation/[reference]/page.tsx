@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CircleCheck, Clock, TriangleAlert } from "lucide-react";
 import { AutoRefresh } from "@/components/booking/auto-refresh";
+import { StayPlate } from "@/components/booking/stay-plate";
+import { Stepper } from "@/components/booking/stepper";
 import { fmt, getDictionary, isLocale } from "@/i18n";
 import { reconcileWithStripe } from "@/lib/booking-service";
 import { getRepository } from "@/lib/data";
@@ -11,7 +13,11 @@ import { getSiteData } from "@/lib/site";
 import { tokenMatches } from "@/lib/tokens";
 import { retryBooking } from "./actions";
 
-export const metadata: Metadata = { robots: { index: false, follow: false } };
+export async function generateMetadata({ params }: PageProps<"/[locale]/booking/confirmation/[reference]">): Promise<Metadata> {
+  const { locale } = await params;
+  // The address holds the guest's private key: no search results, and no referrer to other sites.
+  return { title: getDictionary(isLocale(locale) ? locale : "bg").meta.confirmation, robots: { index: false, follow: false }, referrer: "no-referrer" };
+}
 
 export default async function ConfirmationPage({ params, searchParams }: PageProps<"/[locale]/booking/confirmation/[reference]">) {
   const { locale, reference } = await params;
@@ -41,12 +47,12 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
   let Icon = Clock;
   let title = t.confirmation.requestTitle;
   let text = fmt(t.confirmation.requestText, { email: booking.guestEmail });
-  let tone = "bg-sea-50 text-sea-700";
+  let tone = "text-sea-700";
   if (booking.status === "confirmed") {
     Icon = CircleCheck;
     title = t.confirmation.paidTitle;
     text = fmt(t.confirmation.paidText, { email: booking.guestEmail });
-    tone = "bg-green-50 text-green-700";
+    tone = "text-green-700";
   } else if (processing && booking.holdExpiresAt === null) {
     title = t.confirmation.delayedTitle;
     text = t.confirmation.delayedText;
@@ -57,50 +63,49 @@ export default async function ConfirmationPage({ params, searchParams }: PagePro
     Icon = TriangleAlert;
     title = t.confirmation.cancelledTitle;
     text = t.confirmation.cancelledText;
-    tone = "bg-amber-50 text-amber-700";
+    tone = "text-amber-700";
   }
 
-  const dateFmt = new Intl.DateTimeFormat(locale === "bg" ? "bg-BG" : "en-GB", { weekday: "short", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
-  const showDate = (d: string) => dateFmt.format(new Date(`${d}T00:00:00Z`));
+  const steps = [t.booking.stepDates, t.booking.stepDetails, booking.stripeSessionId ? t.booking.stepPay : t.booking.stepConfirm];
 
   return (
     <section className="section">
       {processing && booking.holdExpiresAt !== null && <AutoRefresh seconds={4} />}
-      <div className="container max-w-2xl">
-        <div className="card p-6 sm:p-10">
-          <span className={`grid h-14 w-14 place-items-center rounded-full ${tone}`}>
-            <Icon className="h-7 w-7" aria-hidden />
-          </span>
-          <h1 className="mt-6 text-3xl sm:text-4xl" data-testid="confirmation-title">{title}</h1>
-          <p className="mt-3 text-lg text-ink-muted">{text}</p>
+      <div className="container">
+        <Stepper steps={steps} step={booking.status === "confirmed" ? 4 : 3} label={t.booking.stepsLabel} />
+        <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1.55fr_1fr] lg:items-start lg:gap-10">
+          <div className="patch p-6 sm:p-10">
+            <Icon className={`h-12 w-12 ${tone}`} strokeWidth={1.75} aria-hidden />
+            <h1 className="mt-4 text-4xl sm:text-5xl" data-testid="confirmation-title">{title}</h1>
+            <p className="mt-4 text-lg text-ink-muted">{text}</p>
 
-          <dl className="mt-8 divide-y divide-sand-200 border-y border-sand-200 text-sm sm:text-base">
-            {[
-              [t.confirmation.reference, <span key="r" className="font-semibold tabular-nums tracking-wide" data-testid="booking-reference">{booking.reference}</span>],
-              [t.confirmation.status, t.confirmation.statuses[booking.status]],
-              [t.common.checkIn, `${showDate(booking.checkIn)} · ${t.common.after} ${property.checkInTime}`],
-              [t.common.checkOut, `${showDate(booking.checkOut)} · ${t.common.before} ${property.checkOutTime}`],
-              [t.common.guests, booking.guests],
-              [t.booking.total, `${formatMoney(booking.totalAmount, booking.currency, locale)}${booking.paymentStatus === "paid" ? ` · ${t.confirmation.paid}` : ""}`],
-            ].map(([k, v], i) => (
-              <div key={i} className="flex justify-between gap-4 py-3">
-                <dt className="shrink-0 whitespace-nowrap text-ink-muted">{k}</dt>
-                <dd className="text-right font-semibold">{v}</dd>
-              </div>
-            ))}
-          </dl>
+            <dl className="mt-8 border-t-2 border-sea-700 text-lg">
+              {[
+                [t.confirmation.reference, <span key="r" className="font-display text-2xl font-extrabold leading-none tabular-nums tracking-wide text-sea-700" data-testid="booking-reference">{booking.reference}</span>],
+                [t.confirmation.status, t.confirmation.statuses[booking.status]],
+                [t.common.guests, booking.guests],
+                [t.booking.total, `${formatMoney(booking.totalAmount, booking.currency, locale)}${booking.paymentStatus === "paid" ? `, ${t.confirmation.paid.toLowerCase()}` : ""}`],
+              ].map(([k, v], i) => (
+                <div key={i} className="flex items-baseline justify-between gap-4 border-b border-sand-300 py-3">
+                  <dt className="shrink-0 text-ink-muted">{k}</dt>
+                  <dd className="text-right font-semibold">{v}</dd>
+                </div>
+              ))}
+            </dl>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            {(booking.status === "cancelled" || cancelledCheckout) && (
-              <form action={retryBooking}>
-                <input type="hidden" name="locale" value={locale} />
-                <input type="hidden" name="reference" value={booking.reference} />
-                <input type="hidden" name="token" value={booking.accessToken} />
-                <button type="submit" className="btn-primary">{t.confirmation.retryPayment}</button>
-              </form>
-            )}
-            <Link href={`/${locale}`} className="btn-outline">{t.notFound.back}</Link>
+            <div className="mt-8 flex flex-wrap gap-3">
+              {(booking.status === "cancelled" || cancelledCheckout) && (
+                <form action={retryBooking}>
+                  <input type="hidden" name="locale" value={locale} />
+                  <input type="hidden" name="reference" value={booking.reference} />
+                  <input type="hidden" name="token" value={booking.accessToken} />
+                  <button type="submit" className="btn-primary">{t.confirmation.retryPayment}</button>
+                </form>
+              )}
+              <Link href={`/${locale}`} className="btn-outline">{t.notFound.back}</Link>
+            </div>
           </div>
+          <StayPlate locale={locale} t={t} checkIn={booking.checkIn} checkOut={booking.checkOut} checkInTime={property.checkInTime} checkOutTime={property.checkOutTime} />
         </div>
       </div>
     </section>

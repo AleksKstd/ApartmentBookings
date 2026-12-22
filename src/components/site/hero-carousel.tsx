@@ -5,6 +5,7 @@ import { Fragment, useCallback, useEffect, useRef, useState, useSyncExternalStor
 import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { fmt, type Dictionary } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { Photo } from "./photo";
 
 interface Slide {
   id: string;
@@ -135,14 +136,13 @@ export function HeroCarousel({
               className={cn("carousel-slide", jumps && "slide-appear !transition-none")}
               style={{ "--place": place, "--away": Math.min(Math.abs(place), 2) } as CSSProperties}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element -- admin-uploaded images from storage */}
-              <img
+              <Photo
                 src={slide.url}
                 alt={slide.alt}
+                sizes="(min-width: 920px) 736px, 80vw"
                 draggable={false}
-                className="h-full w-full object-cover"
-                loading={i === 0 ? "eager" : "lazy"}
-                fetchPriority={i === 0 ? "high" : "auto"}
+                className="object-cover"
+                {...(i === 0 ? { preload: true, fetchPriority: "high" as const } : {})}
               />
             </div>
           );

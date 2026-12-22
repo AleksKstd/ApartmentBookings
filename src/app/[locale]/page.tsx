@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
@@ -10,9 +11,16 @@ import { SectionHeading } from "@/components/site/section-heading";
 import { Signpost } from "@/components/site/signpost";
 import { StitchBand } from "@/components/site/stitch-band";
 import { StreetSign } from "@/components/site/street-sign";
+import { WebSiteStructuredData } from "@/components/site/structured-data";
 import { getDictionary, isLocale, pick } from "@/i18n";
 import { formatMoney } from "@/lib/pricing";
+import { pageMetadata } from "@/lib/seo";
 import { getSiteData } from "@/lib/site";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  return isLocale(locale) ? pageMetadata(await getSiteData(), locale, "home", "") : {};
+}
 
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale } = await params;
@@ -23,6 +31,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
 
   return (
     <>
+      <WebSiteStructuredData name={property.name} />
       <HeroCarousel
         slides={slides}
         title={pick(homepage.heroTitle, locale)}

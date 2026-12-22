@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { adminLogin } from "./helpers";
+import { adminLogin, isoDayFromToday } from "./helpers";
 
 test("listing links are validated, then shown on the site with safe attributes", async ({ page }) => {
   await adminLogin(page);
@@ -88,7 +88,8 @@ test("admin publishes legal details and booking terms", async ({ page }) => {
   await page.goto("/en/terms");
   await expect(page.getByRole("heading", { name: "Cancellation" })).toBeVisible();
   await expect(page.getByText("Point one")).toBeVisible();
-  await page.goto("/en/booking");
+  await page.goto(`/en/booking?checkIn=${isoDayFromToday(120)}&checkOut=${isoDayFromToday(123)}`);
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByRole("link", { name: "booking terms", exact: true })).toHaveAttribute("href", "/en/terms");
 });
 
@@ -110,13 +111,60 @@ test("diagnostics page reports the configuration without secrets", async ({ page
   await expect(panel).toContainText("Индексирането е изключено");
 });
 
-test("test deployments are hidden from search engines", async ({ page, request }) => {
+test("test deployments are hidden from search engines but can still be previewed when shared", async ({ page, request }) => {
+  // Blocking crawlers here would also stop link previews; the noindex tag does the hiding.
   const robots = await (await request.get("/robots.txt")).text();
-  expect(robots).toMatch(/Disallow: \/\s*$/m);
-  await page.goto("/en");
-  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  expect(robots).toMatch(/^Allow: \/$/m);
+  expect(robots).not.toMatch(/^Disallow: \/\s*$/m);
+  expect(robots).not.toContain("Sitemap");
+  for (const path of ["/en", "/en/apartment", "/en/gallery", "/en/booking", "/en/contact"]) {
+    await page.goto(path);
+    await expect(page.locator('meta[name="robots"]'), path).toHaveAttribute("content", /noindex/);
+  }
   await page.goto("/en/apartment");
-  const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
-  expect(jsonLd["@type"]).toBe("LodgingBusiness");
-  expect(jsonLd.email).toBeUndefined(); // placeholder contact details are left out
+  const blocks = (await page.locator('script[type="application/ld+json"]').allTextContents()).map((b) => JSON.parse(b));
+  const rental = blocks.find((b) => b["@type"] === "VacationRental");
+  expect(rental.containsPlace.occupancy.value).toBe(7);
+  expect(rental.image.length).toBeGreaterThanOrEqual(8);
+  expect(rental.email).toBeUndefined(); // placeholder contact details are left out
+});
+
+test("every page describes itself to search engines and shared links", async ({ page, request }) => {
+  const titles = new Set<string>();
+  for (const path of ["", "/apartment", "/gallery", "/booking?checkIn=2030-01-01", "/contact", "/privacy"]) {
+    const bare = path.split("?")[0];
+    for (const locale of ["bg", "en"]) {
+      await page.goto(`/${locale}${path}`);
+      const head = await page.evaluate(() => {
+        const get = (selector: string, attribute: string) => document.querySelector(selector)?.getAttribute(attribute) ?? "";
+        return {
+          title: document.title,
+          description: get('meta[name="description"]', "content"),
+          canonical: get('link[rel="canonical"]', "href"),
+          bg: get('link[hreflang="bg"]', "href"),
+          fallback: get('link[hreflang="x-default"]', "href"),
+          url: get('meta[property="og:url"]', "content"),
+          image: get('meta[property="og:image"]', "content"),
+          width: get('meta[property="og:image:width"]', "content"),
+          text: document.head.textContent + document.title + get('meta[name="description"]', "content"),
+        };
+      });
+      titles.add(head.title);
+      expect(head.description.length, path).toBeGreaterThan(60);
+      expect(head.description.length, path).toBeLessThanOrEqual(175);
+      expect(new URL(head.canonical).pathname + new URL(head.canonical).search).toBe(`/${locale}${bare}`);
+      expect(new URL(head.bg).pathname).toBe(`/bg${bare}`);
+      expect(new URL(head.fallback).pathname).toBe(`/en${bare}`);
+      expect(head.url).toBe(head.canonical);
+      expect(head.image).toContain(`/${locale}/share.jpg?v=`);
+      expect(head.width).toBe("1200");
+      expect(head.title + head.description).not.toMatch(/[{}]/);
+    }
+  }
+  expect(titles.size).toBe(12);
+
+  const image = await request.get("/bg/share.jpg");
+  expect(image.headers()["content-type"]).toBe("image/jpeg");
+  expect((await image.body()).length).toBeLessThan(300_000); // WhatsApp drops heavier previews
+  for (const file of ["/favicon.ico", "/apple-icon.png", "/manifest.webmanifest", "/icons/icon-512.png"]) expect((await request.get(file)).status(), file).toBe(200);
 });

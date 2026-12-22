@@ -24,7 +24,7 @@ export function Footer({
   const listings = activeListings(property.listings);
   return (
     <footer className="mt-auto">
-      <StitchBand />
+      <StitchBand closing />
       <div className="bg-sea-900 text-sea-100">
         <div className="container grid grid-cols-1 gap-10 py-12 sm:grid-cols-2 lg:grid-cols-3">
           <div>
@@ -75,9 +75,13 @@ export function Footer({
           </nav>
         </div>
         <div className="border-t border-white/10">
-          <p className="container py-5 text-xs text-sea-200">
-            © {new Date().getFullYear()} {property.name}. {t.footer.rights}
-          </p>
+          <div className="container flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-5">
+            <p className="text-sm text-sea-200">
+              © {new Date().getFullYear()} {property.name}. {t.footer.rights}
+            </p>
+            {/* The maker's label, sewn into the seam of the page. */}
+            <p lang="en" className="maker-label">Made by <strong>KSD</strong></p>
+          </div>
         </div>
       </div>
     </footer>

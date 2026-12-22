@@ -12,6 +12,36 @@ const en: Dictionary = {
     confirmation: "Your booking",
     terms: "Booking terms",
   },
+  seo: {
+    home: {
+      title: "Apartment in {city} City Centre, {rooms} Bedrooms | {name}",
+      description: "Entire holiday apartment in {city} city centre: {rooms} bedrooms, up to {guests} guests. Book directly with the host.",
+    },
+    apartment: {
+      title: "{rooms}-Bedroom Apartment, {sqm} m², {city} Centre | {name}",
+      description: "Entire {sqm} m² apartment in central {city}: {rooms} bedrooms, up to {guests} guests. Check-in after {checkIn}, check-out by {checkOut}. {price} per night.",
+    },
+    gallery: {
+      title: "Photos of the Apartment in Central {city} | {name}",
+      description: "See the bedrooms, living room, kitchen and bathroom of our apartment in central {city}. {sqm} m² for up to {guests} guests.",
+    },
+    booking: {
+      title: "Book an Apartment in {city} Centre | {name}",
+      description: "Check available dates and book directly with the host: an entire apartment in central {city} for up to {guests} guests, {price} per night.",
+    },
+    contact: {
+      title: "Address and Contact in Central {city} | {name}",
+      description: "Where to find the apartment in central {city} and how to reach the host. Address: {address}.",
+    },
+    privacy: {
+      title: "Privacy Policy | {name}",
+      description: "What personal data we collect when you book the apartment, why we use it, how long we keep it and your rights under the GDPR.",
+    },
+    terms: {
+      title: "Booking Terms | {name}",
+      description: "Terms for booking the apartment in central {city} directly with the host. Please read them before choosing your dates.",
+    },
+  },
   nav: {
     home: "Home",
     apartment: "The apartment",
@@ -173,6 +203,15 @@ const en: Dictionary = {
     },
     acceptTermsWithTerms: "I agree to the house rules, the {terms} and the {privacy}.",
     termsLink: "booking terms",
+    stepsLabel: "Booking steps",
+    stepDates: "Dates and guests",
+    stepDetails: "Your details",
+    stepConfirm: "Confirmation",
+    stepPay: "Payment",
+    guestsQuestion: "How many of you are coming?",
+    stayLength: "Length of stay",
+    continue: "Continue",
+    changeDates: "Change dates",
   },
   confirmation: {
     title: "Your booking",

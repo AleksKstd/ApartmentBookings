@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LegalText } from "@/components/site/legal-text";
 import { fmt, getDictionary, isLocale, pick } from "@/i18n";
+import { pageMetadata } from "@/lib/seo";
 import { getSiteData } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/terms">): Promise<Metadata> {
   const { locale } = await params;
-  return isLocale(locale) ? { title: getDictionary(locale).meta.terms } : {};
+  return isLocale(locale) ? pageMetadata(await getSiteData(), locale, "terms", "/terms") : {};
 }
 
 /** Booking terms written by the owner in the admin area; 404 until they exist. */

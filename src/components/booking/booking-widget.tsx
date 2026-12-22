@@ -1,14 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useActionState, useEffect, useMemo, useState } from "react";
-import { CalendarDays, LoaderCircle, ShieldCheck, Users } from "lucide-react";
+import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { ArrowLeft, ArrowRight, LoaderCircle, ShieldCheck, TriangleAlert } from "lucide-react";
 import { submitBooking, type BookingFormState } from "@/app/[locale]/booking/actions";
 import { fmt, type Dictionary } from "@/i18n";
 import { formatMoney } from "@/lib/pricing";
 import type { Locale, PriceQuote } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { AvailabilityCalendar } from "./availability-calendar";
+import { GuestPicker } from "./guest-picker";
+import { StayPlate } from "./stay-plate";
+import { Stepper } from "./stepper";
 import { TurnstileWidget } from "./turnstile-widget";
 
 interface Props {
@@ -22,12 +25,17 @@ interface Props {
   seasonMinNights: { startDate: string; endDate: string; minNights: number }[];
   paymentsEnabled: boolean;
   holdMinutes: number;
+  checkInTime: string;
+  checkOutTime: string;
   /** Cloudflare Turnstile site key; null when spam protection is not configured. */
   turnstileSiteKey?: string | null;
   /** Whether the owner has published booking terms (then the guest accepts them too). */
   hasTerms?: boolean;
   initial?: { checkIn?: string; checkOut?: string; guests?: number };
 }
+
+/** The second step's address, so that the browser's Back button returns to the dates. */
+const DETAILS_HASH = "#details";
 
 type QuoteState = { status: "idle" } | { status: "loading" } | { status: "ok"; quote: PriceQuote } | { status: "error"; message: string };
 
@@ -70,119 +78,110 @@ export function BookingWidget(props: Props) {
     return () => controller.abort();
   }, [quoteKey, guests, locale, t.booking.errors.server]);
 
-  const dateFmt = new Intl.DateTimeFormat(locale === "bg" ? "bg-BG" : "en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  // Step 2 opens only with a valid price; losing it (other dates, other tab) leads back to step 1.
+  const [wantsDetails, setWantsDetails] = useState(false);
+  const ready = quote.status === "ok";
+  const step = wantsDetails && ready ? 2 : 1;
+  const top = useRef<HTMLDivElement>(null);
+  const detailsTitle = useRef<HTMLHeadingElement>(null);
+  const datesTitle = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    const onPop = () => setWantsDetails(window.location.hash === DETAILS_HASH);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  const shownStep = useRef(1);
+  useEffect(() => {
+    if (shownStep.current === step) return;
+    shownStep.current = step;
+    (step === 2 ? detailsTitle : datesTitle).current?.focus({ preventScroll: true });
+    top.current?.scrollIntoView({ block: "start" });
+  }, [step]);
+
+  function openDetails() {
+    window.history.pushState(null, "", DETAILS_HASH);
+    setWantsDetails(true);
+  }
+  function backToDates() {
+    if (window.location.hash === DETAILS_HASH) window.history.back(); // popstate closes the step
+    else setWantsDetails(false);
+  }
+
+  const dateFmt = new Intl.DateTimeFormat(locale === "bg" ? "bg-BG" : "en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
   const showDate = (d: string) => dateFmt.format(new Date(`${d}T00:00:00Z`));
   const money = (cents: number) => formatMoney(cents, quote.status === "ok" ? quote.quote.currency : "EUR", locale);
   const lineLabel = (label: string, quantity: number) => fmt((t.booking.lines as Record<string, string>)[label] ?? label, { n: quantity });
-  const ready = quote.status === "ok";
+
+  const steps = [t.booking.stepDates, t.booking.stepDetails, paymentsEnabled ? t.booking.stepPay : t.booking.stepConfirm];
+  /** Shown beside the button on phones, where the plate is further down the page. */
+  const footTotal = quote.status === "ok" && (
+    <p className="font-display text-3xl font-extrabold leading-none tabular-nums text-sea-700 lg:hidden" aria-hidden>
+      {money(quote.quote.total)}
+      <span className="mt-1 block font-sans text-sm font-semibold text-ink-muted">
+        {quote.quote.nights} {quote.quote.nights === 1 ? t.common.night : t.common.nights}
+      </span>
+    </p>
+  );
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_1fr] lg:items-start lg:gap-8">
-      <div className="card p-5 sm:p-7 lg:col-start-1 lg:row-start-1">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="flex items-center gap-2 text-xl">
-            <CalendarDays className="h-5 w-5 text-clay-500" aria-hidden />
-            {checkIn && checkOut ? t.booking.datesSelected : checkIn ? t.booking.selectCheckOut : t.booking.selectDates}
-          </h2>
-          {(checkIn || checkOut) && (
-            <button type="button" className="btn-ghost px-3 py-1.5 underline underline-offset-4" onClick={() => { setCheckIn(null); setCheckOut(null); }}>
-              {t.booking.clearDates}
-            </button>
-          )}
-        </div>
-        <AvailabilityCalendar
-          locale={locale}
-          today={today}
-          lastDay={lastDay}
-          occupied={occupied}
-          checkIn={checkIn}
-          checkOut={checkOut}
-          minNightsFor={minNightsFor}
-          onChange={(r) => {
-            setCheckIn(r.checkIn);
-            setCheckOut(r.checkOut);
-          }}
-          labels={t.booking}
-        />
-        <p className="mt-4 text-sm font-semibold text-ink" aria-live="polite">
-          {fmt(t.booking.minStayHint, { n: checkIn ? minNightsFor(checkIn) : props.minNights })}
-        </p>
-      </div>
+    <div ref={top} className="scroll-mt-24">
+      <Stepper steps={steps} step={step} label={t.booking.stepsLabel} />
 
-      {/* Price: beside the calendar on desktop (sticky), after it on phones. */}
-      <div className="lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1">
-        <section className="card p-5 sm:p-7" aria-labelledby="summary-title">
-          <h2 id="summary-title" className="text-xl">{t.booking.summaryTitle}</h2>
-          <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-xl bg-sand-100 p-3">
-              <dt className="text-ink-muted">{t.common.checkIn}</dt>
-              <dd className="mt-0.5 font-semibold" data-testid="summary-checkin">{checkIn ? showDate(checkIn) : "—"}</dd>
-            </div>
-            <div className="rounded-xl bg-sand-100 p-3">
-              <dt className="text-ink-muted">{t.common.checkOut}</dt>
-              <dd className="mt-0.5 font-semibold" data-testid="summary-checkout">{checkOut ? showDate(checkOut) : "—"}</dd>
-            </div>
-          </dl>
-          <label className="label mt-4" htmlFor="guests-select">
-            <span className="flex items-center gap-2"><Users className="h-4 w-4 text-clay-500" aria-hidden />{t.common.guests}</span>
-          </label>
-          <select id="guests-select" className="input" value={guests} onChange={(e) => setGuests(Number(e.target.value))}>
-            {Array.from({ length: maxGuests }, (_, i) => i + 1).map((n) => (
-              <option key={n} value={n}>
-                {n} {n === 1 ? t.common.guest : t.common.guestsPlural}
-              </option>
-            ))}
-          </select>
-
-          <div className="mt-5 border-t border-sand-200 pt-4" aria-live="polite" aria-busy={quote.status === "loading"}>
-            {quote.status === "idle" && <p className="text-sm text-ink-muted">{t.booking.noDates}</p>}
-            {quote.status === "loading" && (
-              <p className="flex items-center gap-2 text-sm text-ink-muted">
-                <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> {t.common.loading}
-              </p>
-            )}
-            {quote.status === "error" && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{quote.message}</p>}
-            {quote.status === "ok" && (
-              <div>
-                <ul className="space-y-2 text-sm">
-                  {quote.quote.lines.map((line) => (
-                    <li key={line.label} className="flex justify-between gap-4">
-                      <span className="text-ink-muted">
-                        {line.kind === "nights"
-                          ? `${money(line.unitAmount)} × ${line.quantity} ${line.quantity === 1 ? t.common.night : t.common.nights}`
-                          : lineLabel(line.label, line.quantity)}
-                      </span>
-                      <span className={cn("font-semibold tabular-nums", line.amount < 0 && "text-green-700")}>{money(line.amount)}</span>
-                    </li>
-                  ))}
-                </ul>
-                {quote.quote.nightly.length > 1 && (
-                  <details className="mt-3 text-xs text-ink-muted">
-                    <summary className="cursor-pointer">{t.booking.nightlyBreakdown}</summary>
-                    <ul className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1">
-                      {quote.quote.nightly.map((n) => (
-                        <li key={n.date} className="flex justify-between">
-                          <span>{showDate(n.date)}</span>
-                          <span className="tabular-nums">{money(n.amount)}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-                <p className="mt-4 flex justify-between border-t border-sand-200 pt-4 text-lg font-semibold">
-                  <span>{t.booking.total}</span>
-                  <span className="tabular-nums" data-testid="quote-total">{money(quote.quote.total)}</span>
-                </p>
-              </div>
+      <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1.55fr_1fr] lg:items-start lg:gap-10">
+        {/* Step 1 */}
+        <div className="patch p-5 sm:p-8" hidden={step !== 1}>
+          <div className="mb-5 flex min-h-10 flex-wrap items-center justify-between gap-x-3">
+            <h2 ref={datesTitle} tabIndex={-1} className="text-2xl outline-none sm:text-3xl" aria-live="polite">
+              {checkIn && checkOut ? t.booking.datesSelected : checkIn ? t.booking.selectCheckOut : t.booking.selectDates}
+            </h2>
+            {(checkIn || checkOut) && (
+              <button type="button" className="btn-ghost -mr-3 px-3 py-2 underline underline-offset-4" onClick={() => { setCheckIn(null); setCheckOut(null); }}>
+                {t.booking.clearDates}
+              </button>
             )}
           </div>
-        </section>
-      </div>
+          <AvailabilityCalendar
+            locale={locale}
+            today={today}
+            lastDay={lastDay}
+            occupied={occupied}
+            checkIn={checkIn}
+            checkOut={checkOut}
+            minNightsFor={minNightsFor}
+            onChange={(r) => {
+              setCheckIn(r.checkIn);
+              setCheckOut(r.checkOut);
+            }}
+            labels={t.booking}
+          />
+          <p className="mt-3 text-base text-ink-muted" aria-live="polite">
+            {fmt(t.booking.minStayHint, { n: checkIn ? minNightsFor(checkIn) : props.minNights })}
+          </p>
 
-      {/* Details: under the calendar on desktop, last on phones. */}
-      <form action={formAction} className="card flex flex-col gap-4 p-5 sm:p-7 lg:col-start-1 lg:row-start-2" aria-labelledby="details-title" noValidate>
-        <h2 id="details-title" className="text-xl">{t.booking.yourDetails}</h2>
-        <input type="hidden" name="checkIn" value={checkIn ?? ""} />
+          <div className="thread-rule my-7" aria-hidden />
+          <GuestPicker max={maxGuests} value={guests} onChange={setGuests} t={t} />
+
+          {quote.status === "error" && <Problem className="mt-6">{quote.message}</Problem>}
+          <div className="wizard-foot">
+            {footTotal}
+            <button type="button" className="btn-primary ml-auto min-h-14 px-6 text-xl font-extrabold" disabled={!ready} onClick={openDetails}>
+              {quote.status === "loading" ? <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden /> : null}
+              {t.booking.continue} <ArrowRight className="h-5 w-5" aria-hidden />
+            </button>
+          </div>
+        </div>
+
+        {/* Step 2. Always in the page, so what was typed survives a look back at the dates. */}
+        <form action={formAction} className="patch flex flex-col gap-5 p-5 sm:p-8" hidden={step !== 2} aria-labelledby="details-title" noValidate>
+          <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-3">
+            <h2 id="details-title" ref={detailsTitle} tabIndex={-1} className="text-2xl outline-none sm:text-3xl">{t.booking.yourDetails}</h2>
+            <button type="button" className="btn-ghost -mr-3 px-3 py-2 underline underline-offset-4" onClick={backToDates}>
+              <ArrowLeft className="h-4 w-4" aria-hidden /> {t.booking.changeDates}
+            </button>
+          </div>
+          <input type="hidden" name="checkIn" value={checkIn ?? ""} />
         <input type="hidden" name="checkOut" value={checkOut ?? ""} />
         <input type="hidden" name="guests" value={guests} />
         <input type="hidden" name="locale" value={locale} />
@@ -192,21 +191,21 @@ export function BookingWidget(props: Props) {
 
         <div className="grid gap-4 sm:grid-cols-2">
           <Field id="guestName" label={t.booking.fullName} error={state.fieldErrors?.guestName} className="sm:col-span-2">
-            <input id="guestName" name="guestName" className="input" autoComplete="name" defaultValue={state.values?.guestName} required minLength={2} maxLength={120} disabled={!ready} />
+            <input id="guestName" name="guestName" className="input" autoComplete="name" defaultValue={state.values?.guestName} required minLength={2} maxLength={120} />
           </Field>
           <Field id="guestEmail" label={t.booking.email} error={state.fieldErrors?.guestEmail}>
-            <input id="guestEmail" name="guestEmail" type="email" className="input" autoComplete="email" defaultValue={state.values?.guestEmail} required maxLength={254} disabled={!ready} />
+            <input id="guestEmail" name="guestEmail" type="email" className="input" autoComplete="email" defaultValue={state.values?.guestEmail} required maxLength={254} />
           </Field>
           <Field id="guestPhone" label={t.booking.phone} error={state.fieldErrors?.guestPhone}>
-            <input id="guestPhone" name="guestPhone" type="tel" className="input" autoComplete="tel" defaultValue={state.values?.guestPhone} required maxLength={40} disabled={!ready} />
+            <input id="guestPhone" name="guestPhone" type="tel" className="input" autoComplete="tel" defaultValue={state.values?.guestPhone} required maxLength={40} />
           </Field>
         </div>
         <Field id="guestNote" label={t.booking.note}>
-          <textarea id="guestNote" name="guestNote" rows={3} className="input" maxLength={2000} placeholder={t.booking.notePlaceholder} defaultValue={state.values?.guestNote} disabled={!ready} />
+          <textarea id="guestNote" name="guestNote" rows={3} className="input" maxLength={2000} placeholder={t.booking.notePlaceholder} defaultValue={state.values?.guestNote} />
         </Field>
-        <div className="rounded-xl bg-sand-100 p-4">
-          <label className="flex items-start gap-3 text-sm">
-            <input type="checkbox" name="acceptTerms" className="mt-0.5 h-4 w-4 shrink-0 rounded border-sand-400 accent-sea-700" required disabled={!ready} aria-describedby={state.fieldErrors?.acceptTerms ? "acceptTerms-error" : undefined} />
+        <div className="border-y border-sand-300 py-4">
+          <label className="flex items-start gap-3 text-base">
+            <input type="checkbox" name="acceptTerms" className="stitch-check" required aria-describedby={state.fieldErrors?.acceptTerms ? "acceptTerms-error" : undefined} />
             <span>
               {(props.hasTerms ? t.booking.acceptTermsWithTerms : t.booking.acceptTerms).split(/(\{privacy\}|\{terms\})/).map((part, i) =>
                 part === "{privacy}" ? (
@@ -224,18 +223,81 @@ export function BookingWidget(props: Props) {
 
         {props.turnstileSiteKey && <TurnstileWidget siteKey={props.turnstileSiteKey} locale={locale} resetKey={state} />}
 
-        {state.error && <p className="rounded-xl bg-red-50 p-3 text-sm text-red-700" role="alert">{state.error}</p>}
+        {state.error && <Problem>{state.error}</Problem>}
 
         <p className="flex items-start gap-2 text-base text-ink">
           <ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-sea-600" aria-hidden />
           {paymentsEnabled ? fmt(t.booking.payInfo, { n: props.holdMinutes }) : t.booking.requestInfo}
         </p>
-        <button type="submit" className="btn-primary w-full py-3 text-base" disabled={!ready || pending}>
-          {pending && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />}
-          {pending ? t.booking.submitting : paymentsEnabled ? t.booking.submitPay : t.booking.submitRequest}
-        </button>
+        <div className="wizard-foot">
+          {footTotal}
+          <button type="submit" className="btn-primary ml-auto min-h-14 px-6 text-xl font-extrabold" disabled={!ready || pending}>
+            {pending && <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden />}
+            {pending ? t.booking.submitting : paymentsEnabled ? t.booking.submitPay : t.booking.submitRequest}
+          </button>
+        </div>
       </form>
+
+        {/* The stay: beside the steps on desktop (sticky), after them on phones. */}
+        <section className="lg:sticky lg:top-24" aria-labelledby="summary-title">
+          <h2 id="summary-title" className="sr-only">{t.booking.summaryTitle}</h2>
+          <StayPlate locale={locale} t={t} checkIn={checkIn} checkOut={checkOut} checkInTime={props.checkInTime} checkOutTime={props.checkOutTime} />
+          <div className="mt-5" aria-live="polite" aria-busy={quote.status === "loading"}>
+            <p className="flex justify-between gap-4 border-b border-sand-300 py-3 text-lg">
+              <span className="text-ink-muted">{t.common.guests}</span>
+              <span className="font-display text-2xl font-extrabold leading-none tabular-nums text-sea-700">{guests}</span>
+            </p>
+            {quote.status === "ok" ? (
+              <div key={quoteKey} className="receipt">
+                <ul>
+                  {quote.quote.lines.map((line) => (
+                    <li key={line.label} className="flex justify-between gap-4 border-b border-sand-300 py-3 text-lg">
+                      <span className="text-ink-muted">
+                        {line.kind === "nights"
+                          ? `${money(line.unitAmount)} × ${line.quantity} ${line.quantity === 1 ? t.common.night : t.common.nights}`
+                          : lineLabel(line.label, line.quantity)}
+                      </span>
+                      <span className={cn("font-semibold tabular-nums", line.amount < 0 && "text-green-700")}>{money(line.amount)}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="flex items-baseline justify-between gap-4 pt-4 font-display font-extrabold text-sea-700">
+                  <span className="text-2xl">{t.booking.total}</span>
+                  <span className="text-6xl leading-none tabular-nums" data-testid="quote-total">{money(quote.quote.total)}</span>
+                </p>
+                {/* Only worth showing when the nights differ in price. */}
+                {new Set(quote.quote.nightly.map((n) => n.amount)).size > 1 && (
+                  <details className="mt-4 text-base text-ink-muted">
+                    <summary className="cursor-pointer">{t.booking.nightlyBreakdown}</summary>
+                    <ul className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1">
+                      {quote.quote.nightly.map((n) => (
+                        <li key={n.date} className="flex justify-between">
+                          <span>{showDate(n.date)}</span>
+                          <span className="tabular-nums">{money(n.amount)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
+              </div>
+            ) : (
+              <p className="flex items-center gap-2 py-3 text-lg text-ink-muted">
+                {quote.status === "loading" && <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden />}
+                {quote.status === "loading" ? t.common.loading : quote.status === "idle" ? t.booking.noDates : "—"}
+              </p>
+            )}
+          </div>
+        </section>
+      </div>
     </div>
+  );
+}
+
+function Problem({ className, children }: { className?: string; children: React.ReactNode }) {
+  return (
+    <p className={cn("flex items-start gap-2.5 rounded-lg border-2 border-red-700 bg-red-50 p-3 text-base font-semibold text-red-800", className)} role="alert">
+      <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0" aria-hidden /> {children}
+    </p>
   );
 }
 

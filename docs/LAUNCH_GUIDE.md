@@ -388,8 +388,10 @@ Do these on the deployed test site. Tick each one.
 - [ ] Log in. Dashboard readiness panel: Database = Supabase; check the other lines.
 - [ ] Admin → **Диагностика**: Supabase tables and the `media` bucket are green; Stripe shows
       ТЕСТОВ and a green webhook; "Изпрати тестов имейл до мен" delivers an email.
-- [ ] On a vercel.app address, `/robots.txt` disallows everything. Indexing is off on purpose
-      until `NEXT_PUBLIC_SITE_URL` is your own domain.
+- [ ] On a vercel.app address, pages carry a `noindex` tag. Indexing is off on purpose until
+      `NEXT_PUBLIC_SITE_URL` is your own domain. `/robots.txt` allows visits, so link previews work.
+- [ ] Link previews: paste the site address into Facebook's Sharing Debugger and press "Scrape Again"
+      (apps keep the old preview until then). LinkedIn has the same in its Post Inspector.
 - [ ] Content: change a homepage text → appears on the site. Replace the placeholder contact
       email, phone, address, name.
 - [ ] Photos: upload a JPG/PNG (up to 10 MB), set alt texts, reorder, mark for carousel; delete the

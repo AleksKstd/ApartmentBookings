@@ -2,13 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Mail, MapPin, Phone } from "lucide-react";
+import { BreadcrumbStructuredData } from "@/components/site/structured-data";
 import { getDictionary, isLocale, pick } from "@/i18n";
+import { pageMetadata } from "@/lib/seo";
 import { getSiteData } from "@/lib/site";
 import { langFor } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/contact">): Promise<Metadata> {
   const { locale } = await params;
-  return isLocale(locale) ? { title: getDictionary(locale).meta.contact } : {};
+  return isLocale(locale) ? pageMetadata(await getSiteData(), locale, "contact", "/contact") : {};
 }
 
 export default async function ContactPage({ params }: PageProps<"/[locale]/contact">) {
@@ -25,6 +27,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
 
   return (
     <section className="section">
+      <BreadcrumbStructuredData locale={locale} page="contact" />
       <div className="container max-w-3xl">
         <h1 className="enter text-4xl sm:text-5xl">{t.contact.title}</h1>
         <p className="enter mt-3 text-lg text-ink-muted [--i:2]">{pick(homepage.contactSubtitle, locale) || (reachable ? t.contact.subtitle : t.contact.viaBooking)}</p>
