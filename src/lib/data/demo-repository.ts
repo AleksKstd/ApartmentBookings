@@ -9,6 +9,7 @@ import { DEFAULT_SETTINGS, demoMedia, withDefaults } from "./defaults";
 import {
   BookingConflictError,
   type BookingFilter,
+  type HealthCheck,
   type NewBooking,
   type Repository,
   type SiteSettings,
@@ -368,5 +369,9 @@ export class DemoRepository implements Repository {
 
   countEmailsBefore(cutoff: Date) {
     return this.read((db) => db.emails.filter((e) => new Date(e.createdAt) < cutoff).length);
+  }
+
+  async healthCheck(): Promise<HealthCheck[]> {
+    return [{ label: "База данни", state: "warn", detail: "Демо режим — данните се пазят във временен файл. Задайте NEXT_PUBLIC_SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY." }];
   }
 }

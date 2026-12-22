@@ -19,6 +19,12 @@ export interface SiteSettings {
   legal: LegalContent;
 }
 
+export interface HealthCheck {
+  label: string;
+  state: "ok" | "warn" | "error";
+  detail: string;
+}
+
 export type NewBooking = Omit<Booking, "id" | "createdAt" | "updatedAt">;
 
 export interface BookingFilter {
@@ -100,4 +106,6 @@ export interface Repository {
   /** Deletes logged emails created before `cutoff`; returns how many were removed. */
   purgeEmailsBefore(cutoff: Date): Promise<number>;
   countEmailsBefore(cutoff: Date): Promise<number>;
+  /** Read-only connection checks for the admin diagnostics page. Never returns secrets. */
+  healthCheck(): Promise<HealthCheck[]>;
 }

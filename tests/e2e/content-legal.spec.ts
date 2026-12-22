@@ -66,3 +66,24 @@ test("admin dashboard shows integration and content status", async ({ page }) =>
   await expect(panel).toContainText("Stripe не е настроен");
   await expect(panel).toContainText("Имейл за контакт");
 });
+
+test("diagnostics page reports the configuration without secrets", async ({ page }) => {
+  await adminLogin(page);
+  await page.getByRole("link", { name: "Диагностика" }).click();
+  const panel = page.getByTestId("diagnostics");
+  await expect(panel).toContainText("Демо режим");
+  await expect(panel).toContainText("Stripe");
+  await expect(panel).toContainText("/api/stripe/webhook");
+  await expect(panel).toContainText("Индексирането е изключено");
+});
+
+test("test deployments are hidden from search engines", async ({ page, request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toMatch(/Disallow: \/\s*$/m);
+  await page.goto("/en");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await page.goto("/en/apartment");
+  const jsonLd = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "{}");
+  expect(jsonLd["@type"]).toBe("LodgingBusiness");
+  expect(jsonLd.email).toBeUndefined(); // placeholder contact details are left out
+});

@@ -7,6 +7,7 @@ import { Facts } from "@/components/site/facts";
 import { ListingLinks } from "@/components/site/listing-links";
 import { MapEmbed } from "@/components/site/map-embed";
 import { SectionHeading } from "@/components/site/section-heading";
+import { LodgingStructuredData } from "@/components/site/structured-data";
 import { getDictionary, isLocale, pick } from "@/i18n";
 import { activeListings } from "@/lib/listings";
 import { formatMoney } from "@/lib/pricing";
@@ -23,12 +24,13 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
-  const { property, pricing, gallery, lowestNightly } = await getSiteData();
+  const { property, pricing, gallery, media, lowestNightly } = await getSiteData();
   const cover = gallery[0];
   const rules = pick(property.houseRules, locale).split("\n").map((r) => r.trim()).filter(Boolean);
 
   return (
     <>
+      <LodgingStructuredData property={property} media={media} locale={locale} />
       <section className="bg-white">
         <div className="container grid gap-10 py-12 sm:py-16 lg:grid-cols-2 lg:items-center">
           <div>

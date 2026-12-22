@@ -6,6 +6,7 @@ import { withDefaults } from "./defaults";
 import {
   BookingConflictError,
   type BookingFilter,
+  type HealthCheck,
   type NewBooking,
   type Repository,
   type SiteSettings,
@@ -435,5 +436,45 @@ export class SupabaseRepository implements Repository {
     const result = await this.db.from("email_log").select("id", { count: "exact", head: true }).lt("created_at", cutoff.toISOString());
     check(result);
     return result.count ?? 0;
+  }
+
+  async healthCheck(): Promise<HealthCheck[]> {
+    const out: HealthCheck[] = [];
+    const tables = ["site_settings", "bookings", "blocked_ranges", "calendar_feeds", "seasonal_rates", "media", "email_log"];
+    const missing: string[] = [];
+    let reachable = true;
+    for (const table of tables) {
+      const { error } = await this.db.from(table).select("*", { count: "exact", head: true });
+      if (error) {
+        if (/fetch failed|ENOTFOUND|Invalid API key|JWT/i.test(error.message)) {
+          reachable = false;
+          out.push({ label: "Връзка със Supabase", state: "error", detail: `Неуспешна: ${error.message}. Проверете NEXT_PUBLIC_SUPABASE_URL и SUPABASE_SERVICE_ROLE_KEY.` });
+          break;
+        }
+        missing.push(table);
+      }
+    }
+    if (!reachable) return out;
+    out.push({ label: "Връзка със Supabase", state: "ok", detail: "Базата данни отговаря" });
+    out.push(
+      missing.length
+        ? { label: "Таблици", state: "error", detail: `Липсват: ${missing.join(", ")}. Изпълнете миграциите от supabase/migrations.` }
+        : { label: "Таблици", state: "ok", detail: "Всички таблици съществуват" },
+    );
+    const { data: legal } = await this.db.from("site_settings").select("key").eq("key", "legal").maybeSingle();
+    out.push(
+      legal
+        ? { label: "Миграция „legal“", state: "ok", detail: "Правната информация е записана в базата" }
+        : { label: "Миграция „legal“", state: "warn", detail: "Не може да се провери, докато не запазите „Правна информация“. Ако запазването даде грешка, изпълнете 20261220000000_legal_settings.sql." },
+    );
+    const { data: bucket, error: bucketError } = await this.db.storage.getBucket(MEDIA_BUCKET);
+    out.push(
+      bucketError || !bucket
+        ? { label: "Хранилище за снимки", state: "error", detail: `Кофата „${MEDIA_BUCKET}“ не е намерена${bucketError ? ` (${bucketError.message})` : ""}. Изпълнете първата миграция.` }
+        : bucket.public
+          ? { label: "Хранилище за снимки", state: "ok", detail: `Кофата „${MEDIA_BUCKET}“ е публична` }
+          : { label: "Хранилище за снимки", state: "error", detail: `Кофата „${MEDIA_BUCKET}“ не е публична — снимките няма да се показват` },
+    );
+    return out;
   }
 }

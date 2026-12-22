@@ -3,18 +3,26 @@ import { notFound } from "next/navigation";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { LOCALES, getDictionary, isLocale, pick } from "@/i18n";
+import { indexingAllowed } from "@/lib/indexing";
 import { getSiteData } from "@/lib/site";
 
 export async function generateMetadata({ params }: LayoutProps<"/[locale]">): Promise<Metadata> {
   const { locale } = await params;
   if (!isLocale(locale)) return {};
-  const { property, homepage } = await getSiteData();
+  const { property, homepage, carousel, media } = await getSiteData();
   const t = getDictionary(locale);
+  const cover = carousel[0] ?? media[0];
   return {
     title: { default: `${property.name} — ${pick(property.tagline, locale)}`, template: `%s · ${property.name}` },
     description: pick(homepage.siteDescription, locale) || t.meta.siteDescription,
     alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
-    openGraph: { siteName: property.name, locale: locale === "bg" ? "bg_BG" : "en_GB", type: "website" },
+    openGraph: {
+      siteName: property.name,
+      locale: locale === "bg" ? "bg_BG" : "en_GB",
+      type: "website",
+      ...(cover ? { images: [{ url: cover.url, alt: pick(cover.alt, locale) || property.name }] } : {}),
+    },
+    ...(indexingAllowed() ? {} : { robots: { index: false, follow: false } }),
   };
 }
 

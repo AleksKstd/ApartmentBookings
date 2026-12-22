@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { CalendarDays, FileText, Images, Inbox, LayoutDashboard, LogOut, Mail, Menu, RefreshCw, Scale, Tag, X } from "lucide-react";
+import { CalendarDays, FileText, Images, Inbox, LayoutDashboard, LogOut, Mail, Menu, RefreshCw, Scale, Tag, X, Stethoscope } from "lucide-react";
 import { logout } from "@/app/admin/actions";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +17,7 @@ const LINKS = [
   { href: "/admin/legal", label: "Правна информация", icon: Scale },
   { href: "/admin/sync", label: "Синхронизация", icon: RefreshCw },
   { href: "/admin/emails", label: "Имейли", icon: Mail },
+  { href: "/admin/diagnostics", label: "Диагностика", icon: Stethoscope },
 ];
 
 export function AdminSidebar({ siteName, pendingCount, demo }: { siteName: string; pendingCount: number; demo: boolean }) {

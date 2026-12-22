@@ -11,7 +11,7 @@ import { syncFeed, validateFeedUrl } from "@/lib/calendar-sync";
 import { BookingConflictError, getRepository, isDemoMode } from "@/lib/data";
 import { AMENITY_KEYS } from "@/lib/data/defaults";
 import { diffDays, isIsoDate, rangesOverlap } from "@/lib/dates";
-import { sendGuestEmail } from "@/lib/email";
+import { isEmailConfigured, sendEmail, sendGuestEmail } from "@/lib/email";
 import { MAX_UPLOAD_BYTES, extensionFor, sniffImageType } from "@/lib/image-sniff";
 import { PricingError, calculateQuote } from "@/lib/pricing";
 import { clientIp, rateLimit, resetRateLimit } from "@/lib/rate-limit";
@@ -619,6 +619,22 @@ export async function purgeOldEmails(): Promise<ActionResult> {
     const deleted = await getRepository().purgeEmailsBefore(emailRetentionCutoff());
     refreshEverything();
     return ok(deleted ? `Изтрити имейли, по-стари от ${EMAIL_RETENTION_DAYS} дни: ${deleted}.` : `Няма имейли, по-стари от ${EMAIL_RETENTION_DAYS} дни.`);
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Diagnostics
+// ---------------------------------------------------------------------------
+
+export async function sendTestEmail(): Promise<ActionResult> {
+  return guarded(async () => {
+    if (!isEmailConfigured()) return fail("Resend не е настроен (RESEND_API_KEY и EMAIL_FROM).");
+    const { property } = await getRepository().getSettings();
+    const to = process.env.ADMIN_NOTIFICATION_EMAIL || property.contactEmail;
+    if (!to || /@example\.(com|org|net)$/i.test(to)) return fail("Задайте ADMIN_NOTIFICATION_EMAIL или реален имейл за контакт в „Съдържание“.");
+    const text = `Това е тестов имейл от ${property.name}. Ако го виждате, изпращането чрез Resend работи.`;
+    const sent = await sendEmail({ to, subject: `Тестов имейл — ${property.name}`, text, html: `<p>${text.replace(/[<>&]/g, "")}</p>` });
+    return sent ? ok(`Изпратен до ${to}. Проверете пощата (и папка „Спам“).`) : fail("Изпращането е неуспешно — вижте грешката в „Имейли“.");
   });
 }
 
