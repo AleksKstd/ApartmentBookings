@@ -177,7 +177,6 @@ writeFileSync(
     ".......................x",
   ], "#fff");
   write("ripple.svg", ["...xxxx.....", ".xx....xx...", "x........xx.", "...........x"], "#fff");
-  write("cross-white.svg", ["x."], "#fff");
 }
 
 // --- share card ground --------------------------------------------------------

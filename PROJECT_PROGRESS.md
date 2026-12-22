@@ -341,6 +341,10 @@ details and booking terms. (Item 14 was decided in session 4: manual buttons onl
 - **After the launch (owner's requests):** no stitched corners on photos; no second set of photos on the home page (the
   carousel is enough). The header's booking button stays the original blue plate: the owner saw a yellow version and
   other colours and turned them down.
+- **Stitched lines removed (owner's request, a trial):** the lines that sewed themselves in while scrolling are gone: the two
+  cross-stitch bands (`StitchBand`), the thin lines on the blue amenities cloth and the line beside the apartment
+  description. This replaces what sections 4e and 4f say about them. The version with the lines is kept on the branch
+  `backup/embroidery-lines`.
 - **Not verified:** previews on the real platforms (re-scrape after deploying), Safari, Firefox, real phones.
 
 ## 5. Session continuity

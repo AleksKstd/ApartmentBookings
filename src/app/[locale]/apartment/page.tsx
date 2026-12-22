@@ -82,7 +82,7 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-[1.4fr_1fr]">
             <div>
               <SectionHeading title={t.apartment.aboutTitle} />
-              <p className="read-along whitespace-pre-line pl-6 text-lg leading-relaxed text-ink-muted">{pick(property.description, locale)}</p>
+              <p className="whitespace-pre-line text-lg leading-relaxed text-ink-muted">{pick(property.description, locale)}</p>
             </div>
             <aside className="space-y-10">
               {/* The hours, as the enamel plate by a front door would give them. */}

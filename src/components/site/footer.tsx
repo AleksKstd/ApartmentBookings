@@ -9,7 +9,6 @@ import { BOAT } from "@/lib/pictograms";
 import type { HomepageContent, Locale, PropertyInfo } from "@/lib/types";
 import { langFor } from "@/lib/utils";
 import { Pictogram } from "./pictogram";
-import { StitchBand } from "./stitch-band";
 
 export function Footer({
   locale,
@@ -29,7 +28,6 @@ export function Footer({
   const [street, town] = addressLines(property.address);
   return (
     <footer className="mt-auto">
-      <StitchBand closing />
       <div className="sea-foot text-sea-100">
         {street && (
           <address className="container pt-12 not-italic sm:pt-16">

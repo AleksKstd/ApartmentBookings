@@ -10,7 +10,6 @@ import { Facts } from "@/components/site/facts";
 import { HeroCarousel } from "@/components/site/hero-carousel";
 import { SectionHeading } from "@/components/site/section-heading";
 import { Signpost } from "@/components/site/signpost";
-import { StitchBand } from "@/components/site/stitch-band";
 import { WebSiteStructuredData } from "@/components/site/structured-data";
 import { getDictionary, isLocale, pick } from "@/i18n";
 import { mapPosition } from "@/lib/map";
@@ -48,8 +47,6 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
         sign={<DoorSigns address={property.address} city={property.city} />}
         t={t.carousel}
       />
-
-      <StitchBand />
 
       <section className="section">
         <div className="container grid grid-cols-1 items-start gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:gap-16">
