@@ -161,7 +161,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   },
   pricing: {
     currency: "EUR",
-    // The owner's price: EUR 45 a night for the whole apartment, any day and any number of guests, no fees.
+    // The owner's price: EUR 45 a night for the whole apartment, any day and any number of guests, no fees or discounts.
     baseNightly: 4_500,
     weekendNightly: null,
     cleaningFee: 0,
@@ -170,8 +170,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     maxGuests: 7,
     minNights: 2,
     maxNights: 60,
-    weeklyDiscountPercent: 10,
-    monthlyDiscountPercent: 25,
+    weeklyDiscountPercent: 0,
+    monthlyDiscountPercent: 0,
     bookingWindowDays: 365,
     holdMinutes: 32,
   },

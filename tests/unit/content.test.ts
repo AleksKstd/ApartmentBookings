@@ -93,11 +93,13 @@ describe("city map", () => {
 });
 
 describe("the owner's price", () => {
-  it("is EUR 45 a night on any day, for any number of guests, with no fees", () => {
+  it("is EUR 45 a night on any day, for any number of guests, with no fees or discounts", () => {
     for (const guests of [1, 7]) {
       const quote = calculateQuote("2027-06-03", "2027-06-07", guests, DEFAULT_SETTINGS.pricing, []); // Thursday to Monday
       expect(quote.lines.map((l) => l.kind)).toEqual(["nights"]);
       expect(quote.total).toBe(4 * 4_500);
+      const month = calculateQuote("2027-06-01", "2027-07-01", guests, DEFAULT_SETTINGS.pricing, []);
+      expect(month.total).toBe(30 * 4_500);
     }
   });
 
