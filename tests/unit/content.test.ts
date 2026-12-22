@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { parseLegalText } from "@/components/site/legal-text";
 import { DEFAULT_SETTINGS, withDefaults } from "@/lib/data/defaults";
@@ -60,5 +61,16 @@ describe("settings defaults", () => {
     expect(merged.homepage.heroTitle.bg).toBe("X");
     expect(merged.homepage.footerTagline).toEqual({ bg: "", en: "" });
     expect(merged.legal.privacyPolicy.bg.length).toBeGreaterThan(100);
+  });
+});
+
+describe("nearby signs migration", () => {
+  it("moves a live site from the previous starter signs to the current ones", () => {
+    const sql = (name: string) => readFileSync(`supabase/migrations/${name}.sql`, "utf8");
+    const lists = [...sql("20261222210000_attractions_by_guides").matchAll(/'(\[.*\])'::jsonb/g)].map((m) => m[1]);
+    expect(lists).toHaveLength(2);
+    expect(JSON.parse(lists[0].replace(/''/g, "'"))).toEqual(DEFAULT_SETTINGS.homepage.highlights);
+    // It must recognise exactly what the earlier migration wrote, or it would never apply.
+    expect(sql("20261222180000_burgas_content")).toContain(`"highlights":${lists[1]}`);
   });
 });

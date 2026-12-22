@@ -26,9 +26,9 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
   return (
     <section className="section">
       <div className="container max-w-3xl">
-        <h1 className="text-4xl sm:text-5xl">{t.contact.title}</h1>
-        <p className="mt-3 text-lg text-ink-muted">{pick(homepage.contactSubtitle, locale) || (reachable ? t.contact.subtitle : t.contact.viaBooking)}</p>
-        <ul className="mt-10 grid grid-cols-1 border-t-2 border-sea-700">
+        <h1 className="enter text-4xl sm:text-5xl">{t.contact.title}</h1>
+        <p className="enter mt-3 text-lg text-ink-muted [--i:2]">{pick(homepage.contactSubtitle, locale) || (reachable ? t.contact.subtitle : t.contact.viaBooking)}</p>
+        <ul className="enter mt-10 grid [--i:4] grid-cols-1 border-t-2 border-sea-700">
           {items.map(({ icon: Icon, label, value, href }) => (
             <li key={label} className="flex items-center gap-4 border-b border-sand-300 py-5">
               <span className="plate grid h-12 w-12 shrink-0 place-items-center">

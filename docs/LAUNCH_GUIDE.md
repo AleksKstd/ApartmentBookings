@@ -378,7 +378,7 @@ Do these on the deployed test site. Tick each one.
 **Public site**
 - [ ] `/` redirects to `/bg` or `/en`; the language switch keeps the page.
 - [ ] Home, Apartment, Gallery (lightbox opens/closes), Contact, Privacy load on phone and desktop.
-- [ ] Apartment page: the map appears only after "Show map"; listing links open Airbnb/Booking.com.
+- [ ] Apartment page: the map is visible without a click; listing links open Airbnb/Booking.com.
 - [ ] Privacy page shows your controller details, the service providers you use and the cookie list.
 - [ ] Terms page exists once you've written terms (Admin → Правна информация), and the booking
       checkbox then links to it.

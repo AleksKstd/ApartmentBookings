@@ -11,7 +11,7 @@ export default async function LoginPage() {
   if (await getAdminSession()) redirect("/admin");
   const showDemo = isDemoMode() && !process.env.ADMIN_PASSWORD_HASH && (process.env.NODE_ENV !== "production" || process.env.DEMO_MODE === "true");
   return (
-    <main className="grid flex-1 place-items-center bg-sea-900 px-4 py-16">
+    <main className="no-cotton grid flex-1 place-items-center bg-sea-900 px-4 py-16">
       <div className="card w-full max-w-sm p-8">
         <h1 className="text-2xl">Администрация</h1>
         <p className="mt-1 text-sm text-ink-muted">Влезте, за да управлявате резервациите.</p>

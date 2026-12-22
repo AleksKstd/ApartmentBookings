@@ -54,7 +54,7 @@ export function Gallery({
     <>
       <ul
         className={cn(
-          "grid gap-3 sm:gap-4",
+          "laid grid gap-3 sm:gap-4",
           variant === "preview" ? "grid-cols-2 md:grid-cols-4" : "grid-cols-2 md:grid-cols-3",
         )}
       >

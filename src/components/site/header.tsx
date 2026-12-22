@@ -34,8 +34,8 @@ export function Header({ locale, t, siteName }: { locale: Locale; t: Dictionary[
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-sea-900/10 bg-sand-50/95 backdrop-blur">
-      <div className="container flex min-h-16 items-center justify-between gap-3 py-2 lg:gap-4">
+    <header className="cotton hem sticky top-0 z-40 bg-sand-50 shadow-[0_6px_16px_-12px_rgba(17,31,71,.45)]">
+      <div className="container flex min-h-16 items-center justify-between gap-3 pb-3 pt-2 lg:gap-4">
         {/* The name on its own small enamel plate. */}
         <Link href={`/${locale}`} className="plate min-w-0 shrink">
           <span className="plate-face block px-4 py-2 font-display text-xl font-extrabold leading-tight lg:text-2xl">{siteName}</span>
@@ -98,7 +98,7 @@ export function Header({ locale, t, siteName }: { locale: Locale; t: Dictionary[
       </div>
 
       {open && (
-        <nav id="mobile-menu" aria-label="Mobile" className="animate-fade-in border-t border-sea-900/5 bg-sand-50 md:hidden">
+        <nav id="mobile-menu" aria-label="Mobile" className="cotton animate-fade-in border-t border-sea-900/5 bg-sand-50 md:hidden">
           <ul className="container flex flex-col py-3">
             {links.map((l) => (
               <li key={l.href}>

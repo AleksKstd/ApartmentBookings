@@ -14,6 +14,7 @@ import { getDictionary, isLocale, pick } from "@/i18n";
 import { activeListings } from "@/lib/listings";
 import { formatMoney } from "@/lib/pricing";
 import { getSiteData } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/apartment">): Promise<Metadata> {
   const { locale } = await params;
@@ -27,7 +28,7 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
   if (!isLocale(locale)) notFound();
   const t = getDictionary(locale);
   const { property, pricing, gallery, lowestNightly } = await getSiteData();
-  const cover = gallery[0];
+  const covers = gallery.slice(0, 2);
   const rules = pick(property.houseRules, locale).split("\n").map((r) => r.trim()).filter(Boolean);
 
   return (
@@ -36,9 +37,9 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
       <section className="container pb-6 pt-10 sm:pt-14">
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_auto] lg:gap-12">
           <div>
-            <h1 className="max-w-[14ch] text-[clamp(2.5rem,6vw,5rem)]">{property.name}</h1>
-            <p className="mt-4 max-w-[40ch] text-xl text-ink-muted">{pick(property.tagline, locale)}</p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <h1 className="enter max-w-[14ch] text-[clamp(2.5rem,6vw,5rem)]">{property.name}</h1>
+            <p className="enter mt-4 max-w-[40ch] text-xl text-ink-muted [--i:2]">{pick(property.tagline, locale)}</p>
+            <div className="enter mt-7 flex flex-wrap items-center [--i:4] gap-x-6 gap-y-4">
               <Link href={`/${locale}/booking`} className="btn-primary px-6 py-3 text-lg">
                 {t.common.checkAvailability} <ArrowRight className="h-5 w-5" aria-hidden />
               </Link>
@@ -49,9 +50,14 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
           </div>
           <StreetSign place={property.city} />
         </div>
-        {cover && (
-          // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded images from storage
-          <img src={cover.url} alt={pick(cover.alt, locale)} className="mt-10 aspect-[4/3] w-full rounded-xl object-cover sm:aspect-[21/9]" />
+        {/* Two photos at their own shape rather than one cut to a strip; phones show the first. */}
+        {covers.length > 0 && (
+          <div className={cn("enter mt-10 grid gap-4 [--i:6]", covers.length > 1 && "sm:grid-cols-2")}>
+            {covers.map((m, i) => (
+              // eslint-disable-next-line @next/next/no-img-element -- admin-uploaded images from storage
+              <img key={m.id} src={m.url} alt={pick(m.alt, locale)} className={cn("aspect-[4/3] w-full rounded-xl object-cover", i > 0 && "hidden sm:block")} />
+            ))}
+          </div>
         )}
       </section>
 
@@ -119,8 +125,6 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
             {property.latitude != null && property.longitude != null && (
               <MapEmbed
                 title={t.apartment.locationTitle}
-                showLabel={t.apartment.showMap}
-                notice={t.apartment.mapNotice}
                 src={`https://www.openstreetmap.org/export/embed.html?bbox=${property.longitude - 0.01}%2C${property.latitude - 0.006}%2C${property.longitude + 0.01}%2C${property.latitude + 0.006}&layer=mapnik&marker=${property.latitude}%2C${property.longitude}`}
               />
             )}

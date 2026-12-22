@@ -23,11 +23,16 @@ test("listing links are validated, then shown on the site with safe attributes",
   await expect(page.locator("footer").getByRole("link", { name: "Airbnb" })).toBeVisible();
 });
 
-test("the map loads from OpenStreetMap only after the visitor asks", async ({ page }) => {
+test("the map is shown without a click and lets the page scroll past it", async ({ page }) => {
   await page.goto("/en/apartment");
-  await expect(page.locator('iframe[src*="openstreetmap.org"]')).toHaveCount(0);
-  await page.getByTestId("show-map").click();
-  await expect(page.locator('iframe[src*="openstreetmap.org"]')).toHaveCount(1);
+  const map = page.locator('iframe[src*="openstreetmap.org"]');
+  await expect(map).toHaveCount(1);
+  await map.scrollIntoViewIfNeeded();
+  await expect(map).toBeVisible();
+  // The wheel and swipes go to the page until the map is clicked.
+  await expect(map).toHaveCSS("pointer-events", "none");
+  await map.locator("..").click();
+  await expect(map).toHaveCSS("pointer-events", "auto");
 });
 
 test("privacy page lists the controller, providers and cookies", async ({ page }) => {

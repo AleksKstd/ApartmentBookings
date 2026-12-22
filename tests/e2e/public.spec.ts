@@ -28,6 +28,10 @@ test("homepage shows the carousel, facts and gallery", async ({ page }) => {
   await page.getByRole("button", { name: "Следваща снимка" }).click();
   await expect(carousel.locator('[aria-roledescription="slide"][aria-hidden="false"]')).toHaveAttribute("aria-label", "Снимка 2 от 4");
 
+  // The photo keeps its 4:3 shape instead of being cut to a strip.
+  const box = await carousel.locator('[aria-roledescription="slide"][aria-hidden="false"]').boundingBox();
+  expect(box!.width / box!.height).toBeCloseTo(4 / 3, 1);
+
   await expect(page.getByText("Спални", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /Отвори снимка 1/ })).toBeVisible();
 });
@@ -67,16 +71,16 @@ test("security headers are present", async ({ request }) => {
   expect(res.headers()["x-powered-by"]).toBeUndefined();
 });
 
-test("nearby signs scroll inside their frame, most reviewed first", async ({ page }) => {
+test("nearby signs scroll inside their frame: ranked sights, then food, shops and transport", async ({ page }) => {
   await page.goto("/en");
   const frame = page.getByTestId("signpost");
   await frame.scrollIntoViewIfNeeded();
-  await expect(frame.getByRole("heading").first()).toHaveText("Sea Garden");
-  const counts = (await frame.locator("li p").allTextContents()).map((x) => Number(/([\d,]+)\+ Google/.exec(x)?.[1].replace(/,/g, "") ?? 0));
-  expect(counts.length).toBeGreaterThan(20);
-  expect(counts).toEqual([...counts].sort((a, b) => b - a));
+  const names = await frame.getByRole("heading").allTextContents();
+  expect(names.slice(0, 4)).toEqual(["Sea Garden", "Archaeological Museum", "St Anastasia Island", "Ethnographic Museum"]);
+  expect(names.filter((n) => /museum/i.test(n)).length).toBeGreaterThanOrEqual(8);
+  expect(names.indexOf("Mall Galleria")).toBeGreaterThan(names.indexOf("Museum of Salt"));
 
-  const last = frame.getByRole("heading", { name: "Burgas Central Station" });
+  const last = frame.getByRole("heading", { name: "Burgas Airport" });
   await expect(last).not.toBeInViewport();
   await frame.evaluate((el) => el.scrollTo(0, el.scrollHeight));
   await expect(last).toBeInViewport();
