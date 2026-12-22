@@ -339,8 +339,8 @@ details and booking terms. (Item 14 was decided in session 4: manual buttons onl
   (`src/lib/pictograms.ts`, one drawing per amenity key); the map at the end of the home page and on Contact; the footer
   as a stitched sea; a loose number plate for the 404 page.
 - **After the launch (owner's requests):** no stitched corners on photos; no second set of photos on the home page (the
-  carousel is enough); the booking button in the header is a yellow direction sign, visible on phones too. That yellow
-  (`sun`) is used for nothing else, so it stays the strongest thing on every page.
+  carousel is enough). The header's booking button stays the original blue plate: the owner saw a yellow version and
+  other colours and turned them down.
 - **Not verified:** previews on the real platforms (re-scrape after deploying), Safari, Firefox, real phones.
 
 ## 5. Session continuity
