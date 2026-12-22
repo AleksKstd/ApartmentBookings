@@ -115,6 +115,10 @@ def main():
     walks = of(roads, "pedestrian")
     paths = [g for g in of(roads, "footway", "path", "cycleway") if g.length > 25 and g.intersects(parks)]
     squares = of(use, "pedestrian", "plaza")
+    # The two main walking streets. Part of Aleksandrovska has no name on its line, only on the area around it.
+    main_walk = unary_union([g for g, p in use if p["name"] == "Александровска"]).buffer(3)
+    walking = [g for g, p in roads if p["class"] == "pedestrian" and (
+        p["name"] in ("Александровска", "Алеко Богориди") or (not p["name"] and g.length > 30 and g.intersection(main_walk).length > g.length * 0.8))]
 
     piers = "".join(f'<path d="{path([g], 0.5)}"/>' for g in pier if not area(g))
     pier_areas = path([g for g in pier if area(g)], 0.5)
@@ -133,6 +137,8 @@ def main():
 <path stroke="#c8cac1" stroke-width="15" d="{path(main_roads, 1)}"/><path stroke="#fff" stroke-width="12" d="{path(main_roads, 1)}"/>
 <path stroke="#fff" stroke-width="13" d="{path(walks, 1)}"/>
 <path stroke="#8a8e82" stroke-width="1.5" d="{path(rail, 1)}"/>
+<path stroke="#fff" stroke-width="20" d="{path(walking, 1)}"/><path stroke="#1f3c88" stroke-width="15" d="{path(walking, 1)}"/>
+<path stroke="#fff" stroke-width="2.6" stroke-dasharray="11 10" d="{path(walking, 1)}"/>
 <g stroke="#f4f4f1" stroke-width="8">{piers}</g></g>
 <path fill="#f4f4f1" d="{pier_areas}"/>
 </svg>

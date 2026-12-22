@@ -126,7 +126,7 @@ export default async function ApartmentPage({ params }: PageProps<"/[locale]/apa
             <SectionHeading title={t.apartment.locationTitle} />
             <AddressPlate address={property.address} />
             {pin && (
-              <CityMap locale={locale} title={t.apartment.mapTitle} pin={pin} home={t.apartment.mapHome} credit={t.apartment.mapCredit} />
+              <CityMap locale={locale} t={t.apartment} pin={pin} />
             )}
             {property.mapUrl && (
               <a href={property.mapUrl} target="_blank" rel="noopener noreferrer" className="btn-outline mt-4">

@@ -16,23 +16,21 @@ export function mapPosition(latitude: number, longitude: number): { x: number; y
 export type MapPlace = {
   name: Record<Locale, string>;
   at: [latitude: number, longitude: number];
-  /** "dot" marks a building with the name beside it, "dot-below" with the name under it; "street" is written along the street. */
+  /** "dot" marks a building with the name beside it, "dot-below" with the name under it; "street" is a plate laid along a walking street. */
   kind: "area" | "dot" | "dot-below" | "street";
   angle?: number;
   /** White text, for names on the sea. */
   onSea?: boolean;
-  /** Outside the part of the map that phones show. */
-  wide?: boolean;
 };
 
 export const MAP_PLACES: MapPlace[] = [
   { name: { bg: "Морска градина", en: "Sea Garden" }, at: [42.4957, 27.4815], kind: "area" },
-  { name: { bg: "Централен плаж", en: "Central Beach" }, at: [42.4917, 27.4848], kind: "area", onSea: true, wide: true },
-  { name: { bg: "Моста", en: "The Pier" }, at: [42.4946, 27.4861], kind: "area", onSea: true, wide: true },
+  { name: { bg: "Централен плаж", en: "Central Beach" }, at: [42.4932, 27.4848], kind: "area", onSea: true },
+  { name: { bg: "Моста", en: "The Pier" }, at: [42.4946, 27.4861], kind: "area", onSea: true },
   { name: { bg: "Катедралата", en: "Cathedral" }, at: [42.49621, 27.47411], kind: "dot" },
   { name: { bg: "Археологически музей", en: "Archaeological Museum" }, at: [42.49362, 27.47549], kind: "dot-below" },
   { name: { bg: "Гара и автогара", en: "Train and bus stations" }, at: [42.4908, 27.4729], kind: "dot" },
-  { name: { bg: "Тройката", en: "Troikata Square" }, at: [42.4979, 27.4707], kind: "area", wide: true },
-  { name: { bg: "Александровска", en: "Aleksandrovska" }, at: [42.4922, 27.47299], kind: "street", angle: 73 },
-  { name: { bg: "Богориди", en: "Bogoridi" }, at: [42.494, 27.4791], kind: "street", angle: -8 },
+  { name: { bg: "Тройката", en: "Troikata Square" }, at: [42.4979, 27.4699], kind: "area" },
+  { name: { bg: "Александровска", en: "Aleksandrovska" }, at: [42.49244, 27.47289], kind: "street", angle: 73 },
+  { name: { bg: "Богориди", en: "Bogoridi" }, at: [42.49413, 27.4791], kind: "street", angle: -8 },
 ];

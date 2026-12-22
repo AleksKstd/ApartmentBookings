@@ -185,22 +185,37 @@
   .carousel-btn {
     @apply plate grid h-11 w-11 place-items-center transition-colors hover:bg-sea-800;
   }
-  /* City map: the drawing with names on top. Phones see its middle part, at a readable size. */
+  /* City map: the drawing with names on top, in a scroll area. Phones start at twice the width, to stay readable. */
   .city-map {
-    @apply overflow-hidden rounded bg-sand-50;
+    @apply cursor-grab select-none overflow-auto rounded bg-sand-50 active:cursor-grabbing;
+    aspect-ratio: 2175 / 2204;
+    scrollbar-width: none;
+  }
+  .city-map::-webkit-scrollbar {
+    display: none;
   }
   .city-map-sheet {
-    @apply relative;
-    width: 200%;
-    margin-left: -64%;
+    @apply relative overflow-hidden;
+    --fit: 200%;
+    width: calc(var(--fit) * var(--zoom, 1));
   }
   .map-name {
     @apply absolute whitespace-nowrap font-display text-base font-bold leading-none text-sea-900 lg:text-lg;
     translate: -50% -50%;
     text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 5px #fff, 0 0 5px #fff;
   }
+  /* Walking streets carry a small plate, like the signs on their corners. */
   .map-street {
-    @apply text-sm font-semibold text-sea-700 lg:text-base;
+    @apply rounded border border-white bg-sea-700 px-1 pb-[3px] pt-0.5 text-sm font-semibold text-white lg:text-base;
+    line-height: 1;
+    text-shadow: none;
+  }
+  .map-walk-key {
+    @apply relative inline-block h-2 w-10 rounded-full bg-sea-700;
+  }
+  .map-walk-key::after {
+    content: "";
+    @apply absolute inset-x-1 top-1/2 h-0 -translate-y-1/2 border-t-2 border-dashed border-white;
   }
   .map-on-sea {
     @apply text-white;
@@ -210,7 +225,7 @@
     translate: 0.7rem -50%;
   }
   .map-dot-below {
-    translate: -50% 0.6rem;
+    translate: -0.4rem 0.6rem;
   }
   .map-dot::before,
   .map-dot-below::before {
@@ -221,7 +236,7 @@
     translate: -50% -50%;
   }
   .map-dot-below::before {
-    left: 50%;
+    left: 0.4rem;
     top: -0.6rem;
   }
   .map-home {
@@ -238,9 +253,11 @@
     translate: -50% -50%;
   }
   @media (min-width: 640px) {
+    .city-map {
+      aspect-ratio: 2175 / 1102;
+    }
     .city-map-sheet {
-      width: 100%;
-      margin-left: 0;
+      --fit: 100%;
     }
   }
   .badge {

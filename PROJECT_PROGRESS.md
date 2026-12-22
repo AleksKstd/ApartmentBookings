@@ -311,7 +311,8 @@ details and booking terms. (Item 14 was decided in session 4: manual buttons onl
   `src/lib/map.ts`). Shown without a click and without consent, because no other company receives the visitor's IP
   address. An embedded map would send it on page load; GDPR Art. 6(1)(f) needs that to be necessary, and a self-hosted
   map shows it is not (compare LG München I, 3 O 17493/20, on Google Fonts). Do not bring the embed back without
-  consent. The map is hidden if the coordinates are moved off the drawn area; the "Open in maps" link stays.
+  consent. `map-viewport.tsx` adds zoom buttons and dragging; Aleksandrovska and Bogoridi are highlighted as the main
+  walking streets. The map is hidden if the coordinates are moved off the drawn area; the "Open in maps" link stays.
 - **Price:** EUR 45 a night, any day and any number of guests, no fees (`20261222230000_flat_price.sql`). The long-stay
   discounts (10% from 7 nights, 25% from 28) are still the starter values: the owner has not confirmed them.
 - **Motion:** CSS only, all in the "Motion" part of `globals.css`; nothing moves with reduced motion.

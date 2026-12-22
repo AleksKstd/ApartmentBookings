@@ -68,7 +68,6 @@ minimum. A guide's general mention of "the Regional Historical Museum" is not co
 
 ## Travel times
 
-Times without "about" are routes from the door (OpenStreetMap). Those marked "about" are estimates from the map or
-from a guide's stated distance and should be checked by the owner: Lake Atanasovsko, Aquae Calidae, Aviation Museum,
-Lighthouse, Deultum, Petya Dubarova, Georgi Baev, Museum of Salt. The two minutes to the Museum of the Impossible come
-from its address, ul. "Lermontov" 7 (the apartment is at 29).
+Most times are routes from the door (OpenStreetMap). The owner confirmed eight on 22 December 2026: Lake Atanasovsko,
+Aquae Calidae, Aviation Museum, Lighthouse, Deultum, Petya Dubarova, Georgi Baev, Museum of Salt. The two minutes to
+the Museum of the Impossible come from its address, ul. "Lermontov" 7 (the apartment is at 29).

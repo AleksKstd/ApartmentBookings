@@ -38,6 +38,31 @@ test("the map is shown without a click and sends nothing to other companies", as
   expect(foreign).toEqual([]);
 });
 
+test("the map zooms and moves without catching the page", async ({ page }) => {
+  await page.goto("/en/apartment");
+  const map = page.getByRole("group", { name: "Map of central Burgas with the apartment" });
+  await map.scrollIntoViewIfNeeded();
+  const state = () => map.evaluate((el) => ({ width: el.scrollWidth, left: Math.round(el.scrollLeft), tall: el.scrollHeight > el.clientHeight + 1 }));
+  const start = await state();
+  expect(start.tall).toBe(false); // nothing to scroll vertically: the wheel moves the page
+  await expect(page.getByRole("button", { name: "Zoom out" })).toBeDisabled();
+
+  await page.getByRole("button", { name: "Zoom in" }).click();
+  await expect.poll(async () => (await state()).width).toBeGreaterThan(start.width * 1.55);
+  await expect(map.getByTestId("map-home")).toBeInViewport();
+
+  const box = (await map.boundingBox())!;
+  const before = await state();
+  await page.mouse.move(box.x + 300, box.y + 150);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 200, box.y + 150, { steps: 4 });
+  await page.mouse.up();
+  expect((await state()).left).toBe(before.left + 100);
+
+  await page.getByRole("button", { name: "Zoom out" }).click();
+  await expect.poll(async () => (await state()).width).toBe(start.width);
+});
+
 test("privacy page lists the controller, providers and cookies", async ({ page }) => {
   await page.goto("/en/privacy");
   await expect(page.getByRole("heading", { name: "Your rights" })).toBeVisible();
