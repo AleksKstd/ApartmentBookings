@@ -63,6 +63,6 @@ supabase/tests             SQL checks for the constraints
 tests/unit, tests/e2e
 ```
 
-To launch, follow **[docs/LAUNCH_GUIDE.md](docs/LAUNCH_GUIDE.md)**. Technical reference:
+To launch, follow **[docs/SETUP_STEPS.md](docs/SETUP_STEPS.md)** (short, in order) and **[docs/LAUNCH_GUIDE.md](docs/LAUNCH_GUIDE.md)** (details). Technical reference:
 **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)**. For development status, see
 **[PROJECT_PROGRESS.md](PROJECT_PROGRESS.md)**.

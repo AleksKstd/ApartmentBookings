@@ -3,6 +3,9 @@
 This guide takes ApartmentBookings from the repository to a working **Vercel test deployment**
 (Phases 1–6) and then to a **public production launch** (Phase 7).
 
+**Short version:** [`SETUP_STEPS.md`](SETUP_STEPS.md) lists the steps in order and what to send back
+after setup. Use this guide for the details of each step.
+
 **Ground rules**
 
 - The test deployment uses **test mode everywhere**: Stripe test keys, Resend's test sender or a
@@ -388,6 +391,10 @@ Do these on the deployed test site. Tick each one.
 **Admin**
 - [ ] `/admin` without login redirects to the login page; wrong password is rejected.
 - [ ] Log in. Dashboard readiness panel: Database = Supabase; check the other lines.
+- [ ] Admin → **Диагностика**: Supabase tables and the `media` bucket are green; Stripe shows
+      ТЕСТОВ and a green webhook; "Изпрати тестов имейл до мен" delivers an email.
+- [ ] On a vercel.app address, `/robots.txt` disallows everything. Indexing is off on purpose
+      until `NEXT_PUBLIC_SITE_URL` is your own domain.
 - [ ] Content: change a homepage text → appears on the site. Replace the placeholder contact
       email, phone, address, name.
 - [ ] Photos: upload a JPG/PNG (up to 10 MB), set alt texts, reorder, mark for carousel; delete the
@@ -458,7 +465,12 @@ Do these in order. **Live payments are only enabled when you do step 7.4 yoursel
 8. **Data processing agreements:** accept/sign the data processing terms of Supabase, Vercel,
    Stripe, Resend (and Cloudflare if used) — each offers one in its dashboard or legal pages.
    Keep a simple record of processing (what data, why, how long, which providers).
-9. **Final check:** run the Phase 6 checklist again on the production domain.
+9. **Data retention (manual):** Admin → Имейли → "Изтрий имейлите, по-стари от 100 дни" whenever
+   the dashboard reminds you. Use "Анонимизирай" on finished or cancelled bookings once you no
+   longer need the guest's contact details. Nothing is deleted automatically. If you saved the
+   privacy policy before this version, re-check its "How long we keep it" section: it should say
+   email copies are kept 100 days.
+10. **Final check:** run the Phase 6 checklist again on the production domain.
 
 ---
 

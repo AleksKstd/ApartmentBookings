@@ -255,6 +255,26 @@ details and booking terms. (Item 14 was decided in session 4: manual buttons onl
 
 ---
 
+## 4c. Session 4 (2026-12-22): data retention and launch prep
+
+- **Data retention (audit item 14, manual only):**
+  - Admin "Анонимизирай" on cancelled or finished bookings removes name, email, phone and message,
+    rotates the guest link and deletes that booking's email copies. Dates, amounts, reference and
+    Stripe IDs stay.
+  - "Имейли" has a "delete older than 100 days" button, and the dashboard warns when it is due.
+  - The privacy template states the 100-day email retention.
+- **Diagnostics** (`/admin/diagnostics`): read-only checks of Supabase tables and the media bucket,
+  Stripe mode and webhook, site URL and cron secret, plus a Resend test email.
+- **Search engines:** noindex and a disallow-all robots.txt on preview, `*.vercel.app` and local
+  addresses (`src/lib/indexing.ts`).
+- **Other additions:**
+  - Error boundaries (`[locale]/error.tsx`, `admin/error.tsx`, `global-error.tsx`).
+  - Open Graph image and LodgingBusiness JSON-LD.
+  - The terms page is in the sitemap once published.
+- **CI:** `.github/workflows/ci.yml` runs lint, typecheck, unit tests, build and e2e.
+- **Docs:** `docs/SETUP_STEPS.md` gives the setup order and what to send back.
+- **Tests:** 68 unit, 29 e2e (demo mode).
+
 ## 5. Session continuity
 
 On resume:
